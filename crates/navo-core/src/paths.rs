@@ -1,6 +1,8 @@
 //! Where navo keeps its files.
 //!
-//! Windows: `%APPDATA%\navo\` (config), `%LOCALAPPDATA%\navo\` (cache, data).
+//! Windows: `%APPDATA%\navo\config.toml`; logs, the token fallback, Spotify
+//! Soloist and the cover cache live in `%LOCALAPPDATA%\navo\`.
+//! Linux: `~/.config/navo`, `~/.local/share/navo`, `~/.cache/navo`.
 //! Set `NAVO_HOME` to keep everything in one folder (portable mode, tests).
 
 use std::path::PathBuf;
@@ -9,8 +11,8 @@ fn home_override() -> Option<PathBuf> {
     std::env::var_os("NAVO_HOME").filter(|v| !v.is_empty()).map(PathBuf::from)
 }
 
-fn dirs() -> Option<directories::ProjectDirs> {
-    directories::ProjectDirs::from("", "", "navo")
+fn base() -> Option<directories::BaseDirs> {
+    directories::BaseDirs::new()
 }
 
 fn ensure(p: PathBuf) -> PathBuf {
@@ -18,26 +20,30 @@ fn ensure(p: PathBuf) -> PathBuf {
     p
 }
 
+/// Windows `%APPDATA%\navo`, Linux `~/.config/navo`.
 pub fn config_dir() -> PathBuf {
     ensure(match home_override() {
         Some(h) => h,
-        None => dirs().map(|d| d.config_dir().to_path_buf()).unwrap_or_else(|| PathBuf::from(".navo")),
+        None => base().map(|b| b.config_dir().join("navo")).unwrap_or_else(|| PathBuf::from(".navo")),
     })
 }
 
+/// Windows `%LOCALAPPDATA%\navo`, Linux `~/.local/share/navo`.
 pub fn data_dir() -> PathBuf {
     ensure(match home_override() {
         Some(h) => h.join("data"),
         None => {
-            dirs().map(|d| d.data_local_dir().to_path_buf()).unwrap_or_else(|| PathBuf::from(".navo/data"))
+            base().map(|b| b.data_local_dir().join("navo")).unwrap_or_else(|| PathBuf::from(".navo/data"))
         }
     })
 }
 
+/// Windows `%LOCALAPPDATA%\navo\cache`, Linux `~/.cache/navo`.
 pub fn cache_dir() -> PathBuf {
     ensure(match home_override() {
         Some(h) => h.join("cache"),
-        None => dirs().map(|d| d.cache_dir().to_path_buf()).unwrap_or_else(|| PathBuf::from(".navo/cache")),
+        None if cfg!(windows) => data_dir().join("cache"),
+        None => base().map(|b| b.cache_dir().join("navo")).unwrap_or_else(|| PathBuf::from(".navo/cache")),
     })
 }
 
@@ -53,7 +59,7 @@ pub fn log_file() -> PathBuf {
     data_dir().join("navo.log")
 }
 
-/// Per-provider data folder, e.g. for Spotify Soloist state.
+/// Per-provider data folder, e.g. `%LOCALAPPDATA%\navo\spotify` for Soloist.
 pub fn provider_dir(provider: crate::ProviderKind) -> PathBuf {
     ensure(data_dir().join(provider.id()))
 }
