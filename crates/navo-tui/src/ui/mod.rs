@@ -18,10 +18,12 @@ mod help;
 mod login;
 mod nowplaying;
 pub mod qr;
+mod sidebar;
+pub use sidebar::SWEEP_SECS as SIDE_SWEEP_SECS;
 mod views;
 pub mod widgets;
 
-use crate::app::{App, ArtKind, Hit, ListState, Pane, SideItem, View};
+use crate::app::{App, ArtKind, Hit, ListState, View};
 use crate::art;
 use crate::glyphs::{self, Glyph, Size};
 use crate::text;
@@ -31,9 +33,6 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use widgets::{bold, cell, fg, put, put_right, spans};
-
-/// Sidebar width including the separator column.
-const SIDE_W: u16 = 25;
 
 /// Draw the whole UI into `buf`.
 pub fn draw(app: &mut App, buf: &mut Buffer) {
@@ -177,17 +176,12 @@ fn frame(app: &mut App, buf: &mut Buffer, body: Rect) {
         cell(buf, l, bot - 1, '│', corner);
         cell(buf, r, bot - 1, '│', corner);
     }
-    if show_sidebar(app, body) {
-        let sx = body.x + SIDE_W - 1;
+    if sidebar::shown(app, body) {
+        let sx = body.x + sidebar::width(body) - 1;
         widgets::vline(buf, sx, body.y, body.height, line);
         cell(buf, sx, top, '┬', line);
         cell(buf, sx, bot, '┴', line);
     }
-}
-
-fn show_sidebar(app: &App, body: Rect) -> bool {
-    let logged = app.prov().logged_in();
-    body.width >= 92 && (logged || matches!(app.view, View::Queue | View::Lyrics))
 }
 
 /// Set the title of the main pane into the top hairline. Returns nothing;
@@ -220,10 +214,10 @@ pub fn view_title(app: &mut App, buf: &mut Buffer, main: Rect, title: &str, sub:
 // ---------------------------------------------------------------- body
 
 fn body_area(app: &mut App, buf: &mut Buffer, body: Rect) {
-    let show_side = show_sidebar(app, body);
-    let side_w: u16 = if show_side { SIDE_W } else { 0 };
+    let show_side = sidebar::shown(app, body);
+    let side_w: u16 = if show_side { sidebar::width(body) } else { 0 };
     if show_side {
-        sidebar(app, buf, Rect::new(body.x, body.y, side_w - 1, body.height));
+        sidebar::draw(app, buf, Rect::new(body.x, body.y, side_w - 1, body.height));
     }
     let main = Rect::new(body.x + side_w, body.y, body.width - side_w, body.height);
     let view = app.view.clone();
@@ -235,87 +229,6 @@ fn body_area(app: &mut App, buf: &mut Buffer, body: Rect) {
         View::Queue => views::queue(app, buf, main),
         View::Lyrics => views::lyrics(app, buf, main),
         View::Search => views::search(app, buf, main),
-    }
-}
-
-fn side_label(app: &App, item: SideItem) -> (String, Option<&'static str>) {
-    match item {
-        SideItem::Wave => ("моя волна".into(), Some("1")),
-        SideItem::Liked => ("любимое".into(), Some("2")),
-        SideItem::Playlists => ("плейлисты".into(), Some("3")),
-        SideItem::Playlist(i) => (
-            app.prov().playlists.ready().and_then(|v| v.get(i)).map(|p| p.title.clone()).unwrap_or_default(),
-            None,
-        ),
-        SideItem::Queue => ("очередь".into(), Some("4")),
-        SideItem::Lyrics => ("текст".into(), Some("5")),
-    }
-}
-
-fn side_active(app: &App, item: SideItem) -> bool {
-    use crate::app::ListKey;
-    match (item, &app.view) {
-        (SideItem::Wave, View::Wave) => true,
-        (SideItem::Liked, View::Tracks(ListKey::Liked)) => true,
-        (SideItem::Playlists, View::Playlists) => true,
-        (SideItem::Playlist(i), View::Tracks(ListKey::Playlist(id))) => {
-            app.prov().playlists.ready().and_then(|v| v.get(i)).is_some_and(|p| &p.id == id)
-        }
-        (SideItem::Queue, View::Queue) => true,
-        (SideItem::Lyrics, View::Lyrics) => true,
-        _ => false,
-    }
-}
-
-fn sidebar(app: &mut App, buf: &mut Buffer, r: Rect) {
-    let p = app.theme.pal;
-    let items = app.sidebar_items();
-    let x = r.x + 2;
-    let w = r.width.saturating_sub(4);
-    let mut y = r.y + 1;
-    let focus = app.focus == Pane::Sidebar;
-    let vis = app.side.visual(app.t);
-    widgets::section(buf, x, y, w, "библиотека", &app.theme);
-    y += 1;
-    for (i, item) in items.iter().enumerate() {
-        if matches!(item, SideItem::Queue) {
-            y += 1;
-            if y + 1 >= r.bottom() {
-                break;
-            }
-            widgets::section(buf, x, y, w, "плеер", &app.theme);
-            y += 1;
-        }
-        if y >= r.bottom() {
-            break;
-        }
-        // eased selection highlight (cross-fades between neighbouring rows)
-        if focus {
-            let s = 1.0 - (i as f32 - vis).abs();
-            widgets::selection(buf, Rect::new(x - 1, y, w + 2, 1), s, true, &app.theme);
-        }
-        let (label, key) = side_label(app, *item);
-        let active = side_active(app, *item);
-        let nested = matches!(item, SideItem::Playlist(_));
-        let style = if focus && i == app.side.sel {
-            bold(app.theme.accent)
-        } else if active {
-            bold(p.text)
-        } else if nested {
-            fg(p.faint)
-        } else {
-            fg(p.muted)
-        };
-        if active && !(focus && (i as f32 - vis).abs() < 0.5) {
-            cell(buf, x - 1, y, '▌', if p.is_neon() { p.primary } else { app.theme.accent });
-        }
-        let lx = if nested { x + 2 } else { x };
-        put(buf, lx, y, &label, w.saturating_sub(lx - x + 2), style);
-        if let Some(k) = key {
-            put_right(buf, x + w, y, k, fg(p.line.mix(p.faint, 0.7)));
-        }
-        app.hits.push((Rect::new(r.x, y, r.width, 1), Hit::Side(i)));
-        y += 1;
     }
 }
 

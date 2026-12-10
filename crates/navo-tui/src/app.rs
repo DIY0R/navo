@@ -120,6 +120,8 @@ pub enum Hit {
     Search,
     Help,
     Close,
+    /// Scrollbar of the sidebar.
+    SideScroll,
 }
 
 /// Selection + scroll of one list, with the eased highlight position.
@@ -308,6 +310,9 @@ pub struct App {
     pub peaks: Vec<f32>,
     /// Smoothed low-end level 0..=1 (progress head glow).
     pub level: f32,
+    /// When the sidebar last got focus (drives its scanline sweep).
+    pub side_focus_t0: f64,
+    last_focus: Pane,
 
     listened: f64,
     last_platform: f64,
@@ -394,6 +399,8 @@ impl App {
             next_glitch: 12.0,
             peaks: vec![0.0; BANDS],
             level: 0.0,
+            side_focus_t0: f64::NEG_INFINITY,
+            last_focus: Pane::Main,
             listened: 0.0,
             last_platform: 0.0,
             last_state: PlayState::Stopped,
@@ -552,12 +559,21 @@ impl App {
         Some((1.0 - (self.glitch_until - self.t) / GLITCH_SECS).clamp(0.0, 1.0) as f32)
     }
 
+    /// Progress (0..1) of the sidebar's focus sweep while it runs.
+    pub fn side_sweep(&self) -> Option<f32> {
+        if !self.theme.fx() {
+            return None;
+        }
+        let p = (self.t - self.side_focus_t0) / crate::ui::SIDE_SWEEP_SECS;
+        (0.0..1.0).contains(&p).then_some(p as f32)
+    }
+
     /// Is anything moving on screen? Drives the adaptive frame rate.
     pub fn animating(&self) -> bool {
         if self.boot.is_some() || self.is_playing() || self.opening || self.force_redraw {
             return true;
         }
-        if self.decrypt_progress() < 1.0 || self.glitch_phase().is_some() {
+        if self.decrypt_progress() < 1.0 || self.glitch_phase().is_some() || self.side_sweep().is_some() {
             return true;
         }
         if self.theme.target() != self.theme.accent || self.side.animating(self.t) {
@@ -1656,7 +1672,7 @@ impl App {
         match m.kind {
             MouseEventKind::ScrollDown | MouseEventKind::ScrollUp => {
                 let d = if m.kind == MouseEventKind::ScrollDown { 3 } else { -3 };
-                if matches!(hit, Some((_, Hit::Side(_)))) {
+                if matches!(hit, Some((_, Hit::Side(_) | Hit::SideScroll))) {
                     self.focus = Pane::Sidebar;
                 } else {
                     self.focus = Pane::Main;
@@ -1681,6 +1697,16 @@ impl App {
                         self.focus = Pane::Sidebar;
                         if let Some(item) = self.sidebar_items().get(i).copied() {
                             self.open_side(item);
+                        }
+                    }
+                    Hit::SideScroll => {
+                        // jump the cursor to the item at that fraction of the list
+                        self.focus = Pane::Sidebar;
+                        let n = self.sidebar_items().len();
+                        if n > 0 {
+                            let frac = (m.row.saturating_sub(rect.y)) as f32 / rect.height.max(1) as f32;
+                            let idx = ((frac * n as f32) as usize).min(n - 1);
+                            self.side.select(idx, t);
                         }
                     }
                     Hit::Row(i) => {
@@ -1740,6 +1766,13 @@ impl App {
         }
         if self.boot.is_some_and(|b| now - b >= BOOT_SECS) {
             self.skip_boot();
+        }
+        // the sidebar sweeps once when it gets focus
+        if self.focus != self.last_focus {
+            if self.focus == Pane::Sidebar {
+                self.side_focus_t0 = now;
+            }
+            self.last_focus = self.focus;
         }
         // header glitch: a 120 ms slice every 10–20 s
         if self.theme.fx() && now >= self.next_glitch {
