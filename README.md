@@ -6,10 +6,10 @@
 
 <h1 align="center">navo</h1>
 
-<p align="center">Yandex Music and Spotify in Windows Terminal.</p>
+<p align="center">Yandex Music and Spotify in Windows Terminal. A dark neon interface with covers and a live spectrum.</p>
 
 <p align="center">
-  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&labelColor=0b0d12&color=2f49e8"></a>
+  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&labelColor=0b0d12&color=2ef0ff"></a>
   <a href="https://github.com/DIY0R/navo/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&labelColor=0b0d12&color=5c6272"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&labelColor=0b0d12&color=5c6272"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
@@ -28,25 +28,27 @@
 
 <table align="center">
   <tr>
+    <td><img src="docs/screenshots/boot.svg" alt="Start-up screen: navo wordmark, version, audio device and accounts" width="300"></td>
     <td><img src="docs/screenshots/now-playing.svg" alt="Now playing: cover, synced lyrics and spectrum" width="300"></td>
     <td><img src="docs/screenshots/login.svg" alt="Yandex Music sign-in: QR code and a code for ya.ru/device" width="300"></td>
-    <td><img src="docs/screenshots/lyrics.svg" alt="Synced lyrics next to the library" width="300"></td>
   </tr>
   <tr>
+    <td align="center"><sub>Start-up</sub></td>
     <td align="center"><sub>Now playing</sub></td>
     <td align="center"><sub>Sign in with a QR code</sub></td>
-    <td align="center"><sub>Synced lyrics</sub></td>
   </tr>
 </table>
 
 ## Features
 
+- **Neon look** — a dark HUD in cyan and magenta: thin frames with corner brackets, `// section` labels, keycap hints, pixel-art icons and the Yandex and Spotify marks drawn with Unicode blocks. Names with emoji or flags no longer break the layout. The calm look of 0.1 is one setting away: `theme = "calm"`.
+- **Motion** — a short start-up screen with your real audio device and accounts, the track title "decrypts" when it changes, a live mini equalizer on the playing row, a progress bar that pulses with the music, a spectrum with falling peaks. `animations = false` keeps everything still.
 - **Yandex Music** — sign in with a code or a QR from your phone, My Wave, lossless FLAC, synced lyrics.
 - **Spotify** — the official Spotify Soloist engine (sound comes out of navo) or remote control of the Spotify app.
-- **Album covers in the terminal** — Sixel in Windows Terminal, coloured blocks elsewhere. The accent colour is taken from the cover.
-- **Spectrum visualizer** under the player and a full-screen "Now playing" view with lyrics.
+- **Album covers** — Sixel in Windows Terminal in the player and the full-screen view, coloured blocks elsewhere, and a small cover in every row of a track list. Rows are two lines by default, one line with <kbd>d</kbd>. The accent colour is taken from the cover.
+- **Spectrum visualizer** under the player and a full-screen "Now playing" view with synced lyrics.
 - **Part of Windows** — media keys, the volume flyout with title and cover, toasts, Discord status.
-- **One small exe**, written in Rust. Tokens live in Windows Credential Manager.
+- **One small exe**, written in Rust: about 0.5 % CPU when nothing is moving (0.1 used about 5 %). Tokens live in Windows Credential Manager.
 
 The interface is in Russian for now.
 
@@ -54,7 +56,7 @@ The interface is in Russian for now.
 
 You need Windows 10 or 11 (x64) and [Windows Terminal](https://aka.ms/terminal) 1.22 or newer, which draws real covers.
 
-**Installer.** Download `navo-setup-0.1.0-x64.exe` from the [latest release](https://github.com/DIY0R/navo/releases/latest). It installs navo for your user only, into `%LOCALAPPDATA%\Programs\navo` — no admin rights needed. It adds a Start-menu shortcut and offers three options: add `navo` to PATH, add a "navo" profile to Windows Terminal and a desktop shortcut (off by default).
+**Installer.** Download `navo-setup-0.2.0-x64.exe` from the [latest release](https://github.com/DIY0R/navo/releases/latest). It installs navo for your user only, into `%LOCALAPPDATA%\Programs\navo` — no admin rights needed. It adds a Start-menu shortcut and offers three options: add `navo` to PATH, add a "navo" profile to Windows Terminal and a desktop shortcut (off by default).
 
 **One line** in PowerShell:
 
@@ -64,7 +66,7 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 It downloads the zip from the latest release, checks it against `SHA256SUMS.txt` and installs it into the same folder, with a Start-menu shortcut, `navo` on PATH and the Windows Terminal profile.
 
-**Zip.** `navo-0.1.0-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`. For Linux there is `navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz`.
+**Zip.** `navo-0.2.0-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`. For Linux there is `navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz`.
 
 **From source** — Rust 1.85 or newer:
 
@@ -133,12 +135,13 @@ Spotify's limits for such apps: search returns up to 10 results per type, tracks
 | <kbd>f</kbd> | Full-screen now playing |
 | <kbd>t</kbd> | Lyrics |
 | <kbd>v</kbd> / <kbd>a</kbd> | Visualizer style / cover mode |
+| <kbd>d</kbd> | List density: two-line rows with covers or one line |
 | <kbd>P</kbd> | Switch service |
 | <kbd>L</kbd> | Sign in or out |
 | <kbd>?</kbd> | All keys |
 | <kbd>q</kbd> or <kbd>Ctrl</kbd> <kbd>C</kbd> | Quit |
 
-Mouse: click rows and tabs (a second click on the selected row plays it) and the player buttons; click the progress bar to seek and the volume bar to set the volume; the wheel scrolls lists. Media keys work even when the window isn't focused.
+Mouse: click rows and tabs (a second click on the selected row plays it) and the player buttons; click the progress bar to seek and the volume bar to set the volume; the wheel scrolls lists. Any key or click skips the start-up screen. Media keys work even when the window isn't focused.
 
 ## Commands
 
@@ -161,7 +164,7 @@ If navo is started with a double click and opens in the old console window while
 
 ## Configuration
 
-File: `%APPDATA%\navo\config.toml`. It may not exist — then defaults apply; write only what you want to change. Changes apply on the next start.
+File: `%APPDATA%\navo\config.toml`. It may not exist — then defaults apply; write only what you want to change. Changes apply on the next start. A file from 0.1 loads as it is: the new options have defaults.
 
 <details>
 <summary>All settings with their defaults</summary>
@@ -181,6 +184,10 @@ show_lyrics = true
 transparent = true         # keep the terminal background
 icons = "unicode"          # "unicode", "nerd" (needs a Nerd Font) or "ascii"
 fps = 30
+theme = "neon"             # "neon" or "calm" (the look of 0.1)
+density = "comfortable"    # "comfortable" (two-line rows with covers) or "compact"; key d
+animations = true          # false: no decrypt, equalizer, glitch or pulse
+boot = true                # start-up screen (neon only; any key skips it)
 
 [integrations]
 media_keys = true          # media keys and the Windows volume flyout

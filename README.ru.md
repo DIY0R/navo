@@ -6,10 +6,10 @@
 
 <h1 align="center">navo</h1>
 
-<p align="center">Яндекс Музыка и Spotify в Windows Terminal.</p>
+<p align="center">Яндекс Музыка и Spotify в Windows Terminal. Тёмный неоновый интерфейс с обложками и живым спектром.</p>
 
 <p align="center">
-  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Релиз" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7&labelColor=0b0d12&color=2f49e8"></a>
+  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Релиз" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7&labelColor=0b0d12&color=2ef0ff"></a>
   <a href="https://github.com/DIY0R/navo/releases"><img alt="Загрузки" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&label=%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&labelColor=0b0d12&color=5c6272"></a>
   <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&label=%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F&labelColor=0b0d12&color=5c6272"></a>
   <img alt="Windows 10 и 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
@@ -28,25 +28,27 @@
 
 <table align="center">
   <tr>
+    <td><img src="docs/screenshots/boot.svg" alt="Экран запуска: логотип navo, версия, аудиоустройство и аккаунты" width="300"></td>
     <td><img src="docs/screenshots/now-playing.svg" alt="«Сейчас играет»: обложка, синхронный текст и спектр" width="300"></td>
     <td><img src="docs/screenshots/login.svg" alt="Вход в Яндекс Музыку: QR-код и код для ya.ru/device" width="300"></td>
-    <td><img src="docs/screenshots/lyrics.svg" alt="Синхронный текст песни рядом с библиотекой" width="300"></td>
   </tr>
   <tr>
+    <td align="center"><sub>Запуск</sub></td>
     <td align="center"><sub>Сейчас играет</sub></td>
     <td align="center"><sub>Вход по QR-коду</sub></td>
-    <td align="center"><sub>Синхронный текст</sub></td>
   </tr>
 </table>
 
 ## Возможности
 
+- **Неоновый вид** — тёмный HUD в голубом и пурпурном: тонкие рамки с уголками, подписи `// раздел`, подсказки-клавиши, пиксельные иконки и знаки Яндекса и Spotify из блоков Unicode. Имена с эмодзи и флагами больше не ломают вёрстку. Спокойный вид 0.1 остался, он включается одной строкой: `theme = "calm"`.
+- **Движение** — короткий экран запуска с вашим настоящим аудиоустройством и аккаунтами, название трека «расшифровывается» при смене, живой мини-эквалайзер в строке играющего трека, полоса прогресса пульсирует в такт музыке, спектр с падающими пиками. `animations = false` — всё неподвижно.
 - **Яндекс Музыка** — вход по коду или QR с телефона, Моя волна, lossless во FLAC, синхронный текст песен.
 - **Spotify** — официальный движок Spotify Soloist (звук идёт из navo) или режим пульта для приложения Spotify.
-- **Обложки прямо в терминале** — Sixel в Windows Terminal, цветные блоки в остальных терминалах. Акцентный цвет берётся из обложки.
-- **Спектр** под плеером и полноэкранный режим «Сейчас играет» с текстом песни.
+- **Обложки** — Sixel в Windows Terminal в плеере и на полном экране, цветные блоки в остальных терминалах и маленькая обложка в каждой строке списка треков. Строки по умолчанию в две линии, <kbd>d</kbd> — в одну. Акцентный цвет берётся из обложки.
+- **Спектр** под плеером и полноэкранный режим «Сейчас играет» с синхронным текстом песни.
 - **Часть Windows** — медиаклавиши, панель громкости с названием и обложкой, уведомления, статус в Discord.
-- **Один небольшой exe** на Rust. Токены — в диспетчере учётных данных Windows.
+- **Один небольшой exe** на Rust: около 0,5 % процессора, когда ничего не движется (0.1 — около 5 %). Токены — в диспетчере учётных данных Windows.
 
 Интерфейс пока только на русском.
 
@@ -54,7 +56,7 @@
 
 Нужны Windows 10 или 11 (x64) и [Windows Terminal](https://aka.ms/terminal) 1.22 или новее — в нём обложки рисуются по-настоящему.
 
-**Установщик.** Скачайте `navo-setup-0.1.0-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). navo ставится только для вашего пользователя, в `%LOCALAPPDATA%\Programs\navo`, — права администратора не нужны. Установщик добавит ярлык в меню «Пуск» и предложит три пункта: `navo` в PATH, профиль «navo» в Windows Terminal и ярлык на рабочем столе (по умолчанию выключен).
+**Установщик.** Скачайте `navo-setup-0.2.0-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). navo ставится только для вашего пользователя, в `%LOCALAPPDATA%\Programs\navo`, — права администратора не нужны. Установщик добавит ярлык в меню «Пуск» и предложит три пункта: `navo` в PATH, профиль «navo» в Windows Terminal и ярлык на рабочем столе (по умолчанию выключен).
 
 **Одной командой** в PowerShell:
 
@@ -64,7 +66,7 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 Команда скачает ZIP из последнего релиза, сверит его с `SHA256SUMS.txt` и поставит в ту же папку, с ярлыком в меню «Пуск», `navo` в PATH и профилем Windows Terminal.
 
-**ZIP.** `navo-0.1.0-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`. Для Linux — `navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz`.
+**ZIP.** `navo-0.2.0-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`. Для Linux — `navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz`.
 
 **Из исходников** — нужен Rust 1.85 или новее:
 
@@ -133,12 +135,13 @@ cargo build --release -p navo   # готовый файл: target\release\navo.e
 | <kbd>f</kbd> | Сейчас играет на весь экран |
 | <kbd>t</kbd> | Текст песни |
 | <kbd>v</kbd> / <kbd>a</kbd> | Вид спектра / режим обложек |
+| <kbd>d</kbd> | Плотность списка: строки в две линии с обложками или в одну |
 | <kbd>P</kbd> | Другой сервис |
 | <kbd>L</kbd> | Войти или выйти |
 | <kbd>?</kbd> | Все клавиши |
 | <kbd>q</kbd> или <kbd>Ctrl</kbd> <kbd>C</kbd> | Выход |
 
-Мышь: щелчок по строке или вкладке (второй щелчок по выбранной строке включает трек) и по кнопкам плеера; щелчок по полосе прогресса — перемотка, по полосе громкости — громкость; колесо прокручивает списки. Медиаклавиши работают, даже когда окно не в фокусе.
+Мышь: щелчок по строке или вкладке (второй щелчок по выбранной строке включает трек) и по кнопкам плеера; щелчок по полосе прогресса — перемотка, по полосе громкости — громкость; колесо прокручивает списки. Любая клавиша или щелчок пропускает экран запуска. Медиаклавиши работают, даже когда окно не в фокусе.
 
 ## Команды
 
@@ -161,7 +164,7 @@ cargo build --release -p navo   # готовый файл: target\release\navo.e
 
 ## Настройки
 
-Файл `%APPDATA%\navo\config.toml`. Его может не быть — тогда действуют значения по умолчанию; достаточно написать только то, что хотите поменять. Изменения применяются при следующем запуске.
+Файл `%APPDATA%\navo\config.toml`. Его может не быть — тогда действуют значения по умолчанию; достаточно написать только то, что хотите поменять. Изменения применяются при следующем запуске. Файл от 0.1 читается как есть: у новых параметров есть значения по умолчанию.
 
 <details>
 <summary>Все параметры со значениями по умолчанию</summary>
@@ -181,6 +184,10 @@ show_lyrics = true
 transparent = true         # не закрашивать фон терминала
 icons = "unicode"          # "unicode", "nerd" (нужен Nerd Font) или "ascii"
 fps = 30
+theme = "neon"             # "neon" или "calm" (вид 0.1)
+density = "comfortable"    # "comfortable" (строки в две линии с обложками) или "compact"; клавиша d
+animations = true          # false: без расшифровки, эквалайзера, глитча и пульсации
+boot = true                # экран запуска (только neon; любая клавиша пропускает)
 
 [integrations]
 media_keys = true          # медиаклавиши и панель громкости Windows

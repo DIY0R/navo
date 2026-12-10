@@ -6,10 +6,10 @@
 
 <h1 align="center">navo</h1>
 
-<p align="center">Yandex Music va Spotify Windows Terminalda.</p>
+<p align="center">Yandex Music va Spotify Windows Terminalda. Muqovalar va jonli spektr bilan qoronği neon interfeys.</p>
 
 <p align="center">
-  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Reliz" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&label=reliz&labelColor=0b0d12&color=2f49e8"></a>
+  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Reliz" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&label=reliz&labelColor=0b0d12&color=2ef0ff"></a>
   <a href="https://github.com/DIY0R/navo/releases"><img alt="Yuklab olişlar" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&label=yuklab%20oli%C5%9Flar&labelColor=0b0d12&color=5c6272"></a>
   <a href="LICENSE"><img alt="MIT litsenziyasi" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&label=litsenziya&labelColor=0b0d12&color=5c6272"></a>
   <img alt="Windows 10 va 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
@@ -28,25 +28,27 @@
 
 <table align="center">
   <tr>
+    <td><img src="docs/screenshots/boot.svg" alt="Işga tuşiş ekrani: navo logotipi, versiya, audio qurilma va akkauntlar" width="300"></td>
     <td><img src="docs/screenshots/now-playing.svg" alt="Hozir ijro etilmoqda: muqova, sinxron qöşiq matni va spektr" width="300"></td>
     <td><img src="docs/screenshots/login.svg" alt="Yandex Musicga kiriş: QR-kod va ya.ru/device uçun kod" width="300"></td>
-    <td><img src="docs/screenshots/lyrics.svg" alt="Kutubxona yonida sinxron qöşiq matni" width="300"></td>
   </tr>
   <tr>
+    <td align="center"><sub>Işga tuşiş</sub></td>
     <td align="center"><sub>Hozir ijro etilmoqda</sub></td>
     <td align="center"><sub>QR-kod orqali kiriş</sub></td>
-    <td align="center"><sub>Sinxron qöşiq matni</sub></td>
   </tr>
 </table>
 
 ## Imkoniyatlar
 
+- **Neon köriniş** — havorang va puşti ranglardagi qoronği HUD: burçakli ingiçka ramkalar, `// bölim` yozuvlari, tugma körsatmalari, Unicode bloklaridan çizilgan piksel ikonkalar va Yandex hamda Spotify belgilari. Emoji va bayroqli nomlar endi maketni buzmaydi. 0.1 dagi sokin köriniş ham qoldi, u bir qator bilan yoqiladi: `theme = "calm"`.
+- **Harakat** — haqiqiy audio qurilmangiz va akkauntlaringiz bilan qisqa işga tuşiş ekrani, trek almaşganda nomi «şifrdan oçiladi», ijro etilayotgan qatorda jonli mini ekvalayzer, musiqa bilan birga puls uradigan progress çiziği, tuşuvçi çöqqilar bilan spektr. `animations = false` — hammasi harakatsiz.
 - **Yandex Music** — telefondan kod yoki QR orqali kiriş, «Моя волна» (Mening tölqinim), FLAC formatida lossless, sinxron qöşiq matni.
 - **Spotify** — rasmiy Spotify Soloist dvijogi (tovuş navoning özidan çiqadi) yoki Spotify ilovasini masofadan boşqariş rejimi.
-- **Muqovalar töğridan-töğri terminalda** — Windows Terminalda Sixel, boşqa terminallarda rangli bloklar. Urğu rangi muqovadan olinadi.
-- **Spektr** pleyer ostida va qöşiq matni bilan töliq ekranli «Hozir ijro etilmoqda» rejimi.
+- **Muqovalar** — Windows Terminalda pleyer va töliq ekranda Sixel, boşqa terminallarda rangli bloklar, treklar röyxatining har bir qatorida esa kiçik muqova. Qatorlar odatda ikki satrli, <kbd>d</kbd> bilan bir satrli. Urğu rangi muqovadan olinadi.
+- **Spektr** pleyer ostida va sinxron qöşiq matni bilan töliq ekranli «Hozir ijro etilmoqda» rejimi.
 - **Windowsning bir qismi** — media tugmalar, trek nomi va muqovasi bilan ovoz paneli, bildirişlar, Discordda status.
-- **Bitta kiçik exe**, Rustda yozilgan. Tokenlar Windows Credential Managerda saqlanadi.
+- **Bitta kiçik exe**, Rustda yozilgan: heç narsa harakatlanmayotganda protsessorning 0,5 % atrofida (0.1 da 5 % atrofida edi). Tokenlar Windows Credential Managerda saqlanadi.
 
 Interfeys hozirça faqat rus tilida.
 
@@ -54,7 +56,7 @@ Interfeys hozirça faqat rus tilida.
 
 Windows 10 yoki 11 (x64) va [Windows Terminal](https://aka.ms/terminal) 1.22 yoki yangiroği kerak — unda muqovalar haqiqiy rasm sifatida çiziladi.
 
-**Örnatuvçi.** [Sönggi relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-0.1.0-x64.exe` ni yuklab oling. navo faqat sizning foydalanuvçingiz uçun, `%LOCALAPPDATA%\Programs\navo` papkasiga örnatiladi — administrator huquqlari kerak emas. Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi: PATHga `navo`, Windows Terminalga «navo» profili va iş stolida yorliq (odatda öçiq).
+**Örnatuvçi.** [Sönggi relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-0.2.0-x64.exe` ni yuklab oling. navo faqat sizning foydalanuvçingiz uçun, `%LOCALAPPDATA%\Programs\navo` papkasiga örnatiladi — administrator huquqlari kerak emas. Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi: PATHga `navo`, Windows Terminalga «navo» profili va iş stolida yorliq (odatda öçiq).
 
 **Bitta buyruq bilan** PowerShellda:
 
@@ -64,7 +66,7 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 Buyruq sönggi relizdan ZIPni yuklab oladi, uni `SHA256SUMS.txt` bilan soliştiradi va xuddi şu papkaga örnatadi: «Pusk» menyusida yorliq, PATHda `navo` va Windows Terminal profili bilan.
 
-**ZIP.** `navo-0.1.0-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`. Linux uçun — `navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz`.
+**ZIP.** `navo-0.2.0-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`. Linux uçun — `navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz`.
 
 **Manba koddan** — Rust 1.85 yoki yangiroği kerak:
 
@@ -133,12 +135,13 @@ Bunday ilovalar uçun Spotify çeklovlari: qidiruv har bir tur böyiça köpi bi
 | <kbd>f</kbd> | Töliq ekranda «Hozir ijro etilmoqda» |
 | <kbd>t</kbd> | Qöşiq matni |
 | <kbd>v</kbd> / <kbd>a</kbd> | Spektr turi / muqova rejimi |
+| <kbd>d</kbd> | Röyxat zichligi: muqovali ikki satrli yoki bir satrli qatorlar |
 | <kbd>P</kbd> | Servisni almaştiriş |
 | <kbd>L</kbd> | Kiriş yoki çiqiş |
 | <kbd>?</kbd> | Barça tugmalar |
 | <kbd>q</kbd> yoki <kbd>Ctrl</kbd> <kbd>C</kbd> | Dasturdan çiqiş |
 
-Siçqonça: qatorlar va tablarni (tanlangan qatorni yana bosiş trekni ijro etadi) va pleyer tugmalarini bosiş; progress çiziğini bosiş siljitadi, ovoz çiziğini bosiş ovozni belgilaydi; ğildirak röyxatlarni aylantiradi. Media tugmalar oyna faol bölmaganda ham işlaydi.
+Siçqonça: qatorlar va tablarni (tanlangan qatorni yana bosiş trekni ijro etadi) va pleyer tugmalarini bosiş; progress çiziğini bosiş siljitadi, ovoz çiziğini bosiş ovozni belgilaydi; ğildirak röyxatlarni aylantiradi. Istalgan tugma yoki bosiş işga tuşiş ekranini ötkazib yuboradi. Media tugmalar oyna faol bölmaganda ham işlaydi.
 
 ## Buyruqlar
 
@@ -161,7 +164,7 @@ Agar navo ikki marta bosib işga tuşirilsa va eski konsol oynasida oçilsa, Win
 
 ## Sozlamalar
 
-Fayl: `%APPDATA%\navo\config.toml`. U bölmasligi mumkin — unda standart qiymatlar amal qiladi; faqat özgartirmoqçi bölgan narsangizni yozing. Özgarişlar keyingi işga tuşirişda qöllanadi.
+Fayl: `%APPDATA%\navo\config.toml`. U bölmasligi mumkin — unda standart qiymatlar amal qiladi; faqat özgartirmoqçi bölgan narsangizni yozing. Özgarişlar keyingi işga tuşirişda qöllanadi. 0.1 dagi fayl özgarişsiz öqiladi: yangi parametrlarning standart qiymatlari bor.
 
 <details>
 <summary>Barça parametrlar standart qiymatlari bilan</summary>
@@ -181,6 +184,10 @@ show_lyrics = true
 transparent = true         # terminal fonini böyamaslik
 icons = "unicode"          # "unicode", "nerd" (Nerd Font kerak) yoki "ascii"
 fps = 30
+theme = "neon"             # "neon" yoki "calm" (0.1 dagi köriniş)
+density = "comfortable"    # "comfortable" (muqovali ikki satrli qatorlar) yoki "compact"; d tugmasi
+animations = true          # false: şifr effekti, ekvalayzer, glitç va pulssiz
+boot = true                # işga tuşiş ekrani (faqat neon; istalgan tugma ötkazib yuboradi)
 
 [integrations]
 media_keys = true          # media tugmalar va Windows ovoz paneli
