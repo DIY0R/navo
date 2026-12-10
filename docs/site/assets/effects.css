@@ -1,0 +1,131 @@
+/* Entrances: a block rises once; a swap fades. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rise { animation: rise 0.5s var(--ease-out-soft) both; }
+
+/* Opening a record: the line around its logo and the figures to come (references/motion.md). */
+.logo-ring-in {
+  animation: fade 0.25s var(--ease-out-soft) 0.06s both;
+}
+.logo-comet {
+  animation: logo-comet 1.5s linear infinite;
+}
+@keyframes logo-comet {
+  from { stroke-dashoffset: var(--len); }
+  to { stroke-dashoffset: calc(var(--len) - 100px); }
+}
+.logo-ring-out {
+  animation: logo-ring-out 0.5s var(--ease-out-soft) 0.75s both;
+}
+@keyframes logo-ring-out {
+  to { opacity: 0; transform: scale(1.06); }
+}
+.logo-close {
+  stroke-dasharray: 100 100;
+  animation: logo-close 0.75s var(--ease-in-out-soft) both;
+}
+@keyframes logo-close {
+  from { stroke-dashoffset: 100px; }
+  to { stroke-dashoffset: 0; }
+}
+/* one light passing over the whole page: the gradient belongs to the window, not to each bar */
+.sheen {
+  background: linear-gradient(100deg, var(--load) 44%, var(--load-light) 50%, var(--load) 56%) fixed;
+  background-size: 200vw 100vh;
+  animation: sheen 2s linear infinite;
+}
+@keyframes sheen {
+  from { background-position: 100vw 0; }
+  to { background-position: -100vw 0; }
+}
+.load-column {
+  transform-origin: bottom;
+  background: var(--load);
+  animation: load-column 1.7s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 75ms - 4s);
+}
+@keyframes load-column {
+  0%, 55%, 100% { background-color: var(--load); transform: scaleY(0.84); }
+  25% { background-color: color-mix(in srgb, var(--brand) 42%, var(--card)); transform: scaleY(1); }
+}
+/* the record being opened stays, the rest of the list steps back */
+.opening-focus > tr > td {
+  transition: opacity 0.25s var(--ease-out-soft);
+}
+.opening-focus:has([data-opening]) > tr:not(:has([data-opening])) > td {
+  opacity: 0.38;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheen, .load-column, .logo-comet { animation: none !important; }
+  .logo-ring-out { display: none; }
+}
+
+/* A pane of glass, and light sliding over its words: the locked end of a list. */
+.glass {
+  color: var(--foreground);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.5));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.6),
+    0 0 0 0.5px rgb(10 14 40 / 0.1),
+    0 2px 6px rgb(10 14 40 / 0.05),
+    0 16px 40px -8px rgb(10 14 40 / 0.18);
+}
+.dark .glass {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.1),
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    0 16px 40px -8px rgb(0 0 0 / 0.7);
+}
+.slide-text {
+  background: linear-gradient(100deg, var(--foreground) 40%, color-mix(in srgb, var(--foreground) 28%, var(--card)) 50%, var(--foreground) 60%) 100% 0 / 260% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: slide-text 3.6s ease-in-out infinite;
+}
+@keyframes slide-text {
+  0%, 25% { background-position: 100% 0; }
+  85%, 100% { background-position: 0 0; }
+}
+/* a padlock's "no" */
+@keyframes lock-no {
+  0%, 100% { transform: none; }
+  20%, 60% { transform: translateX(-2.5px) rotate(-6deg); }
+  40%, 80% { transform: translateX(2.5px) rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-text { animation: none; }
+}
+
+/* Theme switch: circular reveal from the toggle (View Transitions). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 520ms var(--ease-in-out-soft);
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0)); }
+  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-new(root) { animation: none; }
+}
