@@ -26,6 +26,19 @@
 
 <p align="center"><sub>Demo rejim: treklar, ijroçilar va muqovalar töqima.</sub></p>
 
+<table align="center">
+  <tr>
+    <td><img src="docs/screenshots/now-playing.svg" alt="Hozir ijro etilmoqda: muqova, sinxron qöşiq matni va spektr" width="300"></td>
+    <td><img src="docs/screenshots/login.svg" alt="Yandex Musicga kiriş: QR-kod va ya.ru/device uçun kod" width="300"></td>
+    <td><img src="docs/screenshots/lyrics.svg" alt="Kutubxona yonida sinxron qöşiq matni" width="300"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Hozir ijro etilmoqda</sub></td>
+    <td align="center"><sub>QR-kod orqali kiriş</sub></td>
+    <td align="center"><sub>Sinxron qöşiq matni</sub></td>
+  </tr>
+</table>
+
 ## Imkoniyatlar
 
 - **Yandex Music** — telefondan kod yoki QR orqali kiriş, «Моя волна» (Mening tölqinim), FLAC formatida lossless, sinxron qöşiq matni.
@@ -41,7 +54,7 @@ Interfeys hozirça faqat rus tilida.
 
 Windows 10 yoki 11 (x64) va [Windows Terminal](https://aka.ms/terminal) 1.22 yoki yangiroği kerak — unda muqovalar haqiqiy rasm sifatida çiziladi.
 
-**Örnatuvçi.** [Söngği relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-<versiya>-x64.exe` ni yuklab oling. U «Pusk» menyusiga yorliq, PATHga `navo` va Windows Terminalga «navo» profilini qöşadi. Administrator huquqlari kerak emas.
+**Örnatuvçi.** [Sönggi relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-0.1.0-x64.exe` ni yuklab oling. navo faqat sizning foydalanuvçingiz uçun, `%LOCALAPPDATA%\Programs\navo` papkasiga örnatiladi — administrator huquqlari kerak emas. Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi: PATHga `navo`, Windows Terminalga «navo» profili va iş stolida yorliq (odatda öçiq).
 
 **Bitta buyruq bilan** PowerShellda:
 
@@ -49,7 +62,9 @@ Windows 10 yoki 11 (x64) va [Windows Terminal](https://aka.ms/terminal) 1.22 yok
 irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 ```
 
-**ZIP.** `navo-<versiya>-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`. Relizda Linux uçun arxiv ham bor.
+Buyruq sönggi relizdan ZIPni yuklab oladi, uni `SHA256SUMS.txt` bilan soliştiradi va xuddi şu papkaga örnatadi: «Pusk» menyusida yorliq, PATHda `navo` va Windows Terminal profili bilan.
+
+**ZIP.** `navo-0.1.0-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`. Linux uçun — `navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz`.
 
 **Manba koddan** — Rust 1.85 yoki yangiroği kerak:
 
@@ -106,7 +121,8 @@ Bunday ilovalar uçun Spotify çeklovlari: qidiruv har bir tur böyiça köpi bi
 | <kbd>←</kbd> <kbd>→</kbd> | 5 soniyaga siljitiş, <kbd>Shift</kbd> bilan 30 soniya |
 | <kbd>+</kbd> <kbd>-</kbd> | Ovoz balandligi |
 | <kbd>j</kbd> <kbd>k</kbd> yoki <kbd>↓</kbd> <kbd>↑</kbd> | Röyxat böyiça harakat |
-| <kbd>g</kbd> / <kbd>G</kbd> | Boşiga / oxiriga |
+| <kbd>g</kbd> / <kbd>G</kbd> | Boşiga / oxiriga, <kbd>Home</kbd> / <kbd>End</kbd> ham |
+| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | Bir sahifa pastga / yuqoriga |
 | <kbd>Enter</kbd> | Ijro etiş yoki oçiş |
 | <kbd>/</kbd> | Qidiruv |
 | <kbd>Tab</kbd> | Yon menyu yoki röyxat |
@@ -122,7 +138,26 @@ Bunday ilovalar uçun Spotify çeklovlari: qidiruv har bir tur böyiça köpi bi
 | <kbd>?</kbd> | Barça tugmalar |
 | <kbd>q</kbd> yoki <kbd>Ctrl</kbd> <kbd>C</kbd> | Dasturdan çiqiş |
 
-Siçqonça: qatorlar va tablarni bosiş, siljitiş uçun progress çiziğini bosiş, ğildirak röyxatlarni aylantiradi. Media tugmalar oyna faol bölmaganda ham işlaydi.
+Siçqonça: qatorlar va tablarni (tanlangan qatorni yana bosiş trekni ijro etadi) va pleyer tugmalarini bosiş; progress çiziğini bosiş siljitadi, ovoz çiziğini bosiş ovozni belgilaydi; ğildirak röyxatlarni aylantiradi. Media tugmalar oyna faol bölmaganda ham işlaydi.
+
+## Buyruqlar
+
+| Buyruq | Nima qiladi |
+|---|---|
+| `navo` | Pleyerni oçiş |
+| `navo --demo` | Töqima musiqa, akkauntlar va tarmoqsiz |
+| `navo doctor` | Terminal, ovoz qurilmasi, tarmoq, akkauntlar va Soloistni tekşiriş |
+| `navo logout yandex` / `spotify` | Servis akkauntidan çiqiş va uning tokenlarini öçiriş |
+| `navo terminal-profile install` / `remove` | Windows Terminaldagi «navo» profilini qöşiş yoki olib taşlaş |
+| `navo --version` | Versiyani körsatiş |
+
+| Özgaruvçi | Nima qiladi |
+|---|---|
+| `NAVO_LOG=debug` | `%LOCALAPPDATA%\navo\navo.log` da batafsil jurnal (`error`, `warn`, `info` odatiy, `debug`, `trace`) |
+| `NAVO_HOME=<papka>` | Portativ rejim: hammasi bitta papkada, tokenlar Credential Manager örniga faylda |
+| `NAVO_NO_WT=1` | Windows Terminalda qayta oçilmaslik |
+
+Agar navo ikki marta bosib işga tuşirilsa va eski konsol oynasida oçilsa, Windows Terminal esa örnatilgan bölsa, navo özini unda qayta oçadi. cmd, PowerShell yoki Windows Terminaldan işga tuşirilganda navo öşa yerda qoladi.
 
 ## Sozlamalar
 
@@ -177,6 +212,8 @@ Linuxda: sozlamalar — `~/.config/navo/config.toml`; jurnal, Soloist va tokenla
 
 ## Savollar va muammolar
 
+Biror narsa işlamasa, `navo doctor` dan boşlang: u terminal, ovoz qurilmasi, tarmoq, ikkala akkaunt va Soloistni qatorma-qator tekşiradi.
+
 <details>
 <summary>Tovuş yöq</summary>
 
@@ -219,7 +256,7 @@ Spotify ilovasidagi Redirect URI aynan `http://127.0.0.1:43821/callback` böliş
 
 </details>
 
-Qolgani — [saytda](https://diy0r.github.io/navo/uz/faq.html). Javob topmasangiz — [issue oçing](https://github.com/DIY0R/navo/issues) va `navo.log` ni biriktiring.
+Qolgani — [saytda](https://diy0r.github.io/navo/uz/faq.html). Javob topmasangiz — [issue oçing](https://github.com/DIY0R/navo/issues) va `NAVO_LOG=debug` bilan yozilgan `navo.log` ni biriktiring.
 
 ## Maxfiylik
 
