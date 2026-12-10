@@ -11,29 +11,73 @@ use navo_core::{PlayState, RepeatMode, format_duration};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
-/// Very dim falling characters in every third column (neon + motion only).
+/// Side margin of the full-screen layout. Wider when the neon effects are on
+/// so the data rain has room in the margins: the content block starts at
+/// `area.x + margin`, the rain stays in columns `1 ..= margin - 3`, i.e. at
+/// least two cells away from anything drawn.
+fn margin(area: Rect, fx: bool) -> u16 {
+    if fx && area.width >= 100 { 8 } else { 4 }
+}
+
+/// The two rain rectangles (left and right margin), empty when there is no room.
+fn rain_rects(area: Rect, margin: u16) -> [Rect; 2] {
+    let w = margin.saturating_sub(3);
+    let h = area.height.saturating_sub(3); // keep off the status line
+    if margin < 8 || w == 0 || h == 0 {
+        return [Rect::default(); 2];
+    }
+    [
+        Rect::new(area.x + 1, area.y + 1, w, h),
+        Rect::new(area.right().saturating_sub(margin).saturating_add(2), area.y + 1, w, h),
+    ]
+}
+
+const RAIN_CHARS: &[char] = &['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', ':', '|'];
+
+fn hash32(mut v: u32) -> u32 {
+    v ^= v >> 16;
+    v = v.wrapping_mul(0x7feb_352d);
+    v ^= v >> 15;
+    v = v.wrapping_mul(0x846c_a68b);
+    v ^ (v >> 16)
+}
+
+/// Data rain: one stream per odd margin column, falling at its own speed with a
+/// bright head and a 4–8 cell tail fading quadratically into the hairline
+/// colour, then a long gap before the next drop so only a few streams are
+/// visible at a time. The glyphs of a drop are fixed for its whole fall (they
+/// are hashed by column, row and drop number), so a still frame reads as
+/// vertical streaks, not as flickering noise. Neon + motion + playing only.
 fn rain(app: &App, buf: &mut Buffer, area: Rect) {
-    if !app.theme.fx() || !app.is_playing() {
+    if !app.theme.fx() || !app.is_playing() || area.width == 0 || area.height == 0 {
         return;
     }
     let p = app.theme.pal;
-    const CHARS: &[char] = &['0', '1', '7', '·', 'x', '+', ':', '/', '|', '-'];
     let t = app.t;
     let h = area.height as i32;
-    for col in (2..area.width).step_by(4) {
-        let seed = (col as u32).wrapping_mul(2654435761) >> 8;
-        let speed = 4.0 + (seed % 5) as f64; // cells per second
-        let trail = 5 + (seed % 5) as i32;
-        let period = h + trail + (seed % 7) as i32;
-        let head = ((t * speed + (seed % 97) as f64) as i32) % period;
-        for k in 0..trail {
+    // every other column, so two neighbouring drops never read as one wide one
+    for col in (0..area.width).step_by(2) {
+        let seed = hash32((area.x + col) as u32 ^ 0x9e37_79b9);
+        let speed = 2.5 + (seed % 100) as f64 / 100.0 * 4.0; // 2.5–6.5 cells/s
+        let tail = 4 + ((seed >> 8) % 5) as i32; // 4–8
+        let gap = 14 + ((seed >> 16) % 30) as i32; // rows of nothing between drops
+        let period = h + tail + gap;
+        let pos = t * speed + (seed >> 20) as f64;
+        let drop = (pos / period as f64).floor() as u32;
+        let head = (pos % period as f64) as i32;
+        for k in 0..=tail {
             let y = head - k;
-            if y < 2 || y >= h {
+            if y < 0 || y >= h {
                 continue;
             }
-            let fade = 1.0 - k as f32 / trail as f32;
-            let c = p.line.mix(p.primary, 0.08 + 0.24 * fade * fade);
-            let ch = CHARS[((seed as i32 + y * 31 + (t * 2.0) as i32) as usize) % CHARS.len()];
+            let fade = 1.0 - k as f32 / (tail + 1) as f32;
+            let c = if k == 0 {
+                p.line.mix(p.primary, 0.85)
+            } else {
+                p.line.mix(p.primary, 0.05 + 0.30 * fade * fade)
+            };
+            let g = hash32(seed ^ (y as u32).wrapping_mul(0x0101_0101) ^ drop.wrapping_mul(0x5bd1_e995));
+            let ch = RAIN_CHARS[g as usize % RAIN_CHARS.len()];
             cell(buf, area.x + col, area.y + y as u16, ch, c);
         }
     }
@@ -41,17 +85,12 @@ fn rain(app: &App, buf: &mut Buffer, area: Rect) {
 
 pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
     let p = app.theme.pal;
-    // rain only behind the content block, never over the visualizer/progress/controls
-    let bottom_zone = 6 + if area.height >= 32 {
-        6
-    } else if area.height >= 24 {
-        4
-    } else {
-        0
-    };
-    rain(app, buf, Rect::new(area.x, area.y, area.width, area.height.saturating_sub(bottom_zone)));
-    let x0 = area.x + 4;
-    let right = area.right().saturating_sub(4);
+    let m = margin(area, app.theme.fx());
+    for r in rain_rects(area, m) {
+        rain(app, buf, r);
+    }
+    let x0 = area.x + m;
+    let right = area.right().saturating_sub(m);
     let w = right.saturating_sub(x0);
     let top = area.y + 1;
     widgets::section(buf, x0, top, 30, "сейчас играет", &app.theme);
@@ -190,7 +229,7 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
     }
 
     // progress
-    widgets::fill(buf, Rect::new(area.x, prog_y, area.width, h - prog_y), app.theme.bg());
+    widgets::fill(buf, Rect::new(x0 - 2, prog_y, w + 4, h - prog_y), app.theme.bg());
     let dur = app.duration();
     let el = if track.is_some() { format_duration(app.pos) } else { "—".into() };
     let tot = if track.is_some() && !dur.is_zero() { format_duration(dur) } else { "—".into() };
@@ -303,5 +342,97 @@ fn up_next(app: &App, buf: &mut Buffer, r: Rect) {
         );
         let _ = x;
         put_right(buf, r.right(), y, &format_duration(t.duration()), fg(p.faint));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::snapshot::{Scene, SnapshotOptions, snapshot_app};
+    use crate::theme::Rgb;
+
+    fn lum(c: ratatui::style::Color) -> f32 {
+        match c {
+            ratatui::style::Color::Rgb(r, g, b) => crate::theme::luminance(Rgb(r, g, b)),
+            _ => 0.0,
+        }
+    }
+
+    /// The rain stays in the side margins, two cells clear of the content
+    /// block and off the status line, and every visible drop is a contiguous
+    /// vertical streak whose head is brighter than its tail.
+    #[test]
+    fn rain_is_vertical_streams_in_the_margins() {
+        for (w, h) in [(120u16, 36u16), (100, 30), (160, 45)] {
+            let area = Rect::new(0, 0, w, h);
+            let mut app = snapshot_app(Scene::NowPlaying, SnapshotOptions::default());
+            assert!(app.theme.fx() && app.is_playing());
+            let m = margin(area, true);
+            let (x0, right) = (area.x + m, area.right() - m);
+            let mut drops: Vec<(u16, u16, f32)> = Vec::new(); // (x, y, luminance)
+            for r in rain_rects(area, m) {
+                let mut buf = Buffer::empty(area);
+                rain(&app, &mut buf, r);
+                for y in 0..h {
+                    for x in 0..w {
+                        let c = &buf[(x, y)];
+                        if c.symbol() != " " {
+                            drops.push((x, y, lum(c.fg)));
+                        }
+                    }
+                }
+            }
+            assert!(drops.len() >= 8, "{w}x{h}: only {} rain cells", drops.len());
+            for &(x, y, _) in &drops {
+                assert!(x + 2 <= x0 || x >= right + 2, "{w}x{h}: rain at x={x} inside the content block");
+                assert!(x >= 1 && x + 1 < w, "{w}x{h}: rain on the outer edge x={x}");
+                assert!(y >= 1 && y + 2 < h, "{w}x{h}: rain at y={y} touches the status line");
+            }
+            // one contiguous streak per column, head (bottom) brighter than the tail
+            let mut cols: Vec<u16> = drops.iter().map(|d| d.0).collect();
+            cols.sort_unstable();
+            cols.dedup();
+            let mut long = 0;
+            for cx in cols {
+                let mut ys: Vec<(u16, f32)> =
+                    drops.iter().filter(|d| d.0 == cx).map(|d| (d.1, d.2)).collect();
+                ys.sort_by_key(|d| d.0);
+                for pair in ys.windows(2) {
+                    assert_eq!(pair[1].0, pair[0].0 + 1, "{w}x{h}: column {cx} has a gap");
+                    assert!(pair[1].1 >= pair[0].1 - 1e-3, "{w}x{h}: column {cx} does not fade upward");
+                }
+                if ys.len() >= 4 {
+                    long += 1;
+                    let (head, tail) = (ys[ys.len() - 1].1, ys[0].1);
+                    assert!(head > tail * 2.0, "{w}x{h}: head is not bright: {head} vs {tail}");
+                }
+            }
+            assert!(long >= 2, "{w}x{h}: streaks are too short");
+            // the full frame draws nothing else into the rain columns' rows except the rain
+            let mut buf = Buffer::empty(area);
+            crate::ui::draw(&mut app, &mut buf);
+            for &(x, y, _) in &drops {
+                assert_ne!(buf[(x, y)].symbol(), " ", "{w}x{h}: rain cell ({x},{y}) overdrawn");
+            }
+        }
+    }
+
+    /// `cargo test -p navo-tui --lib nowplaying::tests::dump -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn dump() {
+        for (w, h) in [(120u16, 36u16), (100, 30), (160, 45)] {
+            let mut app = snapshot_app(Scene::NowPlaying, SnapshotOptions::default());
+            let mut buf = Buffer::empty(Rect::new(0, 0, w, h));
+            crate::ui::draw(&mut app, &mut buf);
+            let mut s = String::new();
+            for y in 0..h {
+                for x in 0..w {
+                    s.push_str(buf[(x, y)].symbol());
+                }
+                s.push('\n');
+            }
+            eprintln!("--- {w}x{h}\n{s}");
+        }
     }
 }
