@@ -11,6 +11,8 @@ pub mod glyphs;
 mod icons;
 mod runtime;
 mod snapshot;
+#[cfg(test)]
+mod stress;
 mod svg;
 mod text;
 pub mod theme;
