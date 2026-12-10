@@ -89,7 +89,12 @@ fn is_graphic(sym: &str) -> bool {
     let (Some(c), None) = (it.next(), it.next()) else { return false };
     matches!(
         c,
-        '▀'..='▐' | '━' | '─' | '│' | '╸' | '╭' | '╮' | '╯' | '╰' | '\u{2801}'..='\u{28FF}' | '●' | '▶' | '⏸' | '⏮' | '⏭'
+        '▀'..='▟'
+            | '\u{1FB00}'..='\u{1FB3B}'
+            | '━' | '─' | '│' | '╸' | '╭' | '╮' | '╯' | '╰'
+            | '┌' | '┐' | '└' | '┘' | '├' | '┤' | '┬' | '┴' | '┼'
+            | '\u{2801}'..='\u{28FF}'
+            | '●' | '■' | '▶' | '◀' | '⏸' | '⏮' | '⏭'
     )
 }
 
@@ -134,6 +139,89 @@ impl Pen<'_> {
                 self.rect(x, y + 1.0, w, ch - 2.0, c);
             }
             '▐' => self.rect(x + cw / 2.0, y, cw / 2.0, ch + ov, c),
+            '▔' => self.rect(x, y, cw + ov, ch / 8.0 + 0.3, c),
+            '▕' => self.rect(x + cw * 7.0 / 8.0, y, cw / 8.0 + 0.3, ch + ov, c),
+            '▖'..='▟' => {
+                // quadrants: UL=1 UR=2 LL=4 LR=8
+                let mask = match sym {
+                    '▖' => 4,
+                    '▗' => 8,
+                    '▘' => 1,
+                    '▙' => 13,
+                    '▚' => 9,
+                    '▛' => 7,
+                    '▜' => 11,
+                    '▝' => 2,
+                    '▞' => 6,
+                    _ => 14,
+                };
+                let (hw, hh) = (cw / 2.0, ch / 2.0);
+                for (bit, (dx, dy)) in [(1, (0.0, 0.0)), (2, (hw, 0.0)), (4, (0.0, hh)), (8, (hw, hh))] {
+                    if mask & bit != 0 {
+                        self.rect(x + dx, y + dy, hw + ov, hh + ov, c);
+                    }
+                }
+            }
+            '\u{1FB00}'..='\u{1FB3B}' => {
+                // legacy computing sextants: 2×3 pixels per cell
+                let o = sym as u32 - 0x1FB00;
+                let m = if o < 20 {
+                    o + 1
+                } else if o < 40 {
+                    o + 2
+                } else {
+                    o + 3
+                };
+                let (pw, ph) = (cw / 2.0, ch / 3.0);
+                for bit in 0..6u32 {
+                    if m & (1 << bit) != 0 {
+                        let (dx, dy) = ((bit % 2) as f32 * pw, (bit / 2) as f32 * ph);
+                        self.rect(x + dx, y + dy, pw + ov, ph + ov, c);
+                    }
+                }
+            }
+            '┌' | '┐' | '└' | '┘' | '├' | '┤' | '┬' | '┴' | '┼' => {
+                let (cx, cy) = (x + cw / 2.0, y + ch / 2.0);
+                let (up, down, left, right) = match sym {
+                    '┌' => (false, true, false, true),
+                    '┐' => (false, true, true, false),
+                    '└' => (true, false, false, true),
+                    '┘' => (true, false, true, false),
+                    '├' => (true, true, false, true),
+                    '┤' => (true, true, true, false),
+                    '┬' => (false, true, true, true),
+                    '┴' => (true, false, true, true),
+                    _ => (true, true, true, true),
+                };
+                if up {
+                    self.rect(cx - 0.5, y, 1.0, ch / 2.0 + 0.5, c);
+                }
+                if down {
+                    self.rect(cx - 0.5, cy - 0.5, 1.0, ch / 2.0 + 0.5 + ov, c);
+                }
+                if left {
+                    self.rect(x, cy - 0.5, cw / 2.0 + 0.5, 1.0, c);
+                }
+                if right {
+                    self.rect(cx - 0.5, cy - 0.5, cw / 2.0 + 0.5 + ov, 1.0, c);
+                }
+            }
+            '■' => self.rect(x + cw * 0.15, y + ch * 0.32, cw * 0.7, ch * 0.36, c),
+            '◀' => {
+                let s = ch * 0.27;
+                let (cx, cy) = (x + cw / 2.0, y + ch / 2.0);
+                let _ = write!(
+                    self.out,
+                    r#"<path d="M{:.2},{:.2} L{:.2},{:.2} L{:.2},{:.2} Z" fill="{}" shape-rendering="geometricPrecision"/>"#,
+                    cx + s * 0.75,
+                    cy - s,
+                    cx + s * 0.75 - s * 1.7,
+                    cy,
+                    cx + s * 0.75,
+                    cy + s,
+                    hex(c)
+                );
+            }
             '━' => self.rect(x, y + ch / 2.0 - 1.25, cw + ov, 2.5, c),
             '╸' => self.rect(x, y + ch / 2.0 - 1.25, cw / 2.0 + 0.6, 2.5, c),
             '─' => self.rect(x, y + ch / 2.0 - 0.5, cw + ov, 1.0, c),
