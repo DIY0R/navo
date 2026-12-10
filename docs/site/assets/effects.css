@@ -1,131 +1,78 @@
-/* Entrances: a block rises once; a swap fades. */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.rise { animation: rise 0.5s var(--ease-out-soft) both; }
+/* Motion inventory. Everything here moves transform or opacity only; nothing animates layout.
+   `prefers-reduced-motion: reduce` turns every animation off at the bottom of this file and
+   site.js skips the canvas, the typing and the decrypt effect. */
 
-/* Opening a record: the line around its logo and the figures to come (references/motion.md). */
-.logo-ring-in {
-  animation: fade 0.25s var(--ease-out-soft) 0.06s both;
+/* 1. Entrance: a block rises once. */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.6s var(--ease-out) both; }
+
+/* 2. Cursor blink (hero prompt, header label). */
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.cur { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: -0.2em; background: var(--cyan); animation: blink 1s steps(1) infinite; }
+
+/* 3. Mini equalizer: four bars scale from the baseline, each on its own beat. */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; width: 18px; }
+.eq i { flex: 1; height: 100%; background: var(--cyan); transform-origin: bottom; transform: scaleY(0.3); animation: eq 1.1s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-duration: 0.8s; animation-delay: -0.3s; }
+.eq i:nth-child(3) { animation-duration: 1.4s; animation-delay: -0.7s; }
+.eq i:nth-child(4) { animation-duration: 0.95s; animation-delay: -0.5s; }
+@keyframes eq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+
+/* 4. Logo glitch: twice a cycle the wordmark splits into two offset slices for a few frames. */
+.glitch { position: relative; display: inline-block; }
+.glitch::before, .glitch::after { content: attr(data-t); position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+.glitch::before { color: var(--magenta); clip-path: inset(0 0 55% 0); animation: glitch-a 7s steps(1) infinite; }
+.glitch::after { color: var(--cyan); clip-path: inset(45% 0 0 0); animation: glitch-b 7s steps(1) infinite; }
+@keyframes glitch-a {
+  0%, 100% { opacity: 0; transform: none; }
+  3% { opacity: 0.9; transform: translate(-2px, -1px); } 4% { transform: translate(2px, 0); } 5.5% { opacity: 0; }
+  61% { opacity: 0.9; transform: translate(2px, 1px); } 62.5% { opacity: 0; }
 }
-.logo-comet {
-  animation: logo-comet 1.5s linear infinite;
-}
-@keyframes logo-comet {
-  from { stroke-dashoffset: var(--len); }
-  to { stroke-dashoffset: calc(var(--len) - 100px); }
-}
-.logo-ring-out {
-  animation: logo-ring-out 0.5s var(--ease-out-soft) 0.75s both;
-}
-@keyframes logo-ring-out {
-  to { opacity: 0; transform: scale(1.06); }
-}
-.logo-close {
-  stroke-dasharray: 100 100;
-  animation: logo-close 0.75s var(--ease-in-out-soft) both;
-}
-@keyframes logo-close {
-  from { stroke-dashoffset: 100px; }
-  to { stroke-dashoffset: 0; }
-}
-/* one light passing over the whole page: the gradient belongs to the window, not to each bar */
-.sheen {
-  background: linear-gradient(100deg, var(--load) 44%, var(--load-light) 50%, var(--load) 56%) fixed;
-  background-size: 200vw 100vh;
-  animation: sheen 2s linear infinite;
-}
-@keyframes sheen {
-  from { background-position: 100vw 0; }
-  to { background-position: -100vw 0; }
-}
-.load-column {
-  transform-origin: bottom;
-  background: var(--load);
-  animation: load-column 1.7s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 75ms - 4s);
-}
-@keyframes load-column {
-  0%, 55%, 100% { background-color: var(--load); transform: scaleY(0.84); }
-  25% { background-color: color-mix(in srgb, var(--brand) 42%, var(--card)); transform: scaleY(1); }
-}
-/* the record being opened stays, the rest of the list steps back */
-.opening-focus > tr > td {
-  transition: opacity 0.25s var(--ease-out-soft);
-}
-.opening-focus:has([data-opening]) > tr:not(:has([data-opening])) > td {
-  opacity: 0.38;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sheen, .load-column, .logo-comet { animation: none !important; }
-  .logo-ring-out { display: none; }
+@keyframes glitch-b {
+  0%, 100% { opacity: 0; transform: none; }
+  3% { opacity: 0.9; transform: translate(2px, 1px); } 4% { transform: translate(-2px, 0); } 5.5% { opacity: 0; }
+  61% { opacity: 0.9; transform: translate(-2px, -1px); } 62.5% { opacity: 0; }
 }
 
-/* A pane of glass, and light sliding over its words: the locked end of a list. */
-.glass {
-  color: var(--foreground);
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.5));
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.6),
-    0 0 0 0.5px rgb(10 14 40 / 0.1),
-    0 2px 6px rgb(10 14 40 / 0.05),
-    0 16px 40px -8px rgb(10 14 40 / 0.18);
-}
-.dark .glass {
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.1),
-    0 0 0 0.5px rgb(0 0 0 / 0.5),
-    0 16px 40px -8px rgb(0 0 0 / 0.7);
-}
-.slide-text {
-  background: linear-gradient(100deg, var(--foreground) 40%, color-mix(in srgb, var(--foreground) 28%, var(--card)) 50%, var(--foreground) 60%) 100% 0 / 260% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: slide-text 3.6s ease-in-out infinite;
-}
-@keyframes slide-text {
-  0%, 25% { background-position: 100% 0; }
-  85%, 100% { background-position: 0 0; }
-}
-/* a padlock's "no" */
-@keyframes lock-no {
-  0%, 100% { transform: none; }
-  20%, 60% { transform: translateX(-2.5px) rotate(-6deg); }
-  40%, 80% { transform: translateX(2.5px) rotate(6deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .slide-text { animation: none; }
+/* 5. Pixel wordmark on the boot screen: a slice jumps sideways while the rows settle. */
+@keyframes wm-in { from { opacity: 0; transform: translateY(6px) scaleY(0.6); } to { opacity: 1; transform: none; } }
+@keyframes wm-glitch {
+  0%, 100% { transform: none; clip-path: inset(0); opacity: 1; }
+  2% { transform: translateX(3%); clip-path: inset(30% 0 40% 0); }
+  3% { transform: translateX(-2%); clip-path: inset(60% 0 0 0); }
+  4% { transform: none; clip-path: inset(0); }
+  40% { opacity: 1; } 41% { opacity: 0.6; } 42% { opacity: 1; }
 }
 
-/* Theme switch: circular reveal from the toggle (View Transitions). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-new(root) {
-  animation: theme-reveal 520ms var(--ease-in-out-soft);
-}
-@keyframes theme-reveal {
-  from { clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0)); }
-  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0)); }
-}
+/* 6. Scan beam inside the terminal window: a soft bar sweeps top to bottom. */
+@keyframes beam { from { transform: translateY(-10%); } to { transform: translateY(1100%); } }
+.term .beam { animation: beam 7s linear infinite; }
+
+/* 7. Pulse on the install progress / primary button glow (opacity only). */
+@keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
+.btn.p::after { animation: pulse 2.6s ease-in-out infinite; }
+
+/* 8. Decrypt resolve: the heading is already visible; this is the brief brightening when it settles. */
+@keyframes settle { from { opacity: 0.55; } to { opacity: 1; } }
+.decrypted { animation: settle 0.3s var(--ease-out) both; }
+
+/* 9. Screenshot arriving after the boot sequence. */
+.term .shot { opacity: 0; transform: scale(0.985); transition: opacity 0.7s var(--ease-out), transform 0.9s var(--ease-out); }
+.term.ready .shot { opacity: 1; transform: none; }
+.term .boot { transition: opacity 0.35s var(--ease-out); }
+.term.ready .boot { opacity: 0; }
+
+/* 10. FAQ answer unfolds. */
+.faq details[open] .a { animation: rise 0.3s var(--ease-out) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-  ::view-transition-new(root) { animation: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .cur { opacity: 1; }
+  .eq i { transform: scaleY(0.6); }
+  .eq i:nth-child(2) { transform: scaleY(1); }
+  .eq i:nth-child(3) { transform: scaleY(0.4); }
+  .eq i:nth-child(4) { transform: scaleY(0.8); }
+  .glitch::before, .glitch::after { display: none; }
+  .term .beam, .term .boot, .rain { display: none; }
+  .term .shot { opacity: 1; transform: none; }
 }
