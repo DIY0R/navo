@@ -61,6 +61,74 @@ ui / art / theme / svg / snapshot); this file covers the redesign.
 - Search uses the same rows per group; group headers are `// треки` etc.
 - Hearts are not shown inside «Любимое» (every row would have one).
 
+### Sidebar (`ui/sidebar.rs`, pass 3)
+
+The left column is a HUD panel now, not a text list.
+
+- **Columns** (wide layout, 25 cells incl. the separator, from 92 terminal
+  columns): `▌` edge at x+1, a two-cell icon column at x+3, labels at x+6,
+  a status column right-aligned before the keycap, the keycap digit at
+  x+21, the scrollbar at x+23. Icons are `glyphs::glyph(_, Size::Small)`
+  (`≈ ♥ ♪ ≡ ¶`): faint when idle, `p.text` under the cursor, the accent on
+  the active item. Keycaps `1`–`5` are drawn as small tiles (the digit on a
+  slightly lifted background), so `27` queued tracks next to key `4` read
+  as a count and a key, not as `274`.
+- **Section headers** `// библиотека ─────` : `//` faint, label muted, a
+  hairline (`line` mixed 30 % toward `faint`) running to the scrollbar
+  column.
+- **Active vs. focused.** The item whose view is open always carries an
+  edge: full-neon edge + ramp + bold label while the panel has focus and
+  the cursor sits on it; a dimmer edge (`dim(accent, 0.6)`), no ramp, bold
+  label and accent icon when the track list has focus. With the panel
+  focused the eased cursor (`app.side.visual`) gets the ramp wherever it
+  is, and the active item keeps its dim edge, so both are always visible.
+- **Playlist tree**: `├─` / `└─` guides in the icon column, names at the
+  label column, counts right-aligned sharing the keycaps' right edge (rows
+  without a keycap use that column too, so names keep 13 cells: «Ночная
+  дорога 10»). The playlist that is playing (queue origin `Playlist(title)`
+  of the active provider) shows the live `mini_eq` instead of its count,
+  `■` when paused.
+- **Live status**, real data only: «моя волна» a `●` in `ok` (acid) while
+  the wave queue of this provider is playing, pulsing at 0.7 Hz in neon +
+  motion, steady otherwise, dim when paused; «очередь» the queue length;
+  «текст» `sync` when the current track's lyrics are synced.
+- **System block** `// система`, three lines, when `rows + 7 ≤ height`:
+  the provider's small brand mark + account (`name · plan`, the plan is
+  dropped when it does not fit 17 cells), `◆` + stream quality in HUD
+  spelling (`flac · 44,1 кГц`, `aac 256`; `◆` in `ok` for lossless), `◀)`
+  + output device (the host-API prefix before ` · ` is stripped: `WASAPI ·
+  Realtek(R) Audio` → `Realtek(R) Audio`). Hidden when the panel is short.
+- **Scrolling**: headers, gaps and items are one row list; when it does not
+  fit, `app.side.offset` scrolls it (one row of context around the cursor)
+  and a `│` track with a `┃` thumb appears in the last column (thumb in
+  `dim(accent, 0.6)` while focused, `faint` otherwise). `Hit::SideScroll`
+  covers the track: a click jumps the cursor proportionally, the wheel
+  scrolls the panel.
+- **Narrow layout** (21 cells) from 80 to 91 columns: no status column,
+  no counts, no system block, labels truncated with `…` at 10–12 cells.
+  Below 80 columns the panel is hidden (it was hidden below 92 before; the
+  list keeps ≥ 55 columns). Degrade order: system block → bottom air →
+  counts/status → label width → scroll.
+- **Motion** (`ui.animations`, neon): the cursor eases between rows as
+  before; the wave dot pulses; when the panel gets focus a scanline sweeps
+  down it once in 0.55 s (`App::side_focus_t0`, set in `tick` when the
+  focus moves to `Pane::Sidebar`; `App::side_sweep()` returns the
+  progress; the head mixes cell colours 50 % toward `primary` with a
+  three-row tail). `animating()` includes the sweep; the pulse only runs
+  while playing, which already keeps the frame rate up. Calm: same
+  structure, flat tint, accent edge, no sweep, no pulse.
+- `svg.rs` draws `┃` as a 2.5 px bar. The safe charset test gained `≈ ≡ ◆`
+  (the small icons; text-presentation symbols that `glyphs` itself
+  whitelists).
+- Tests: `snapshot::tests::hit_areas_match_the_layout` checks one sidebar
+  hit per item in order, one row tall, with text, left of the list;
+  `sidebar_hits_at_small_sizes` checks 100×30, 80×24 (narrow), 120×20 and
+  90×18 (scrollbar with a thumb, only visible items clickable) and that
+  70×20 has no sidebar hits; `sidebar::tests::quality_spelling` covers the
+  quality / device strings; `sidebar::tests::dump` (ignored) writes SVGs
+  of the focused, sweeping, narrow, scrolling and calm panel to
+  `/tmp/navo-shots`.
+
 ### Text (`text.rs`)
 
 - Everything drawn goes through `text::clean` → `text::truncate`: emoji,
@@ -265,6 +333,14 @@ ratio to v0.1 should hold, the absolute numbers will be several times lower.
   text in full screen.
 - Search rows are laid out line by line; the scroll offset is kept in
   `ListState.offset` in lines, which differs from the other lists (rows).
+
+- The sidebar's status column is only 3–4 cells: queue counts above 9 999
+  and playlist counts above 999 are truncated with `…` (the demo never gets
+  there). The account line drops the plan when `name · plan` exceeds 17
+  cells.
+- The sweep is detected in `App::tick`, so a focus change made between two
+  ticks (every key event is followed by a tick in the runtime) starts the
+  sweep on the next frame; in snapshot tests set `side_focus_t0` by hand.
 
 ## Glyph requests (`src/glyphs.rs`, not edited)
 
