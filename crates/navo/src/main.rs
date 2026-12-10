@@ -1,9 +1,15 @@
 //! navo – a terminal music player for Yandex Music and Spotify.
 
+mod doctor;
+mod wt;
+
 use clap::{ArgAction, Parser, Subcommand};
 use navo_core::config::Config;
+use navo_core::{PlayerControl, Provider, ProviderKind};
 use navo_tui::{AppContext, Scene, SvgOptions};
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
 
 #[derive(Parser)]
 #[command(
@@ -33,6 +39,18 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Проверить окружение: терминал, звук, сеть и аккаунты
+    Doctor,
+    /// Выйти из аккаунта сервиса: yandex или spotify
+    Logout {
+        #[arg(value_parser = parse_provider)]
+        provider: ProviderKind,
+    },
+    /// Профиль navo в Windows Terminal
+    TerminalProfile {
+        #[command(subcommand)]
+        action: ProfileAction,
+    },
     /// Сохранить снимок экрана демо в SVG
     Screenshot {
         /// Сцена: home, search, lyrics, now-playing, login, wave, queue, help
@@ -48,10 +66,38 @@ enum Command {
         #[arg(long, short)]
         out: PathBuf,
     },
+    /// Проверить звук: найти трек в Яндекс Музыке и проиграть несколько секунд
+    #[command(hide = true)]
+    PlayTest {
+        /// Что искать
+        #[arg(default_value = "Ludovico Einaudi Nuvole Bianche")]
+        query: String,
+        /// Сколько секунд играть
+        #[arg(long, default_value_t = 8)]
+        secs: u64,
+        /// Громкость 0..1
+        #[arg(long, default_value_t = 0.25)]
+        volume: f32,
+    },
+}
+
+#[derive(Subcommand)]
+enum ProfileAction {
+    /// Добавить профиль «navo» в Windows Terminal
+    Install,
+    /// Убрать профиль
+    Remove,
 }
 
 fn parse_scene(s: &str) -> Result<Scene, String> {
     s.parse()
+}
+
+fn parse_provider(s: &str) -> Result<ProviderKind, String> {
+    match s.parse()? {
+        ProviderKind::Demo => Err("демо не требует входа".into()),
+        p => Ok(p),
+    }
 }
 
 fn init_logging() {
@@ -70,50 +116,122 @@ fn init_logging() {
         .try_init();
 }
 
-// ============================================================================
-// Wiring of the real services. The lead fills this in once navo-yandex,
-// navo-spotify, navo-audio and navo-platform are merged.
-// ============================================================================
+pub(crate) fn engine_options(config: &Config) -> navo_audio::EngineOptions {
+    navo_audio::EngineOptions { volume: config.volume.clamp(0.0, 1.0), ..Default::default() }
+}
+
+/// Real services: Yandex Music, Spotify, the audio engine and OS integration.
 fn build_real_context(config: &Config) -> anyhow::Result<AppContext> {
-    let _ = config;
-    anyhow::bail!("not wired yet")
+    let mut providers: Vec<Arc<dyn Provider>> = Vec::new();
+    match navo_yandex::YandexProvider::new(config) {
+        Ok(p) => providers.push(p),
+        Err(e) => tracing::warn!(error = %e, "yandex provider unavailable"),
+    }
+    match navo_spotify::SpotifyProvider::new(config) {
+        Ok(p) => providers.push(p),
+        Err(e) => tracing::warn!(error = %e, "spotify provider unavailable"),
+    }
+    if providers.is_empty() {
+        anyhow::bail!(
+            "ни один сервис не запустился, подробности в {}",
+            navo_core::paths::log_file().display()
+        );
+    }
+
+    let rt = tokio::runtime::Handle::current();
+    let player: Arc<dyn PlayerControl> = match navo_audio::Engine::new(rt.clone(), engine_options(config)) {
+        Ok(engine) => {
+            tracing::info!(device = ?engine.output_device_name(), "audio output ready");
+            engine
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, "no audio output, using the silent engine");
+            navo_audio::Engine::new_null(rt, engine_options(config))
+        }
+    };
+    let platform = navo_platform::create(&config.integrations, navo_platform::AppIdentity::default());
+    let http = reqwest::Client::builder()
+        .user_agent(navo_core::USER_AGENT)
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(30))
+        .build()?;
+    Ok(AppContext { providers, player, platform, config: config.clone(), http })
+}
+
+fn load_config() -> Config {
+    match Config::load() {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("navo: не удалось прочитать настройки ({e}), использую значения по умолчанию");
+            Config::default()
+        }
+    }
 }
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
-    init_logging();
-    tracing::info!(version = navo_core::VERSION, "navo starting");
 
-    if let Some(Command::Screenshot { scene, width, height, out }) = cli.command {
-        let w = width.clamp(20, 400);
-        let h = height.clamp(8, 200);
-        let buf = navo_tui::render_snapshot(scene, w, h);
-        let svg = navo_tui::buffer_to_svg(&buf, &SvgOptions::default());
-        if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
-            std::fs::create_dir_all(dir)?;
+    match cli.command {
+        Some(Command::Screenshot { scene, width, height, out }) => {
+            let w = width.clamp(20, 400);
+            let h = height.clamp(8, 200);
+            let buf = navo_tui::render_snapshot(scene, w, h);
+            let svg = navo_tui::buffer_to_svg(&buf, &SvgOptions::default());
+            if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, svg)?;
+            println!("{}", out.display());
+            return Ok(());
         }
-        std::fs::write(&out, svg)?;
-        println!("{}", out.display());
+        Some(Command::Doctor) => {
+            init_logging();
+            return doctor::run(&load_config()).await;
+        }
+        Some(Command::PlayTest { query, secs, volume }) => {
+            init_logging();
+            return doctor::play_test(&load_config(), &query, secs, volume).await;
+        }
+        Some(Command::Logout { provider }) => {
+            init_logging();
+            let config = load_config();
+            let p: Arc<dyn Provider> = match provider {
+                ProviderKind::Spotify => navo_spotify::SpotifyProvider::new(&config)?,
+                _ => navo_yandex::YandexProvider::new(&config)?,
+            };
+            p.logout().await?;
+            println!("navo: вышли из аккаунта «{}»", provider.name());
+            return Ok(());
+        }
+        Some(Command::TerminalProfile { action }) => {
+            match action {
+                ProfileAction::Install => println!("{}", wt::install_profile()?.display()),
+                ProfileAction::Remove => wt::remove_profile()?,
+            }
+            return Ok(());
+        }
+        None => {}
+    }
+
+    // Double-clicked on a system where conhost is the default: reopen in Windows Terminal.
+    if wt::relaunch_in_terminal() {
         return Ok(());
     }
+
+    init_logging();
+    tracing::info!(version = navo_core::VERSION, "navo starting");
 
     let ctx = if cli.demo {
         navo_tui::demo_context()
     } else {
-        let config = match Config::load() {
-            Ok(c) => c,
-            Err(e) => {
-                eprintln!("navo: не удалось прочитать настройки ({e}), использую значения по умолчанию");
-                Config::default()
-            }
-        };
+        let config = load_config();
         match build_real_context(&config) {
             Ok(ctx) => ctx,
             Err(e) => {
-                tracing::warn!(error = %e, "real services unavailable, starting demo");
-                eprintln!("navo: сервисы ещё не подключены — запускаю демо");
-                std::thread::sleep(std::time::Duration::from_millis(1200));
+                tracing::error!(error = %e, "real services unavailable, starting demo");
+                eprintln!("navo: {e} — запускаю демо");
+                std::thread::sleep(Duration::from_millis(1500));
                 navo_tui::demo_context()
             }
         }
