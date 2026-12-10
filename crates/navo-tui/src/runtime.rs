@@ -60,7 +60,7 @@ fn panic_report(info: &std::panic::PanicHookInfo<'_>, backtrace: &std::backtrace
     format!("panic in thread '{thread}' at {location}: {msg}\nbacktrace:\n{backtrace}")
 }
 
-/// Panic hook: put the terminal back first (so the message is readable and
+/// Panic hook: put the terminal back first (UI thread only, see below) (so the message is readable and
 /// the window is usable), then leave a trace — through `tracing` and, in case
 /// the tracing writer is already gone, appended to `navo.log` directly — and a
 /// short line on stderr. The previous hook is not chained: it would print the
@@ -71,7 +71,14 @@ fn install_panic_hook() {
         return;
     }
     std::panic::set_hook(Box::new(|info| {
-        restore();
+        // Panics on tokio workers / the blocking pool are caught by tokio (a
+        // failed Sixel encode just yields no image) and the UI keeps running:
+        // only the UI thread's panic ends the app, so only then is the
+        // terminal restored and stderr touched.
+        let ui_thread = std::thread::current().name() == Some("main");
+        if ui_thread {
+            restore();
+        }
         let bt = std::backtrace::Backtrace::force_capture();
         let report = panic_report(info, &bt);
         tracing::error!("{report}");
@@ -85,10 +92,9 @@ fn install_panic_hook() {
                 writeln!(f, "=== navo {} crashed (unix time {ts}) ===\n{report}\n===", navo_core::VERSION);
             let _ = f.flush();
         }
-        let loc = info.location().map(|l| l.to_string()).unwrap_or_default();
-        // the terminal is restored at this point, so stderr is safe to use
-        #[allow(clippy::print_stderr)]
-        {
+        if ui_thread {
+            let loc = info.location().map(|l| l.to_string()).unwrap_or_default();
+            // the terminal is restored at this point, so stderr is safe to use
             eprintln!("navo: аварийное завершение ({loc}), подробности в {}", path.display());
         }
     }));
