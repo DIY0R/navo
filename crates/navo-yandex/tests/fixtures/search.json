@@ -1,0 +1,1358 @@
+{
+ "invocationInfo": {
+  "hostname": "hostname",
+  "req-id": "1796910919734956-14600448809309160638",
+  "exec-duration-millis": "365"
+ },
+ "result": {
+  "misspellCorrected": false,
+  "nocorrect": false,
+  "searchRequestId": "music-web-mobile-production-music-44.mow.yp-c.yandex.net-1796910919734956-14600448809309160638-1796910919742",
+  "text": "metallica",
+  "best": {
+   "type": "artist",
+   "result": {
+    "name": "Metallica",
+    "various": false,
+    "composer": false,
+    "cover": {
+     "type": "from-artist-photos",
+     "uri": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+     "prefix": "cba01543.p.3121/"
+    },
+    "ogImage": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+    "genres": [
+     "thrashmetal"
+    ],
+    "counts": {
+     "tracks": 342,
+     "directAlbums": 50,
+     "alsoAlbums": 7,
+     "alsoTracks": 8
+    },
+    "available": true,
+    "disclaimers": [],
+    "ratings": {
+     "week": 318,
+     "month": 293,
+     "day": 368
+    },
+    "links": [
+     {
+      "title": "metallica.com",
+      "href": "http://www.metallica.com/",
+      "type": "official"
+     },
+     {
+      "title": "metallica",
+      "href": "https://twitter.com/metallica",
+      "type": "social",
+      "socialNetwork": "twitter"
+     },
+     {
+      "title": "metallicatv",
+      "href": "http://www.youtube.com/metallicatv",
+      "type": "social",
+      "socialNetwork": "youtube"
+     }
+    ],
+    "ticketsAvailable": false,
+    "id": 3121,
+    "regions": [
+     "UZBEKISTAN",
+     "UZBEKISTAN_PREMIUM"
+    ]
+   }
+  },
+  "tracks": {
+   "total": 4087,
+   "perPage": 20,
+   "order": 3,
+   "results": [
+    {
+     "id": 106864613,
+     "realId": "106864613",
+     "title": "Metallica",
+     "major": {
+      "id": 0,
+      "name": "-"
+     },
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableFullWithoutPermission": false,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "disclaimers": [],
+     "storageDir": "51327_109b74ca.36526310.1.609676",
+     "durationMs": 87700,
+     "fileSize": 0,
+     "r128": {
+      "i": -11.0,
+      "tp": -0.06
+     },
+     "fade": {
+      "inStart": 0.0,
+      "inStop": 1.5,
+      "outStart": 83.3,
+      "outStop": 85.8
+     },
+     "previewDurationMs": 30000,
+     "artists": [
+      {
+       "id": 7098930,
+       "name": "Guitar Relaxing",
+       "various": true,
+       "composer": false,
+       "available": true,
+       "cover": {
+        "type": "from-album-cover",
+        "uri": "music-avatars.music.yandex.net/get-music-content/6214856/01b38c1c.a.22662821-1/%%",
+        "prefix": "01b38c1c.a.22662821-1"
+       },
+       "genres": [],
+       "disclaimers": []
+      }
+     ],
+     "albums": [
+      {
+       "id": 23351031,
+       "title": "Electro Guitars",
+       "type": "compilation",
+       "metaType": "music",
+       "year": 2022,
+       "releaseDate": "2022-09-09T00:00:00+03:00",
+       "coverUri": "music-avatars.music.yandex.net/get-music-content/6296749/edabba22.a.23351031-1/%%",
+       "ogImage": "music-avatars.music.yandex.net/get-music-content/6296749/edabba22.a.23351031-1/%%",
+       "genre": "relax",
+       "trackCount": 8,
+       "likesCount": 34,
+       "recent": false,
+       "veryImportant": false,
+       "artists": [
+        {
+         "id": 7098930,
+         "name": "Guitar Relaxing",
+         "various": true,
+         "composer": false,
+         "available": true,
+         "cover": {
+          "type": "from-album-cover",
+          "uri": "music-avatars.music.yandex.net/get-music-content/6214856/01b38c1c.a.22662821-1/%%",
+          "prefix": "01b38c1c.a.22662821-1"
+         },
+         "genres": [],
+         "disclaimers": []
+        }
+       ],
+       "available": true,
+       "availableForPremiumUsers": true,
+       "availableForOptions": [
+        "bookmate"
+       ],
+       "availableForMobile": true,
+       "availablePartially": false,
+       "bests": [
+        106864613,
+        106864611
+       ],
+       "disclaimers": [],
+       "listeningFinished": false,
+       "labels": [
+        "Guitar Relaxing"
+       ],
+       "storageDir": "edabba22.a.23351031-1",
+       "trackPosition": {
+        "volume": 1,
+        "index": 3
+       },
+       "regions": [
+        "UZBEKISTAN",
+        "UZBEKISTAN_PREMIUM"
+       ],
+       "availableRegions": []
+      }
+     ],
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/6296749/edabba22.a.23351031-1/%%",
+     "derivedColors": {
+      "average": "#300c0c",
+      "waveText": "#ffc1c1",
+      "miniPlayer": "#e78787",
+      "accent": "#dc5555"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/6296749/edabba22.a.23351031-1/%%",
+     "lyricsAvailable": false,
+     "type": "music",
+     "rememberPosition": false,
+     "trackSharingFlag": "COVER_ONLY",
+     "lyricsInfo": {
+      "hasAvailableSyncLyrics": false,
+      "hasAvailableTextLyrics": false
+     },
+     "trackSource": "OWN",
+     "specialAudioResources": [
+      "smart_preview"
+     ],
+     "availableAsRbt": true,
+     "explicit": false,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    },
+    {
+     "id": 128039848,
+     "realId": "128039848",
+     "title": "Metallica",
+     "version": "Acoustic Medley",
+     "major": {
+      "id": 0,
+      "name": "-"
+     },
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableFullWithoutPermission": false,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "disclaimers": [],
+     "storageDir": "51327_109b74ca.36526310.1.609676",
+     "durationMs": 556560,
+     "fileSize": 0,
+     "r128": {
+      "i": -13.42,
+      "tp": -0.21
+     },
+     "fade": {
+      "inStart": 0.1,
+      "inStop": 1.5,
+      "outStart": 545.3,
+      "outStop": 548.2
+     },
+     "previewDurationMs": 30000,
+     "artists": [
+      {
+       "id": 10759505,
+       "name": "TEMOR",
+       "various": false,
+       "composer": false,
+       "available": true,
+       "cover": {
+        "type": "from-album-cover",
+        "uri": "music-avatars.music.yandex.net/get-music-content/9868087/5fb0ef3e.a.32058103-1/%%",
+        "prefix": "5fb0ef3e.a.32058103-1"
+       },
+       "genres": [],
+       "disclaimers": []
+      }
+     ],
+     "albums": [
+      {
+       "id": 32058103,
+       "title": "Metallica",
+       "type": "single",
+       "metaType": "music",
+       "version": "Acoustic Medley",
+       "year": 2024,
+       "releaseDate": "2024-07-07T00:00:00+03:00",
+       "coverUri": "music-avatars.music.yandex.net/get-music-content/9868087/5fb0ef3e.a.32058103-1/%%",
+       "ogImage": "music-avatars.music.yandex.net/get-music-content/9868087/5fb0ef3e.a.32058103-1/%%",
+       "genre": "alternative",
+       "trackCount": 1,
+       "likesCount": 115,
+       "recent": false,
+       "veryImportant": false,
+       "artists": [
+        {
+         "id": 10759505,
+         "name": "TEMOR",
+         "various": false,
+         "composer": false,
+         "available": true,
+         "cover": {
+          "type": "from-album-cover",
+          "uri": "music-avatars.music.yandex.net/get-music-content/9868087/5fb0ef3e.a.32058103-1/%%",
+          "prefix": "5fb0ef3e.a.32058103-1"
+         },
+         "genres": [],
+         "disclaimers": []
+        }
+       ],
+       "available": true,
+       "availableForPremiumUsers": true,
+       "availableForOptions": [
+        "bookmate"
+       ],
+       "availableForMobile": true,
+       "availablePartially": false,
+       "bests": [],
+       "disclaimers": [],
+       "listeningFinished": false,
+       "labels": [
+        "TEMOR"
+       ],
+       "storageDir": "5fb0ef3e.a.32058103-1",
+       "trackPosition": {
+        "volume": 1,
+        "index": 1
+       },
+       "regions": [
+        "UZBEKISTAN",
+        "UZBEKISTAN_PREMIUM"
+       ],
+       "availableRegions": []
+      }
+     ],
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/9868087/5fb0ef3e.a.32058103-1/%%",
+     "derivedColors": {
+      "average": "#281414",
+      "waveText": "#ffc1c1",
+      "miniPlayer": "#cf9f9f",
+      "accent": "#bb7777"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/9868087/5fb0ef3e.a.32058103-1/%%",
+     "lyricsAvailable": false,
+     "type": "music",
+     "rememberPosition": false,
+     "trackSharingFlag": "COVER_ONLY",
+     "lyricsInfo": {
+      "hasAvailableSyncLyrics": false,
+      "hasAvailableTextLyrics": false
+     },
+     "trackSource": "OWN",
+     "specialAudioResources": [
+      "smart_preview"
+     ],
+     "availableAsRbt": true,
+     "explicit": false,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    },
+    {
+     "id": 118270444,
+     "realId": "118270444",
+     "title": "METALLICA",
+     "contentWarning": "explicit",
+     "major": {
+      "id": 0,
+      "name": "-"
+     },
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableFullWithoutPermission": false,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "disclaimers": [
+      "explicit",
+      "explicitIcon:671a23afcec5646906723a54",
+      "descriptionText:67370c8e13b92b0a60256675"
+     ],
+     "storageDir": "51327_109b74ca.36526310.1.609676",
+     "durationMs": 107110,
+     "fileSize": 0,
+     "r128": {
+      "i": -8.37,
+      "tp": -0.75
+     },
+     "fade": {
+      "inStart": 0.1,
+      "inStop": 5.1,
+      "outStart": 103.1,
+      "outStop": 107.1
+     },
+     "previewDurationMs": 30000,
+     "artists": [
+      {
+       "id": 10975815,
+       "name": "REMEDI",
+       "various": false,
+       "composer": false,
+       "available": true,
+       "cover": {
+        "type": "from-artist-photos",
+        "uri": "music-avatars.music.yandex.net/get-music-content/14439424/2ba9d494.p.10975815/%%",
+        "prefix": "2ba9d494.p.10975815/"
+       },
+       "genres": [],
+       "disclaimers": []
+      }
+     ],
+     "albums": [
+      {
+       "id": 27765311,
+       "title": "METALLICA",
+       "type": "single",
+       "metaType": "music",
+       "contentWarning": "explicit",
+       "year": 2023,
+       "releaseDate": "2023-10-24T00:00:00+03:00",
+       "coverUri": "music-avatars.music.yandex.net/get-music-content/9867886/f4a806ab.a.27765311-1/%%",
+       "ogImage": "music-avatars.music.yandex.net/get-music-content/9867886/f4a806ab.a.27765311-1/%%",
+       "genre": "rap",
+       "trackCount": 1,
+       "likesCount": 66,
+       "recent": false,
+       "veryImportant": false,
+       "artists": [
+        {
+         "id": 10975815,
+         "name": "REMEDI",
+         "various": false,
+         "composer": false,
+         "available": true,
+         "cover": {
+          "type": "from-artist-photos",
+          "uri": "music-avatars.music.yandex.net/get-music-content/14439424/2ba9d494.p.10975815/%%",
+          "prefix": "2ba9d494.p.10975815/"
+         },
+         "genres": [],
+         "disclaimers": []
+        }
+       ],
+       "available": true,
+       "availableForPremiumUsers": true,
+       "availableForOptions": [
+        "bookmate"
+       ],
+       "availableForMobile": true,
+       "availablePartially": false,
+       "bests": [],
+       "disclaimers": [
+        "explicit",
+        "explicitIcon:671a23afcec5646906723a54",
+        "descriptionText:67370c8e13b92b0a60256675"
+       ],
+       "listeningFinished": false,
+       "labels": [
+        "Vauvision"
+       ],
+       "storageDir": "f4a806ab.a.27765311-1",
+       "trackPosition": {
+        "volume": 1,
+        "index": 1
+       },
+       "regions": [
+        "UZBEKISTAN",
+        "UZBEKISTAN_PREMIUM"
+       ],
+       "availableRegions": []
+      }
+     ],
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/9867886/f4a806ab.a.27765311-1/%%",
+     "derivedColors": {
+      "average": "#1e1e1e",
+      "waveText": "#e0e0e0",
+      "miniPlayer": "#b7b7b7",
+      "accent": "#999999"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/9867886/f4a806ab.a.27765311-1/%%",
+     "lyricsAvailable": false,
+     "type": "music",
+     "rememberPosition": false,
+     "trackSharingFlag": "COVER_ONLY",
+     "lyricsInfo": {
+      "hasAvailableSyncLyrics": true,
+      "hasAvailableTextLyrics": true
+     },
+     "trackSource": "OWN",
+     "specialAudioResources": [
+      "smart_preview"
+     ],
+     "availableAsRbt": true,
+     "explicit": true,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    }
+   ]
+  },
+  "podcast_episodes": {
+   "total": 433,
+   "perPage": 20,
+   "order": 4,
+   "results": [
+    {
+     "id": 117430571,
+     "realId": "117430571",
+     "title": "MousePodcast 2.36 (\"Metallica - Metallica (The Black Album)\")",
+     "contentWarning": "explicit",
+     "major": {
+      "id": 0,
+      "name": "-"
+     },
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableFullWithoutPermission": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "disclaimers": [
+      "age18",
+      "age18Icon:671a23afcec5646906723a53",
+      "descriptionText:67370c8e13b92b0a60256675"
+     ],
+     "storageDir": "51327_109b74ca.36526310.1.609676",
+     "durationMs": 1857630,
+     "fileSize": 0,
+     "r128": {
+      "i": -21.99,
+      "tp": -11.315
+     },
+     "fade": {
+      "inStart": 0.0,
+      "inStop": 1.5,
+      "outStart": 1856.1,
+      "outStop": 1857.6
+     },
+     "previewDurationMs": 30000,
+     "artists": [],
+     "albums": [
+      {
+       "id": 23340474,
+       "title": "MousePodcast",
+       "type": "podcast",
+       "metaType": "podcast",
+       "contentWarning": "explicit",
+       "coverUri": "music-avatars.music.yandex.net/get-music-content/6447985/5c73b743.a.23340474-1/%%",
+       "ogImage": "music-avatars.music.yandex.net/get-music-content/6447985/5c73b743.a.23340474-1/%%",
+       "genre": "podcasts",
+       "trackCount": 109,
+       "likesCount": 671,
+       "recent": false,
+       "veryImportant": false,
+       "artists": [],
+       "available": true,
+       "availableForPremiumUsers": true,
+       "availableForOptions": [
+        "bookmate"
+       ],
+       "availableForMobile": true,
+       "availablePartially": false,
+       "bests": [],
+       "disclaimers": [
+        "age18",
+        "age18Icon:671a23afcec5646906723a53",
+        "descriptionText:67370c8e13b92b0a60256675"
+       ],
+       "listeningFinished": false,
+       "labels": [],
+       "storageDir": "5c73b743.a.23340474-1",
+       "trackPosition": {
+        "volume": 2,
+        "index": 36
+       },
+       "regions": [
+        "UZBEKISTAN",
+        "UZBEKISTAN_PREMIUM"
+       ],
+       "availableRegions": []
+      }
+     ],
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/6447985/5c73b743.a.23340474-1/%%",
+     "derivedColors": {
+      "average": "#1e1e1e",
+      "waveText": "#e0e0e0",
+      "miniPlayer": "#b7b7b7",
+      "accent": "#999999"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/6447985/5c73b743.a.23340474-1/%%",
+     "lyricsAvailable": false,
+     "type": "podcast-episode",
+     "rememberPosition": true,
+     "shortDescription": "Metallica - Metallica (The Black Album)\n\n\nПодкаст про группу Metallica и их альбом Metallica (The Black Album), что вышел 12 августа 1991 года. Первый альбом группы, записанный с продюсером Бобом Роком. Рок подталкивал группу к музыкальным экспериментам, за счёт чего звучание Metallica разительно отличалось от четырёх предыдущих альбомов —",
+     "podcastEpisodeType": "full",
+     "pubDate": "2023-09-15",
+     "trackSharingFlag": "COVER_ONLY",
+     "lyricsInfo": {
+      "hasAvailableSyncLyrics": false,
+      "hasAvailableTextLyrics": false
+     },
+     "trackSource": "OWN",
+     "availableAsRbt": true,
+     "explicit": true,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    },
+    {
+     "id": 128418000,
+     "realId": "128418000",
+     "title": "Это Metallica или не Metallica? Metallica – Metallica",
+     "major": {
+      "id": 0,
+      "name": "-"
+     },
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableFullWithoutPermission": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "disclaimers": [],
+     "storageDir": "51327_109b74ca.36526310.1.609676",
+     "durationMs": 991030,
+     "fileSize": 0,
+     "r128": {
+      "i": -19.39,
+      "tp": -10.08
+     },
+     "fade": {
+      "inStart": 0.2,
+      "inStop": 1.5,
+      "outStart": 987.9,
+      "outStop": 989.5
+     },
+     "previewDurationMs": 30000,
+     "artists": [],
+     "albums": [
+      {
+       "id": 24739094,
+       "title": "1001",
+       "type": "podcast",
+       "metaType": "podcast",
+       "contentWarning": "explicit",
+       "coverUri": "music-avatars.music.yandex.net/get-music-content/9838169/cd60b45e.a.24739094-2/%%",
+       "ogImage": "music-avatars.music.yandex.net/get-music-content/9838169/cd60b45e.a.24739094-2/%%",
+       "genre": "podcasts",
+       "trackCount": 398,
+       "likesCount": 603,
+       "recent": false,
+       "veryImportant": false,
+       "artists": [],
+       "available": true,
+       "availableForPremiumUsers": true,
+       "availableForOptions": [
+        "bookmate"
+       ],
+       "availableForMobile": true,
+       "availablePartially": false,
+       "bests": [
+        120408826
+       ],
+       "disclaimers": [
+        "age18",
+        "age18Icon:671a23afcec5646906723a53",
+        "descriptionText:67370c8e13b92b0a60256675"
+       ],
+       "listeningFinished": false,
+       "labels": [],
+       "storageDir": "cd60b45e.a.24739094-2",
+       "trackPosition": {
+        "volume": 3,
+        "index": 20
+       },
+       "regions": [
+        "UZBEKISTAN",
+        "UZBEKISTAN_PREMIUM"
+       ],
+       "availableRegions": []
+      }
+     ],
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/9838169/cd60b45e.a.24739094-2/%%",
+     "derivedColors": {
+      "average": "#5d452b",
+      "waveText": "#ffe1c1",
+      "miniPlayer": "#d1b89d",
+      "accent": "#be9a73"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/9838169/cd60b45e.a.24739094-2/%%",
+     "lyricsAvailable": false,
+     "type": "podcast-episode",
+     "rememberPosition": true,
+     "shortDescription": "Снова в будни под одноименник Metallica! Для кого-то это главный альбом Метлы, кому-то не хватает треш-метала. Давно у нас не было таких полярных мнений...\n\n\nВидеоверсия подкаста доступна на Youtube\n\n\nПодписывайтесь на соцсети подкаста, чтобы следить за обновлениями: VK, Telegram\n\nФизтех.Радио в соцсетях: VK, Telegram\n\n\nВедущие:\n\nВлад Акулинин",
+     "podcastEpisodeType": "full",
+     "pubDate": "2024-07-09",
+     "trackSharingFlag": "COVER_ONLY",
+     "lyricsInfo": {
+      "hasAvailableSyncLyrics": false,
+      "hasAvailableTextLyrics": false
+     },
+     "trackSource": "OWN",
+     "availableAsRbt": true,
+     "explicit": false,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    },
+    {
+     "id": 106125528,
+     "realId": "106125528",
+     "title": "Metallica: Российская история",
+     "major": {
+      "id": 0,
+      "name": "-"
+     },
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableFullWithoutPermission": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "disclaimers": [],
+     "storageDir": "51327_109b74ca.36526310.1.609676",
+     "durationMs": 2864740,
+     "fileSize": 0,
+     "r128": {
+      "i": -14.47,
+      "tp": -7.045
+     },
+     "fade": {
+      "inStart": 0.0,
+      "inStop": 1.5,
+      "outStart": 2863.2,
+      "outStop": 2864.7
+     },
+     "previewDurationMs": 30000,
+     "artists": [],
+     "albums": [
+      {
+       "id": 22261090,
+       "title": "MaxiCast",
+       "type": "podcast",
+       "metaType": "podcast",
+       "coverUri": "music-avatars.music.yandex.net/get-music-content/6447985/78edd26d.a.22261090-1/%%",
+       "ogImage": "music-avatars.music.yandex.net/get-music-content/6447985/78edd26d.a.22261090-1/%%",
+       "genre": "podcasts",
+       "trackCount": 7,
+       "likesCount": 293,
+       "recent": false,
+       "veryImportant": false,
+       "artists": [],
+       "available": true,
+       "availableForPremiumUsers": true,
+       "availableForOptions": [
+        "bookmate"
+       ],
+       "availableForMobile": true,
+       "availablePartially": false,
+       "bests": [],
+       "disclaimers": [],
+       "listeningFinished": false,
+       "labels": [],
+       "storageDir": "78edd26d.a.22261090-1",
+       "trackPosition": {
+        "volume": 1,
+        "index": 5
+       },
+       "regions": [
+        "UZBEKISTAN",
+        "UZBEKISTAN_PREMIUM"
+       ],
+       "availableRegions": []
+      }
+     ],
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/6447985/78edd26d.a.22261090-1/%%",
+     "derivedColors": {
+      "average": "#1e1e1e",
+      "waveText": "#e0e0e0",
+      "miniPlayer": "#b7b7b7",
+      "accent": "#999999"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/6447985/78edd26d.a.22261090-1/%%",
+     "lyricsAvailable": false,
+     "type": "podcast-episode",
+     "rememberPosition": true,
+     "shortDescription": "Радио Maximum продолжает цикл подкастов о самых максимальных музыкантах. Следующий выпуск серии вновь посвящён группе Metallica, а именно – истории их выступлений в России.Ведущие радио Maximum обсуждают российские шоу культовых музыкантов с организатором этих шоу – главой группы компаний SAV Entertainment Владимиром Зубицким.Что внутри?•   Конкуренты",
+     "pubDate": "2022-07-25",
+     "trackSharingFlag": "COVER_ONLY",
+     "lyricsInfo": {
+      "hasAvailableSyncLyrics": false,
+      "hasAvailableTextLyrics": false
+     },
+     "trackSource": "OWN",
+     "availableAsRbt": true,
+     "explicit": false,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    }
+   ]
+  },
+  "playlists": {
+   "total": 73,
+   "perPage": 4,
+   "order": 1,
+   "results": [
+    {
+     "owner": {
+      "uid": 457553308,
+      "login": "yamusic-bestsongs",
+      "name": "Яндекс Музыка",
+      "sex": "unknown",
+      "verified": true
+     },
+     "playlistUuid": "ar.cbacb0fd-1276-4e58-8a89-b768a75f9f95",
+     "available": true,
+     "uid": 457553308,
+     "kind": 3121,
+     "title": "Лучшее: Metallica",
+     "description": "Metallica: самые популярные треки",
+     "descriptionFormatted": "Metallica: самые популярные треки",
+     "revision": 0,
+     "snapshot": 1,
+     "trackCount": 20,
+     "visibility": "public",
+     "collective": false,
+     "created": "2018-09-10T10:52:19+00:00",
+     "modified": "2026-12-08T12:33:01+00:00",
+     "isBanner": false,
+     "isPremiere": false,
+     "idForFrom": "artist_top",
+     "durationMs": 6449200,
+     "cover": {
+      "type": "pic",
+      "uri": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+      "custom": false
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+     "tags": [],
+     "customWave": {
+      "title": "Лучшее: Metallica",
+      "animationUrl": "https://music-custom-wave-media.s3.yandex.net/base.json",
+      "position": "default",
+      "header": "Моя волна по плейлисту",
+      "backgroundImageUrl": "music-avatars.music.yandex.net/get-music-misc/28052/custom-wave-default-playlist-background.image/%%"
+     },
+     "regions": [
+      "UZBEKISTAN"
+     ]
+    },
+    {
+     "owner": {
+      "uid": 414787002,
+      "login": "yamusic-top",
+      "name": "Яндекс Музыка",
+      "sex": "male",
+      "verified": true
+     },
+     "playlistUuid": "ge.6d20b811-0be0-4d67-8f69-c53a8b16b8e0",
+     "available": true,
+     "uid": 414787002,
+     "kind": 1030,
+     "title": "Метал: лучшее",
+     "description": "Самые популярные метал-хиты, которые встряхнут вас!",
+     "descriptionFormatted": "Самые популярные метал-хиты, которые встряхнут вас!",
+     "revision": 0,
+     "snapshot": 1,
+     "trackCount": 98,
+     "visibility": "public",
+     "collective": false,
+     "created": "2017-02-28T20:25:17+00:00",
+     "modified": "2026-12-10T05:06:41+00:00",
+     "isBanner": false,
+     "isPremiere": false,
+     "idForFrom": "genre_top",
+     "durationMs": 23785000,
+     "cover": {
+      "type": "pic",
+      "dir": "/get-music-user-playlist/11360783/soe3ls7Iu6NAJm/",
+      "version": "1734021570864",
+      "uri": "music-avatars.music.yandex.net/get-music-user-playlist/11360783/soe3ls7Iu6NAJm/%%?1734021570864",
+      "custom": true
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-user-playlist/11360783/soe3ls7Iu6NAJm/%%?1734021570864",
+     "tags": [],
+     "customWave": {
+      "title": "Метал: лучшее",
+      "animationUrl": "https://music-custom-wave-media.s3.yandex.net/base.json",
+      "position": "default",
+      "header": "Моя волна по плейлисту",
+      "backgroundImageUrl": "music-avatars.music.yandex.net/get-music-misc/28052/custom-wave-default-playlist-background.image/%%"
+     },
+     "regions": [
+      "UZBEKISTAN"
+     ]
+    },
+    {
+     "owner": {
+      "uid": 103372440,
+      "login": "music-blog",
+      "name": "Яндекс Музыка",
+      "sex": "male",
+      "verified": true
+     },
+     "playlistUuid": "2ffcfbf1-6412-ea56-109a-268c131a6703",
+     "available": true,
+     "uid": 103372440,
+     "kind": 2063,
+     "title": "Легенды метала",
+     "description": "На обложке: Metallica\r\nМощь и драйв всех стихий жанра.\r\n",
+     "descriptionFormatted": "На обложке: Metallica<br/>Мощь и драйв всех стихий жанра.<br/>",
+     "revision": 74,
+     "snapshot": 207,
+     "trackCount": 147,
+     "visibility": "public",
+     "collective": false,
+     "created": "2019-02-25T09:35:59+00:00",
+     "modified": "2025-01-15T11:16:40+00:00",
+     "backgroundColor": "",
+     "textColor": "#000000",
+     "image": "",
+     "isBanner": false,
+     "isPremiere": false,
+     "durationMs": 40567380,
+     "cover": {
+      "type": "pic",
+      "dir": "/get-music-user-playlist/11298840/103372440.2063.19978/",
+      "version": "1737713419978",
+      "uri": "music-avatars.music.yandex.net/get-music-user-playlist/11298840/103372440.2063.19978/%%?1737713419978",
+      "custom": true
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-user-playlist/11298840/103372440.2063.19978/%%?1737713419978",
+     "tags": [
+      {
+       "id": "5795cf8777d30f7fda41bcad",
+       "value": "metal"
+      },
+      {
+       "id": "5ebeafcd501c1e482a6f9247",
+       "value": "mixofgenres"
+      },
+      {
+       "id": "5795ce8f77d30f7fda41bca0",
+       "value": "classics"
+      }
+     ],
+     "backgroundImageUrl": "music-avatars.music.yandex.net/get-music-user-playlist/11300361/103372440.2063.rnd-1895683029.playlist-branding/%%",
+     "actionButton": {
+      "text": "100 хитов метала",
+      "url": "yandexmusic://users/music-blog/playlists/2746",
+      "color": "#ff5353"
+     },
+     "customWave": {
+      "title": "Легенды метала",
+      "animationUrl": "https://music-custom-wave-media.s3.yandex.net/base.json",
+      "position": "default",
+      "header": "Моя волна по плейлисту",
+      "backgroundImageUrl": "music-avatars.music.yandex.net/get-music-misc/28052/custom-wave-default-playlist-background.image/%%"
+     },
+     "regions": [
+      "UZBEKISTAN"
+     ]
+    }
+   ]
+  },
+  "artists": {
+   "total": 15,
+   "perPage": 10,
+   "order": 0,
+   "results": [
+    {
+     "name": "Metallica",
+     "various": false,
+     "composer": false,
+     "cover": {
+      "type": "from-artist-photos",
+      "uri": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+      "prefix": "cba01543.p.3121/"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+     "genres": [
+      "thrashmetal"
+     ],
+     "counts": {
+      "tracks": 342,
+      "directAlbums": 50,
+      "alsoAlbums": 7,
+      "alsoTracks": 8
+     },
+     "available": true,
+     "disclaimers": [],
+     "ratings": {
+      "week": 318,
+      "month": 293,
+      "day": 368
+     },
+     "links": [
+      {
+       "title": "metallica.com",
+       "href": "http://www.metallica.com/",
+       "type": "official"
+      },
+      {
+       "title": "metallica",
+       "href": "https://twitter.com/metallica",
+       "type": "social",
+       "socialNetwork": "twitter"
+      },
+      {
+       "title": "metallicatv",
+       "href": "http://www.youtube.com/metallicatv",
+       "type": "social",
+       "socialNetwork": "youtube"
+      }
+     ],
+     "ticketsAvailable": false,
+     "id": 3121,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    },
+    {
+     "name": "Iron Metallica",
+     "various": false,
+     "composer": false,
+     "cover": {
+      "type": "from-album-cover",
+      "uri": "music-avatars.music.yandex.net/get-music-content/17659805/aee2956a.a.45178183-1/%%",
+      "prefix": "aee2956a.a.45178183-1"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/17659805/aee2956a.a.45178183-1/%%",
+     "genres": [
+      "alternative",
+      "folk"
+     ],
+     "counts": {
+      "tracks": 28,
+      "directAlbums": 18,
+      "alsoAlbums": 0,
+      "alsoTracks": 0
+     },
+     "available": true,
+     "disclaimers": [],
+     "ratings": {
+      "month": 462620
+     },
+     "links": [],
+     "ticketsAvailable": false,
+     "id": 26940099,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    },
+    {
+     "name": "Reimagined Metallica",
+     "various": false,
+     "composer": false,
+     "cover": {
+      "type": "from-album-cover",
+      "uri": "music-avatars.music.yandex.net/get-music-content/20608190/693d0aa2.a.44458397-1/%%",
+      "prefix": "693d0aa2.a.44458397-1"
+     },
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/20608190/693d0aa2.a.44458397-1/%%",
+     "genres": [
+      "classicmetal"
+     ],
+     "counts": {
+      "tracks": 5,
+      "directAlbums": 5,
+      "alsoAlbums": 0,
+      "alsoTracks": 0
+     },
+     "available": true,
+     "disclaimers": [],
+     "ratings": {
+      "month": 456121
+     },
+     "links": [],
+     "ticketsAvailable": false,
+     "id": 25233307,
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ]
+    }
+   ]
+  },
+  "podcasts": {
+   "total": 1,
+   "perPage": 10,
+   "order": 5,
+   "results": [
+    {
+     "id": 15125814,
+     "title": "Shuffle Chamber",
+     "type": "podcast",
+     "metaType": "podcast",
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/5280749/03d2e4d5.a.15125814-2/%%",
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/5280749/03d2e4d5.a.15125814-2/%%",
+     "genre": "podcasts",
+     "trackCount": 4,
+     "likesCount": 173,
+     "recent": false,
+     "veryImportant": false,
+     "artists": [],
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "availableForMobile": true,
+     "availablePartially": false,
+     "bests": [],
+     "disclaimers": [],
+     "listeningFinished": false,
+     "labels": [],
+     "storageDir": "03d2e4d5.a.15125814-2",
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ],
+     "availableRegions": []
+    }
+   ]
+  },
+  "albums": {
+   "total": 183,
+   "perPage": 10,
+   "order": 2,
+   "results": [
+    {
+     "id": 18031896,
+     "title": "Metallica",
+     "metaType": "music",
+     "version": "Remastered Deluxe Box Set",
+     "contentWarning": "explicit",
+     "year": 1991,
+     "releaseDate": "1991-08-12T00:00:00+03:00",
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+     "genre": "classicmetal",
+     "trackCount": 193,
+     "likesCount": 24326,
+     "recent": false,
+     "veryImportant": false,
+     "artists": [
+      {
+       "id": 3121,
+       "name": "Metallica",
+       "various": false,
+       "composer": false,
+       "available": true,
+       "cover": {
+        "type": "from-artist-photos",
+        "uri": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+        "prefix": "cba01543.p.3121/"
+       },
+       "genres": [],
+       "disclaimers": [],
+       "cutoutCover": {
+        "uri": "music-avatars.music.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+       }
+      }
+     ],
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "availableForMobile": true,
+     "availablePartially": false,
+     "bests": [
+      90947898,
+      90947897,
+      90947896
+     ],
+     "disclaimers": [
+      "descriptionText:67370c8e13b92b0a60256675"
+     ],
+     "listeningFinished": false,
+     "labels": [
+      "Blackened"
+     ],
+     "storageDir": "9195a36d.a.18031896-1",
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ],
+     "availableRegions": [
+      "qa",
+      "il",
+      "md",
+      "ge",
+      "ua",
+      "by",
+      "jo",
+      "kw",
+      "am",
+      "sa",
+      "tj",
+      "kz",
+      "bh",
+      "om",
+      "uz",
+      "az",
+      "ru",
+      "eg",
+      "kg",
+      "ae",
+      "tm",
+      "iq"
+     ]
+    },
+    {
+     "id": 17910194,
+     "title": "The Metallica Blacklist",
+     "type": "compilation",
+     "metaType": "music",
+     "year": 2021,
+     "releaseDate": "2021-09-10T00:00:00+03:00",
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/4399834/95b9b54b.a.17910194-1/%%",
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/4399834/95b9b54b.a.17910194-1/%%",
+     "genre": "bollywood",
+     "trackCount": 53,
+     "likesCount": 9060,
+     "recent": false,
+     "veryImportant": false,
+     "artists": [
+      {
+       "id": 3121,
+       "name": "Metallica",
+       "various": false,
+       "composer": false,
+       "available": true,
+       "cover": {
+        "type": "from-artist-photos",
+        "uri": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+        "prefix": "cba01543.p.3121/"
+       },
+       "genres": [],
+       "disclaimers": [],
+       "cutoutCover": {
+        "uri": "music-avatars.music.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+       }
+      }
+     ],
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "availableForMobile": true,
+     "availablePartially": false,
+     "bests": [
+      90547396,
+      90547410,
+      85664308
+     ],
+     "disclaimers": [],
+     "listeningFinished": false,
+     "labels": [
+      "Blackened"
+     ],
+     "storageDir": "95b9b54b.a.17910194-1",
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ],
+     "availableRegions": [
+      "qa",
+      "il",
+      "md",
+      "ge",
+      "ua",
+      "by",
+      "jo",
+      "kw",
+      "am",
+      "sa",
+      "tj",
+      "kz",
+      "bh",
+      "om",
+      "uz",
+      "az",
+      "ru",
+      "eg",
+      "kg",
+      "ae",
+      "tm",
+      "iq"
+     ]
+    },
+    {
+     "id": 3935312,
+     "title": "Metallica Through The Never",
+     "metaType": "music",
+     "version": "Music From The Motion Picture",
+     "contentWarning": "explicit",
+     "year": 2013,
+     "releaseDate": "2013-09-23T00:00:00+04:00",
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/38044/96c1a78d.a.3935312-1/%%",
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/38044/96c1a78d.a.3935312-1/%%",
+     "genre": "thrashmetal",
+     "trackCount": 16,
+     "likesCount": 4828,
+     "recent": false,
+     "veryImportant": false,
+     "artists": [
+      {
+       "id": 3121,
+       "name": "Metallica",
+       "various": false,
+       "composer": false,
+       "available": true,
+       "cover": {
+        "type": "from-artist-photos",
+        "uri": "music-avatars.music.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+        "prefix": "cba01543.p.3121/"
+       },
+       "genres": [],
+       "disclaimers": [],
+       "cutoutCover": {
+        "uri": "music-avatars.music.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+       }
+      }
+     ],
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "availableForMobile": true,
+     "availablePartially": false,
+     "bests": [
+      32307262,
+      32307256,
+      32307257
+     ],
+     "disclaimers": [
+      "descriptionText:67370c8e13b92b0a60256675"
+     ],
+     "listeningFinished": false,
+     "labels": [
+      "Blackened"
+     ],
+     "storageDir": "96c1a78d.a.3935312-1",
+     "regions": [
+      "UZBEKISTAN",
+      "UZBEKISTAN_PREMIUM"
+     ],
+     "availableRegions": [
+      "qa",
+      "il",
+      "md",
+      "ge",
+      "ua",
+      "by",
+      "jo",
+      "kw",
+      "am",
+      "sa",
+      "tj",
+      "kz",
+      "bh",
+      "om",
+      "uz",
+      "az",
+      "ru",
+      "eg",
+      "kg",
+      "ae",
+      "tm",
+      "iq"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,415 @@
+{
+ "invocationInfo": {
+  "req-id": "1796910953156943-7754764451350368420",
+  "hostname": "hostname",
+  "exec-duration-millis": 44
+ },
+ "result": {
+  "pager": {
+   "page": 0,
+   "perPage": 50,
+   "total": 285
+  },
+  "tracks": [
+   {
+    "id": "90947898",
+    "realId": "90947898",
+    "title": "Nothing Else Matters",
+    "version": "Radio Edit",
+    "major": {
+     "id": 0,
+     "name": "-"
+    },
+    "available": true,
+    "availableForPremiumUsers": true,
+    "availableFullWithoutPermission": false,
+    "availableForOptions": [
+     "bookmate"
+    ],
+    "disclaimers": [],
+    "storageDir": "",
+    "durationMs": 300590,
+    "fileSize": 0,
+    "r128": {
+     "i": -13.6,
+     "tp": 0.21
+    },
+    "fade": {
+     "inStart": 0.2,
+     "inStop": 1.5,
+     "outStart": 290.7,
+     "outStop": 294.9
+    },
+    "previewDurationMs": 30000,
+    "artists": [
+     {
+      "id": 3121,
+      "name": "Metallica",
+      "various": false,
+      "composer": false,
+      "available": true,
+      "cover": {
+       "type": "from-artist-photos",
+       "uri": "avatars.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+       "prefix": "cba01543.p.3121/"
+      },
+      "genres": [],
+      "disclaimers": [],
+      "cutoutCover": {
+       "uri": "avatars.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+      }
+     }
+    ],
+    "albums": [
+     {
+      "id": 18031896,
+      "title": "Metallica",
+      "metaType": "music",
+      "version": "Remastered Deluxe Box Set",
+      "contentWarning": "explicit",
+      "year": 1991,
+      "releaseDate": "1991-08-12T00:00:00+03:00",
+      "coverUri": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+      "ogImage": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+      "genre": "classicmetal",
+      "trackCount": 193,
+      "likesCount": 24326,
+      "recent": false,
+      "veryImportant": false,
+      "artists": [
+       {
+        "id": 3121,
+        "name": "Metallica",
+        "various": false,
+        "composer": false,
+        "available": true,
+        "cover": {
+         "type": "from-artist-photos",
+         "uri": "avatars.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+         "prefix": "cba01543.p.3121/"
+        },
+        "genres": [],
+        "disclaimers": [],
+        "cutoutCover": {
+         "uri": "avatars.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+        }
+       }
+      ],
+      "labels": [
+       {
+        "id": 51173,
+        "name": "Blackened"
+       }
+      ],
+      "available": true,
+      "availableForPremiumUsers": true,
+      "availableForOptions": [
+       "bookmate"
+      ],
+      "availableForMobile": true,
+      "availablePartially": false,
+      "bests": [
+       90947898,
+       90947897,
+       90947896
+      ],
+      "disclaimers": [
+       "descriptionText:67370c8e13b92b0a60256675"
+      ],
+      "listeningFinished": false,
+      "trackPosition": {
+       "volume": 6,
+       "index": 15
+      }
+     }
+    ],
+    "coverUri": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+    "derivedColors": {
+     "average": "#1e1e1e",
+     "waveText": "#e0e0e0",
+     "miniPlayer": "#b7b7b7",
+     "accent": "#999999"
+    },
+    "ogImage": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+    "lyricsAvailable": true,
+    "type": "music",
+    "rememberPosition": false,
+    "trackSharingFlag": "COVER_ONLY",
+    "lyricsInfo": {
+     "hasAvailableSyncLyrics": true,
+     "hasAvailableTextLyrics": true
+    },
+    "trackSource": "OWN",
+    "specialAudioResources": [
+     "smart_preview"
+    ]
+   },
+   {
+    "id": "90947897",
+    "realId": "90947897",
+    "title": "The Unforgiven",
+    "version": "Radio Edit",
+    "major": {
+     "id": 0,
+     "name": "-"
+    },
+    "available": true,
+    "availableForPremiumUsers": true,
+    "availableFullWithoutPermission": false,
+    "availableForOptions": [
+     "bookmate"
+    ],
+    "disclaimers": [],
+    "storageDir": "",
+    "durationMs": 300970,
+    "fileSize": 0,
+    "r128": {
+     "i": -12.7,
+     "tp": 0.18
+    },
+    "fade": {
+     "inStart": 0.8,
+     "inStop": 3.6,
+     "outStart": 289.6,
+     "outStop": 294.6
+    },
+    "previewDurationMs": 30000,
+    "artists": [
+     {
+      "id": 3121,
+      "name": "Metallica",
+      "various": false,
+      "composer": false,
+      "available": true,
+      "cover": {
+       "type": "from-artist-photos",
+       "uri": "avatars.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+       "prefix": "cba01543.p.3121/"
+      },
+      "genres": [],
+      "disclaimers": [],
+      "cutoutCover": {
+       "uri": "avatars.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+      }
+     }
+    ],
+    "albums": [
+     {
+      "id": 18031896,
+      "title": "Metallica",
+      "metaType": "music",
+      "version": "Remastered Deluxe Box Set",
+      "contentWarning": "explicit",
+      "year": 1991,
+      "releaseDate": "1991-08-12T00:00:00+03:00",
+      "coverUri": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+      "ogImage": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+      "genre": "classicmetal",
+      "trackCount": 193,
+      "likesCount": 24326,
+      "recent": false,
+      "veryImportant": false,
+      "artists": [
+       {
+        "id": 3121,
+        "name": "Metallica",
+        "various": false,
+        "composer": false,
+        "available": true,
+        "cover": {
+         "type": "from-artist-photos",
+         "uri": "avatars.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+         "prefix": "cba01543.p.3121/"
+        },
+        "genres": [],
+        "disclaimers": [],
+        "cutoutCover": {
+         "uri": "avatars.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+        }
+       }
+      ],
+      "labels": [
+       {
+        "id": 51173,
+        "name": "Blackened"
+       }
+      ],
+      "available": true,
+      "availableForPremiumUsers": true,
+      "availableForOptions": [
+       "bookmate"
+      ],
+      "availableForMobile": true,
+      "availablePartially": false,
+      "bests": [
+       90947898,
+       90947897,
+       90947896
+      ],
+      "disclaimers": [
+       "descriptionText:67370c8e13b92b0a60256675"
+      ],
+      "listeningFinished": false,
+      "trackPosition": {
+       "volume": 6,
+       "index": 14
+      }
+     }
+    ],
+    "coverUri": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+    "derivedColors": {
+     "average": "#1e1e1e",
+     "waveText": "#e0e0e0",
+     "miniPlayer": "#b7b7b7",
+     "accent": "#999999"
+    },
+    "ogImage": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+    "lyricsAvailable": true,
+    "type": "music",
+    "rememberPosition": false,
+    "trackSharingFlag": "COVER_ONLY",
+    "lyricsInfo": {
+     "hasAvailableSyncLyrics": true,
+     "hasAvailableTextLyrics": true
+    },
+    "trackSource": "OWN",
+    "specialAudioResources": [
+     "smart_preview"
+    ]
+   },
+   {
+    "id": "90947896",
+    "realId": "90947896",
+    "title": "Enter Sandman",
+    "version": "Radio Edit",
+    "major": {
+     "id": 0,
+     "name": "-"
+    },
+    "available": true,
+    "availableForPremiumUsers": true,
+    "availableFullWithoutPermission": false,
+    "availableForOptions": [
+     "bookmate"
+    ],
+    "disclaimers": [],
+    "storageDir": "",
+    "durationMs": 242080,
+    "fileSize": 0,
+    "r128": {
+     "i": -12.19,
+     "tp": 0.17
+    },
+    "fade": {
+     "inStart": 0.2,
+     "inStop": 4.2,
+     "outStart": 232.9,
+     "outStop": 237.8
+    },
+    "previewDurationMs": 30000,
+    "artists": [
+     {
+      "id": 3121,
+      "name": "Metallica",
+      "various": false,
+      "composer": false,
+      "available": true,
+      "cover": {
+       "type": "from-artist-photos",
+       "uri": "avatars.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+       "prefix": "cba01543.p.3121/"
+      },
+      "genres": [],
+      "disclaimers": [],
+      "cutoutCover": {
+       "uri": "avatars.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+      }
+     }
+    ],
+    "albums": [
+     {
+      "id": 18031896,
+      "title": "Metallica",
+      "metaType": "music",
+      "version": "Remastered Deluxe Box Set",
+      "contentWarning": "explicit",
+      "year": 1991,
+      "releaseDate": "1991-08-12T00:00:00+03:00",
+      "coverUri": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+      "ogImage": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+      "genre": "classicmetal",
+      "trackCount": 193,
+      "likesCount": 24326,
+      "recent": false,
+      "veryImportant": false,
+      "artists": [
+       {
+        "id": 3121,
+        "name": "Metallica",
+        "various": false,
+        "composer": false,
+        "available": true,
+        "cover": {
+         "type": "from-artist-photos",
+         "uri": "avatars.yandex.net/get-music-content/16469857/cba01543.p.3121/%%",
+         "prefix": "cba01543.p.3121/"
+        },
+        "genres": [],
+        "disclaimers": [],
+        "cutoutCover": {
+         "uri": "avatars.yandex.net/get-music-content/17655650/4a27a571.c.989695/%%"
+        }
+       }
+      ],
+      "labels": [
+       {
+        "id": 51173,
+        "name": "Blackened"
+       }
+      ],
+      "available": true,
+      "availableForPremiumUsers": true,
+      "availableForOptions": [
+       "bookmate"
+      ],
+      "availableForMobile": true,
+      "availablePartially": false,
+      "bests": [
+       90947898,
+       90947897,
+       90947896
+      ],
+      "disclaimers": [
+       "descriptionText:67370c8e13b92b0a60256675"
+      ],
+      "listeningFinished": false,
+      "trackPosition": {
+       "volume": 6,
+       "index": 13
+      }
+     }
+    ],
+    "coverUri": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+    "derivedColors": {
+     "average": "#1e1e1e",
+     "waveText": "#e0e0e0",
+     "miniPlayer": "#b7b7b7",
+     "accent": "#999999"
+    },
+    "ogImage": "avatars.yandex.net/get-music-content/5236179/9195a36d.a.18031896-1/%%",
+    "lyricsAvailable": true,
+    "type": "music",
+    "rememberPosition": false,
+    "trackSharingFlag": "COVER_ONLY",
+    "lyricsInfo": {
+     "hasAvailableSyncLyrics": true,
+     "hasAvailableTextLyrics": true
+    },
+    "trackSource": "OWN",
+    "specialAudioResources": [
+     "smart_preview"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+{
+    "result": {
+        "downloadInfo": {
+            "trackId": "97988534",
+            "quality": "preview",
+            "codec": "mp3",
+            "bitrate": 128,
+            "transport": "encraw",
+            "key": "3862f8d0155941c13666097f61b17a20",
+            "gain": false,
+            "urls": [
+                "https://ext-strm-uztas01uztl-01.strm.yandex.net/music-v2/crypt/ysign1=dc043ba173433dc69c00822b9b17f9a132a7f21ffa3bf94d3297f5d0ece89f46,kts=6eb76033,lid=1605,pfx,secret_version=ver-1,sfx,source=mds,ts=6b2863b3/5355/371509/7acabae7.148072934.7.97988534/preview.mp3",
+                "https://ext-strm-kgbsz01kgix-01.strm.yandex.net/music-v2/crypt/ysign1=1c679a0cb1e1a101f44eba91f20e2dafbb43480235e84f19168262e2fc7bb424,kts=6eb76033,lid=1715,pfx,secret_version=ver-1,sfx,source=mds,ts=6b2863b3/5355/371509/7acabae7.148072934.7.97988534/preview.mp3",
+                "https://strm-mar-161.strm.yandex.net/music-v2/crypt/ysign1=ad3bb921e2923f9f5f926ba412e3b88ee489217fbe5f9e052e0fa05da298bae8,kts=6eb76033,lid=177,pfx,secret_version=ver-1,sfx,source=mds,ts=6b2863b3/5355/371509/7acabae7.148072934.7.97988534/preview.mp3",
+                "https://strm-mar-161.strm.yandex.net/music-v2/crypt/ysign1=c81736fb8f1a487f338016ad3d9b89e212ab7b854ece91ae3c49df3a470d4f91,kts=6eb76033,lid=217,pfx,secret_version=ver-1,sfx,source=mds,ts=6b2863b3/5355/371509/7acabae7.148072934.7.97988534/preview.mp3"
+            ],
+            "url": "https://ext-strm-uztas01uztl-01.strm.yandex.net/music-v2/crypt/ysign1=dc043ba173433dc69c00822b9b17f9a132a7f21ffa3bf94d3297f5d0ece89f46,kts=6eb76033,lid=1605,pfx,secret_version=ver-1,sfx,source=mds,ts=6b2863b3/5355/371509/7acabae7.148072934.7.97988534/preview.mp3",
+            "realId": "97988534"
+        }
+    },
+    "invocationInfo": {
+        "hostname": "hostname",
+        "req-id": "1796910962432066-9167194734396949599",
+        "app-name": "music-resource-provider",
+        "exec-duration-millis": 9
+    }
+}

@@ -1,0 +1,260 @@
+{
+ "invocationInfo": {
+  "req-id": "1796910952207470-5084694332106623126",
+  "hostname": "hostname",
+  "exec-duration-millis": 6
+ },
+ "result": [
+  {
+   "id": "97988534",
+   "realId": "97988534",
+   "title": "Metallica",
+   "contentWarning": "explicit",
+   "major": {
+    "id": 0,
+    "name": "-"
+   },
+   "available": true,
+   "availableForPremiumUsers": true,
+   "availableFullWithoutPermission": false,
+   "availableForOptions": [
+    "bookmate"
+   ],
+   "disclaimers": [
+    "explicit",
+    "explicitIcon:671a23afcec5646906723a54",
+    "descriptionText:67370c8e13b92b0a60256675"
+   ],
+   "storageDir": "51327_109b74ca.36526310.1.609676",
+   "durationMs": 195290,
+   "fileSize": 0,
+   "r128": {
+    "i": -9.76,
+    "tp": 0.38
+   },
+   "fade": {
+    "inStart": 0.0,
+    "inStop": 1.5,
+    "outStart": 189.3,
+    "outStop": 194.3
+   },
+   "previewDurationMs": 30000,
+   "artists": [
+    {
+     "id": 13898241,
+     "name": "Chamillionumc",
+     "various": false,
+     "composer": false,
+     "available": true,
+     "cover": {
+      "type": "from-album-cover",
+      "uri": "music-avatars.music.yandex.net/get-music-content/5708920/793bd994.a.20279316-1/%%",
+      "prefix": "793bd994.a.20279316-1"
+     },
+     "genres": [],
+     "disclaimers": []
+    }
+   ],
+   "albums": [
+    {
+     "id": 20279316,
+     "title": "Chamillionumc",
+     "metaType": "music",
+     "contentWarning": "explicit",
+     "year": 2022,
+     "releaseDate": "2022-01-14T00:00:00+03:00",
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/5708920/793bd994.a.20279316-1/%%",
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/5708920/793bd994.a.20279316-1/%%",
+     "genre": "rap",
+     "trackCount": 25,
+     "recent": false,
+     "veryImportant": false,
+     "artists": [
+      {
+       "id": 13898241,
+       "name": "Chamillionumc",
+       "various": false,
+       "composer": false,
+       "available": true,
+       "cover": {
+        "type": "from-album-cover",
+        "uri": "music-avatars.music.yandex.net/get-music-content/5708920/793bd994.a.20279316-1/%%",
+        "prefix": "793bd994.a.20279316-1"
+       },
+       "genres": [],
+       "disclaimers": []
+      }
+     ],
+     "labels": [
+      {
+       "id": 4099117,
+       "name": "YSLFLOW"
+      },
+      {
+       "id": 438402,
+       "name": "UMC"
+      }
+     ],
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "availableForMobile": true,
+     "availablePartially": false,
+     "bests": [],
+     "disclaimers": [
+      "descriptionText:67370c8e13b92b0a60256675"
+     ],
+     "listeningFinished": false,
+     "trackPosition": {
+      "volume": 1,
+      "index": 23
+     }
+    }
+   ],
+   "coverUri": "music-avatars.music.yandex.net/get-music-content/5708920/793bd994.a.20279316-1/%%",
+   "derivedColors": {
+    "average": "#4c2b21",
+    "waveText": "#ffd0c1",
+    "miniPlayer": "#d3a89b",
+    "accent": "#c18370"
+   },
+   "ogImage": "music-avatars.music.yandex.net/get-music-content/5708920/793bd994.a.20279316-1/%%",
+   "lyricsAvailable": false,
+   "type": "music",
+   "rememberPosition": false,
+   "trackSharingFlag": "COVER_ONLY",
+   "lyricsInfo": {
+    "hasAvailableSyncLyrics": false,
+    "hasAvailableTextLyrics": false
+   },
+   "trackSource": "OWN",
+   "specialAudioResources": [
+    "smart_preview"
+   ]
+  },
+  {
+   "id": "106864613",
+   "realId": "106864613",
+   "title": "Metallica",
+   "major": {
+    "id": 0,
+    "name": "-"
+   },
+   "available": true,
+   "availableForPremiumUsers": true,
+   "availableFullWithoutPermission": false,
+   "availableForOptions": [
+    "bookmate"
+   ],
+   "disclaimers": [],
+   "storageDir": "51327_109b74ca.36526310.1.609676",
+   "durationMs": 87700,
+   "fileSize": 0,
+   "r128": {
+    "i": -11.0,
+    "tp": -0.06
+   },
+   "fade": {
+    "inStart": 0.0,
+    "inStop": 1.5,
+    "outStart": 83.3,
+    "outStop": 85.8
+   },
+   "previewDurationMs": 30000,
+   "artists": [
+    {
+     "id": 7098930,
+     "name": "Guitar Relaxing",
+     "various": true,
+     "composer": false,
+     "available": true,
+     "cover": {
+      "type": "from-album-cover",
+      "uri": "music-avatars.music.yandex.net/get-music-content/6214856/01b38c1c.a.22662821-1/%%",
+      "prefix": "01b38c1c.a.22662821-1"
+     },
+     "genres": [],
+     "disclaimers": []
+    }
+   ],
+   "albums": [
+    {
+     "id": 23351031,
+     "title": "Electro Guitars",
+     "type": "compilation",
+     "metaType": "music",
+     "year": 2022,
+     "releaseDate": "2022-09-09T00:00:00+03:00",
+     "coverUri": "music-avatars.music.yandex.net/get-music-content/6296749/edabba22.a.23351031-1/%%",
+     "ogImage": "music-avatars.music.yandex.net/get-music-content/6296749/edabba22.a.23351031-1/%%",
+     "genre": "relax",
+     "trackCount": 8,
+     "likesCount": 34,
+     "recent": false,
+     "veryImportant": false,
+     "artists": [
+      {
+       "id": 7098930,
+       "name": "Guitar Relaxing",
+       "various": true,
+       "composer": false,
+       "available": true,
+       "cover": {
+        "type": "from-album-cover",
+        "uri": "music-avatars.music.yandex.net/get-music-content/6214856/01b38c1c.a.22662821-1/%%",
+        "prefix": "01b38c1c.a.22662821-1"
+       },
+       "genres": [],
+       "disclaimers": []
+      }
+     ],
+     "labels": [
+      {
+       "id": 4595544,
+       "name": "Guitar Relaxing"
+      }
+     ],
+     "available": true,
+     "availableForPremiumUsers": true,
+     "availableForOptions": [
+      "bookmate"
+     ],
+     "availableForMobile": true,
+     "availablePartially": false,
+     "bests": [
+      106864613,
+      106864611
+     ],
+     "disclaimers": [],
+     "listeningFinished": false,
+     "trackPosition": {
+      "volume": 1,
+      "index": 3
+     }
+    }
+   ],
+   "coverUri": "music-avatars.music.yandex.net/get-music-content/6296749/edabba22.a.23351031-1/%%",
+   "derivedColors": {
+    "average": "#300c0c",
+    "waveText": "#ffc1c1",
+    "miniPlayer": "#e78787",
+    "accent": "#dc5555"
+   },
+   "ogImage": "music-avatars.music.yandex.net/get-music-content/6296749/edabba22.a.23351031-1/%%",
+   "lyricsAvailable": false,
+   "type": "music",
+   "rememberPosition": false,
+   "trackSharingFlag": "COVER_ONLY",
+   "lyricsInfo": {
+    "hasAvailableSyncLyrics": false,
+    "hasAvailableTextLyrics": false
+   },
+   "trackSource": "OWN",
+   "specialAudioResources": [
+    "smart_preview"
+   ]
+  }
+ ]
+}
