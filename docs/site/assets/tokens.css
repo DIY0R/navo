@@ -6,7 +6,9 @@
 
 /*
  * Light: clean white with graphite ink. Dark: near-black blue, never pure black.
- * One accent — cobalt (the blue of Samarkand tilework), turquoise as its companion.
+ * One accent — neon cyan, the colour of the navo TUI (v0.2 "neon"). Dark mode uses the app's
+ * #00E5FF; light mode a deeper cyan that keeps 5:1 on white. Magenta #FF2BD6 is a rare
+ * second accent (dark text selection only).
  */
 :root {
   --radius: 0.75rem;
@@ -31,15 +33,15 @@
   --border: #e4e6eb;
   --hairline: #eceef2;
   --input: #e1e4ea;
-  --ring: #2f49e8;
+  --ring: #00788c;
 
-  --brand: #2f49e8;
-  --brand-ink: #2238c9;
-  --brand-soft: #eef1ff;
-  --brand-2: #0e9aa7;
+  --brand: #00788c;
+  --brand-ink: #006f83;
+  --brand-soft: #e6f7fa;
+  --brand-2: #b3128f;
 
   /* categorical, validated (CVD + normal vision); order is the safety mechanism */
-  --s1: #2f49e8;
+  --s1: #00788c;
   --s2: #0e9aa7;
   --s3: #8b5cf6;
   --s4: #d4507f;
@@ -49,7 +51,7 @@
   --map-stroke: #ffffff;
 
   --shadow-pop: 0 1px 2px rgb(11 13 18 / 0.05), 0 12px 32px -8px rgb(11 13 18 / 0.14);
-  --shadow-frame: 0 0 0 1px rgb(11 13 18 / 0.06), 0 2px 4px rgb(11 13 18 / 0.04), 0 24px 64px -16px rgb(30 40 90 / 0.22);
+  --shadow-frame: 0 0 0 1px rgb(11 13 18 / 0.06), 0 2px 4px rgb(11 13 18 / 0.04), 0 24px 64px -16px rgb(10 40 60 / 0.22);
 }
 
 .dark {
@@ -73,14 +75,14 @@
   --border: rgb(255 255 255 / 0.08);
   --hairline: rgb(255 255 255 / 0.055);
   --input: rgb(255 255 255 / 0.12);
-  --ring: #6e83ff;
+  --ring: #00e5ff;
 
-  --brand: #6e83ff;
-  --brand-ink: #93a2ff;
-  --brand-soft: rgb(110 131 255 / 0.14);
-  --brand-2: #22b8c4;
+  --brand: #00e5ff;
+  --brand-ink: #00e5ff;
+  --brand-soft: rgb(0 229 255 / 0.12);
+  --brand-2: #ff2bd6;
 
-  --s1: #5b73ff;
+  --s1: #00e5ff;
   --s2: #179fab;
   --s3: #9474f5;
   --s4: #e0628f;
@@ -90,7 +92,7 @@
   --map-stroke: #08090d;
 
   --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
-  --shadow-frame: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 80px -12px rgb(0 0 0 / 0.7), 0 0 120px -40px rgb(91 115 255 / 0.25);
+  --shadow-frame: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 80px -12px rgb(0 0 0 / 0.7), 0 0 120px -40px rgb(0 229 255 / 0.22);
 }
 
 /* skeleton bars */
