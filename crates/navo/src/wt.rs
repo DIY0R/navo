@@ -18,7 +18,11 @@ pub fn profile_installed() -> bool {
     fragment_dir().is_some_and(|d| d.join("navo.json").is_file())
 }
 
-/// Write the fragment: a dark, calm profile with Cascadia Code NF and acrylic.
+/// Write the fragment: a dark neon profile with acrylic.
+///
+/// The font is Cascadia Mono: it ships with Windows 11 and with Windows Terminal.
+/// "Cascadia Code NF" is not installed by default, and naming a missing font
+/// makes Windows Terminal show a warning every time the profile opens.
 pub fn install_profile() -> anyhow::Result<PathBuf> {
     let exe = std::env::current_exe().context("не удалось определить путь к navo.exe")?;
     let icon = exe.with_file_name("navo.ico");
@@ -29,7 +33,7 @@ pub fn install_profile() -> anyhow::Result<PathBuf> {
         "guid": PROFILE_GUID,
         "commandline": format!("\"{}\"", exe.display()),
         "startingDirectory": "%USERPROFILE%",
-        "font": { "face": "Cascadia Code NF", "size": 11 },
+        "font": { "face": "Cascadia Mono", "size": 11 },
         "padding": "12, 8",
         "opacity": 92,
         "useAcrylic": true,
@@ -48,26 +52,26 @@ pub fn install_profile() -> anyhow::Result<PathBuf> {
         "profiles": [profile],
         "schemes": [{
             "name": "navo",
-            "background": "#08090D",
-            "foreground": "#EDEEF2",
-            "cursorColor": "#6E83FF",
-            "selectionBackground": "#2A3266",
-            "black": "#101219",
-            "red": "#F0657A",
-            "green": "#4FD1A5",
-            "yellow": "#E8C468",
-            "blue": "#6E83FF",
-            "purple": "#A78BFA",
-            "cyan": "#22B8C4",
-            "white": "#C9CDD6",
-            "brightBlack": "#6B7180",
-            "brightRed": "#F58A9A",
-            "brightGreen": "#7BE0BE",
-            "brightYellow": "#F0D58F",
-            "brightBlue": "#93A2FF",
-            "brightPurple": "#C4B1FD",
-            "brightCyan": "#5FD3DC",
-            "brightWhite": "#EDEEF2"
+            "background": "#07070D",
+            "foreground": "#E8F0FF",
+            "cursorColor": "#00E5FF",
+            "selectionBackground": "#123A4A",
+            "black": "#0E1220",
+            "red": "#FF3B6B",
+            "green": "#B6FF3B",
+            "yellow": "#FFD23F",
+            "blue": "#4D7CFF",
+            "purple": "#FF2BD6",
+            "cyan": "#00E5FF",
+            "white": "#C9D4EA",
+            "brightBlack": "#56628A",
+            "brightRed": "#FF7096",
+            "brightGreen": "#CFFF7A",
+            "brightYellow": "#FFE27A",
+            "brightBlue": "#8AA6FF",
+            "brightPurple": "#FF74E4",
+            "brightCyan": "#7CF3FF",
+            "brightWhite": "#F4F8FF"
         }]
     });
     let path = dir.join("navo.json");
