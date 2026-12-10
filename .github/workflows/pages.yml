@@ -1,0 +1,55 @@
+# Deploys the static site in docs/site to GitHub Pages.
+# Screenshots live in docs/screenshots (shared with the README) and are copied in here.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/site/**"
+      - "docs/screenshots/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          cp -r docs/site/. _site/
+          mkdir -p _site/screenshots
+          if compgen -G "docs/screenshots/*.svg" > /dev/null; then
+            cp docs/screenshots/*.svg _site/screenshots/
+          else
+            echo "::warning::docs/screenshots/*.svg not found; the landing page shows a placeholder"
+          fi
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

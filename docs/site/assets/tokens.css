@@ -1,0 +1,104 @@
+/* OpenFin look: colour, radius and shadow tokens for both themes. Plain CSS, no framework needed. */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/*
+ * Light: clean white with graphite ink. Dark: near-black blue, never pure black.
+ * One accent — cobalt (the blue of Samarkand tilework), turquoise as its companion.
+ */
+:root {
+  --radius: 0.75rem;
+
+  --plane: #f5f6f8;
+  --background: #fcfcfd;
+  --foreground: #0b0d12;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: #0b0d12;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f2f5;
+  --secondary-foreground: var(--foreground);
+  --muted: #f1f2f5;
+  --muted-foreground: #5c6272;
+  --faint: #8c919d;
+  --accent: #f1f2f5;
+  --accent-foreground: var(--foreground);
+  --destructive: #d6334a;
+  --border: #e4e6eb;
+  --hairline: #eceef2;
+  --input: #e1e4ea;
+  --ring: #2f49e8;
+
+  --brand: #2f49e8;
+  --brand-ink: #2238c9;
+  --brand-soft: #eef1ff;
+  --brand-2: #0e9aa7;
+
+  /* categorical, validated (CVD + normal vision); order is the safety mechanism */
+  --s1: #2f49e8;
+  --s2: #0e9aa7;
+  --s3: #8b5cf6;
+  --s4: #d4507f;
+  --s-other: #cfd3dc;
+
+  --map-base: #eceef3;
+  --map-stroke: #ffffff;
+
+  --shadow-pop: 0 1px 2px rgb(11 13 18 / 0.05), 0 12px 32px -8px rgb(11 13 18 / 0.14);
+  --shadow-frame: 0 0 0 1px rgb(11 13 18 / 0.06), 0 2px 4px rgb(11 13 18 / 0.04), 0 24px 64px -16px rgb(30 40 90 / 0.22);
+}
+
+.dark {
+  --plane: #0b0d12;
+  --background: #08090d;
+  --foreground: #edeef2;
+  --card: #101219;
+  --card-foreground: var(--foreground);
+  --popover: #14161e;
+  --popover-foreground: var(--foreground);
+  --primary: #edeef2;
+  --primary-foreground: #0b0d12;
+  --secondary: #171a23;
+  --secondary-foreground: var(--foreground);
+  --muted: #161922;
+  --muted-foreground: #9ba1ae;
+  --faint: #6b7180;
+  --accent: #191c26;
+  --accent-foreground: var(--foreground);
+  --destructive: #f0657a;
+  --border: rgb(255 255 255 / 0.08);
+  --hairline: rgb(255 255 255 / 0.055);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: #6e83ff;
+
+  --brand: #6e83ff;
+  --brand-ink: #93a2ff;
+  --brand-soft: rgb(110 131 255 / 0.14);
+  --brand-2: #22b8c4;
+
+  --s1: #5b73ff;
+  --s2: #179fab;
+  --s3: #9474f5;
+  --s4: #e0628f;
+  --s-other: #3a3f4c;
+
+  --map-base: #161922;
+  --map-stroke: #08090d;
+
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+  --shadow-frame: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 80px -12px rgb(0 0 0 / 0.7), 0 0 120px -40px rgb(91 115 255 / 0.25);
+}
+
+/* skeleton bars */
+:root {
+  --load: var(--muted);
+  --load-light: color-mix(in srgb, var(--muted) 50%, var(--card));
+}
+.dark {
+  --load: #1c202b;
+  --load-light: #2a2f3d;
+}
