@@ -207,30 +207,24 @@ fn art(g: Glyph, size: Size) -> Sprite {
     use Glyph::*;
     if size == Size::Small {
         return match g {
-            Prev => Sprite::ink(&["#..#", "#.##", "#..#"]),
-            Play => {
-                // Reserve the second column to match the pause sprite.
-                let mut play = text_symbol('▶');
-                play.w = 2;
-                play.cells.push(None);
-                play
-            }
-            Pause => Sprite::ink(&["#..#", "#..#", "#..#"]),
-            Next => Sprite::ink(&["#..#", "##.#", "#..#"]),
-            Shuffle => text_symbol('⇄'),
-            Repeat => text_symbol('↻'),
-            RepeatOne => Sprite::ink(&[".###", "#.#.", "###."]),
-            Heart => text_symbol('♥'),
-            HeartOutline => text_symbol('♡'),
-            Search => text_symbol('⌕'),
-            Volume => Sprite::ink(&["..#.", "###.", "..#."]),
-            VolumeMute => text_symbol('✕'),
-            Wave => Sprite::ink(&[".#..", ".#.#", "####"]),
-            Playlist => text_symbol('♪'),
-            Queue => text_symbol('≡'),
-            Lyrics => Sprite::ink(&["####", "#..#", ".##."]),
-            Explicit => Sprite::ink(&["###.", "##..", "###."]),
-            Lossless => text_symbol('◆'),
+            Prev => text_symbols("❙◀"),
+            Play => text_symbols("▶ "),
+            Pause => text_symbols("❙❙"),
+            Next => text_symbols("▶❙"),
+            Shuffle => text_symbols("⇄"),
+            Repeat => text_symbols("↻"),
+            RepeatOne => text_symbols("↻1"),
+            Heart => text_symbols("♥"),
+            HeartOutline => text_symbols("♡"),
+            Search => text_symbols("⌕"),
+            Volume => text_symbols("◀)"),
+            VolumeMute => text_symbols("✕"),
+            Wave => text_symbols("≈"),
+            Playlist => text_symbols("♪"),
+            Queue => text_symbols("≡"),
+            Lyrics => text_symbols("¶"),
+            Explicit => text_symbols("E"),
+            Lossless => text_symbols("◆"),
         };
     }
 
@@ -239,9 +233,15 @@ fn art(g: Glyph, size: Size) -> Sprite {
         Play => ["..##....", "..####..", "..######", "..######", "..####..", "..##...."],
         Pause => [".##..##.", ".##..##.", ".##..##.", ".##..##.", ".##..##.", ".##..##."],
         Next => [".#....#.", ".###..#.", ".####.#.", ".####.#.", ".###..#.", ".#....#."],
-        Shuffle => ["##...#..", "..#...##", "...###..", "...###..", "..#...##", "##...#.."],
-        Repeat => [".####.#.", "#...####", "#.....#.", ".#.....#", "####...#", ".#.####."],
-        RepeatOne => [".####.#.", "#...####", "#..##.#.", ".#..#..#", "####...#", ".#.####."],
+        Shuffle => [".....##.", "##..##.#", "..##.#..", "..##..#.", "##..##.#", ".....##."],
+        Repeat | RepeatOne => [
+            ".######.",
+            "#....###",
+            if g == RepeatOne { "#..##.#." } else { "#.....#." },
+            if g == RepeatOne { ".#..#..#" } else { ".#.....#" },
+            "###....#",
+            ".######.",
+        ],
         Heart => [".##..##.", "########", "########", ".######.", "..####..", "...##..."],
         HeartOutline => [".##..##.", "#..##..#", "#......#", ".#....#.", "..#..#..", "...##..."],
         Search => [".###..", "#...#.", "#...#.", ".###..", "....#.", ".....#"],
@@ -257,24 +257,39 @@ fn art(g: Glyph, size: Size) -> Sprite {
     Sprite::ink(&rows)
 }
 
-fn text_symbol(symbol: char) -> Sprite {
-    Sprite { w: 1, h: 1, cells: vec![Some(Cell { symbol: symbol.to_string(), fg: None, bg: None })] }
+fn text_symbols(symbols: &str) -> Sprite {
+    let cells: Vec<_> = symbols
+        .chars()
+        .map(|symbol| (symbol != ' ').then(|| Cell { symbol: symbol.to_string(), fg: None, bg: None }))
+        .collect();
+    Sprite { w: cells.len() as u16, h: 1, cells }
 }
 
 fn brand_art(kind: ProviderKind, size: Size) -> Sprite {
     use ProviderKind::*;
 
     let [r, g, b] = kind.brand_rgb();
-    let palette = [('c', Rgb(r, g, b)), ('d', Rgb(0x0A, 0x0A, 0x0F))];
+    let palette = [
+        ('c', Rgb(r, g, b)),
+        ('d', Rgb(0x0A, 0x0A, 0x0F)),
+        // Intermediate greens soften the bends in Spotify's three bars.
+        ('a', Rgb(0x1B, 0x9F, 0x4B)),
+        ('m', Rgb(0x15, 0x6C, 0x36)),
+        ('n', Rgb(0x10, 0x3B, 0x23)),
+    ];
     let rows: &[&str] = match (kind, size) {
-        (Yandex, Size::Small) => &[".c.", "ccc"],
-        (Spotify, Size::Small) => &["ccc", "cdc"],
-        (Demo, Size::Small) => &[".c.", "c.c"],
+        (_, Size::Small) => {
+            let mut disc = text_symbols("●");
+            for cell in disc.cells.iter_mut().flatten() {
+                cell.fg = Some(Rgb(r, g, b));
+            }
+            return disc;
+        }
         (Yandex, Size::Large) => {
-            &["..c..c..", "c..cc..c", ".cccccc.", "cccdcccc", "..ccccc.", ".cccc.c.", "c..c...c", "...c...."]
+            &["..cccc..", ".cccdcc.", "ccccdddc", "ccccdcdc", "ccccdccc", "ccdddccc", ".ccddcc.", "..cccc.."]
         }
         (Spotify, Size::Large) => {
-            &["..cccc..", ".cccccc.", "cdddddcc", "ccccccdc", "ccdddccc", "cccccdcc", ".cddccc.", "..cccc.."]
+            &["..cccc..", ".cnddnc.", "cnaccanc", "ccaddacc", "ccnccncc", "cccanacc", ".ccmcmc.", "..cccc.."]
         }
         (Demo, Size::Large) => {
             &["..cccc..", ".cccccc.", "cccddccc", "ccdccdcc", "ccdccdcc", "ccdccdcc", ".cccccc.", "..cccc.."]
@@ -354,7 +369,7 @@ mod tests {
 
     #[test]
     fn sizes_and_no_emoji() {
-        const TEXT_SYMBOLS: &str = "▶◀■□●○◆◇♥♡♪♫⇄↻↺≡⌕✓✕▲▼·•";
+        const TEXT_SYMBOLS: &str = "▶◀■□●○◆◇♥♡♪♫⇄↻↺≡⌕✓✕▲▼·•❙1)≈¶E";
         for g in Glyph::ALL {
             let s = glyph(g, Size::Small);
             assert_eq!(s.h(), 1, "{g:?} small must be one row");
