@@ -235,12 +235,12 @@ fn art(g: Glyph, size: Size) -> Sprite {
         Next => [".#....#.", ".###..#.", ".####.#.", ".####.#.", ".###..#.", ".#....#."],
         Shuffle => [".....##.", "##..##.#", "..##.#..", "..##..#.", "##..##.#", ".....##."],
         Repeat | RepeatOne => [
-            ".....##.",
-            ".#####.#",
-            ".#...##.",
-            if g == RepeatOne { ".#.#...#" } else { ".#.....#" },
-            ".#.....#",
-            ".#######",
+            ".######.",
+            "#....###",
+            if g == RepeatOne { "#..##.#." } else { "#.....#." },
+            if g == RepeatOne { ".#..#..#" } else { ".#.....#" },
+            "###....#",
+            ".######.",
         ],
         Heart => [".##..##.", "########", "########", ".######.", "..####..", "...##..."],
         HeartOutline => [".##..##.", "#..##..#", "#......#", ".#....#.", "..#..#..", "...##..."],
@@ -289,7 +289,7 @@ fn brand_art(kind: ProviderKind, size: Size) -> Sprite {
             &["..cccc..", ".cccdcc.", "ccccdddc", "ccccdcdc", "ccccdccc", "ccdddccc", ".ccddcc.", "..cccc.."]
         }
         (Spotify, Size::Large) => {
-            &["..cccc..", ".maccam.", "caddddac", "ccaaaacc", "ccnddncc", "ccaaaacc", ".ccnncc.", "..cccc.."]
+            &["..cccc..", ".cnddnc.", "cnaccanc", "ccaddacc", "ccnccncc", "cccanacc", ".ccmcmc.", "..cccc.."]
         }
         (Demo, Size::Large) => {
             &["..cccc..", ".cccccc.", "cccddccc", "ccdccdcc", "ccdccdcc", "ccdccdcc", ".cccccc.", "..cccc.."]
