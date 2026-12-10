@@ -138,6 +138,7 @@ impl Queue {
     }
 
     /// User pressed "next": always moves (wraps if repeat is on).
+    #[allow(clippy::should_implement_trait)]
     pub fn next(&mut self) -> Option<&Track> {
         self.step_forward()
     }

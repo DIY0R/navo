@@ -203,8 +203,7 @@ mod tests {
     #[test]
     fn roundtrip() {
         let p = std::env::temp_dir().join(format!("navo-cfg-{}.toml", std::process::id()));
-        let mut c = Config::default();
-        c.default_provider = Some(ProviderKind::Yandex);
+        let c = Config { default_provider: Some(ProviderKind::Yandex), ..Config::default() };
         c.save_to(&p).unwrap();
         assert_eq!(Config::load_from(&p).unwrap(), c);
         let _ = std::fs::remove_file(p);
