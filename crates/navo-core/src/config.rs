@@ -1,0 +1,212 @@
+//! User settings (`config.toml`). Unknown keys are ignored, missing keys get
+//! defaults, so old configs keep working.
+
+use crate::model::{ProviderKind, Quality};
+use crate::{Error, Result};
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Config {
+    pub language: Language,
+    /// Provider selected at start-up (last used when None).
+    pub default_provider: Option<ProviderKind>,
+    pub quality: Quality,
+    /// 0.0..=1.0
+    pub volume: f32,
+    pub ui: UiConfig,
+    pub integrations: IntegrationsConfig,
+    pub spotify: SpotifyConfig,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            language: Language::default(),
+            default_provider: None,
+            quality: Quality::High,
+            volume: 0.7,
+            ui: UiConfig::default(),
+            integrations: IntegrationsConfig::default(),
+            spotify: SpotifyConfig::default(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    #[default]
+    Ru,
+    En,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UiConfig {
+    pub art: ArtMode,
+    /// Take the accent colour from the album cover.
+    pub dynamic_theme: bool,
+    /// Fixed accent "#RRGGBB" (used when `dynamic_theme` is off or no cover).
+    pub accent: Option<String>,
+    pub visualizer: VisualizerStyle,
+    pub show_lyrics: bool,
+    /// Leave the terminal background untouched (acrylic shows through).
+    pub transparent: bool,
+    pub icons: IconSet,
+    /// Target frames per second for animations / visualizer.
+    pub fps: u16,
+}
+
+impl Default for UiConfig {
+    fn default() -> Self {
+        Self {
+            art: ArtMode::Auto,
+            dynamic_theme: true,
+            accent: None,
+            visualizer: VisualizerStyle::Bars,
+            show_lyrics: true,
+            transparent: true,
+            icons: IconSet::Unicode,
+            fps: 30,
+        }
+    }
+}
+
+/// How album covers are drawn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ArtMode {
+    /// Sixel in Windows Terminal, coloured blocks elsewhere.
+    #[default]
+    Auto,
+    Sixel,
+    Blocks,
+    Off,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum VisualizerStyle {
+    #[default]
+    Bars,
+    Mirror,
+    Wave,
+    Off,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum IconSet {
+    /// Nerd Font glyphs (needs e.g. "Cascadia Code NF").
+    Nerd,
+    /// Plain Unicode symbols – works everywhere.
+    #[default]
+    Unicode,
+    Ascii,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct IntegrationsConfig {
+    /// Media keys + Windows volume flyout (SMTC).
+    pub media_keys: bool,
+    pub discord: bool,
+    /// Discord application id for Rich Presence (None = navo's built-in id, if any).
+    pub discord_app_id: Option<String>,
+    pub notifications: bool,
+}
+
+impl Default for IntegrationsConfig {
+    fn default() -> Self {
+        Self { media_keys: true, discord: false, discord_app_id: None, notifications: true }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SpotifyConfig {
+    /// The user's own app Client ID from developer.spotify.com.
+    pub client_id: Option<String>,
+    pub engine: SpotifyEngine,
+    /// Path to `soloist.exe`; None = look in navo's data dir.
+    pub soloist_path: Option<PathBuf>,
+    /// Name shown in the Spotify device list.
+    pub device_name: String,
+    /// Loopback port for the OAuth redirect (http://127.0.0.1:PORT/callback).
+    pub redirect_port: u16,
+}
+
+impl Default for SpotifyConfig {
+    fn default() -> Self {
+        Self {
+            client_id: None,
+            engine: SpotifyEngine::Soloist,
+            soloist_path: None,
+            device_name: "navo".to_string(),
+            redirect_port: 43821,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SpotifyEngine {
+    /// Official headless Spotify Soloist player, sound comes out of navo.
+    #[default]
+    Soloist,
+    /// Remote-control the official Spotify app via Spotify Connect.
+    Connect,
+}
+
+impl Config {
+    /// Load from the default location; a missing file gives defaults.
+    pub fn load() -> Result<Self> {
+        Self::load_from(&crate::paths::config_file())
+    }
+    pub fn load_from(path: &Path) -> Result<Self> {
+        match std::fs::read_to_string(path) {
+            Ok(s) => toml::from_str(&s).map_err(|e| Error::other(format!("{}: {e}", path.display()))),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(e) => Err(e.into()),
+        }
+    }
+    pub fn save(&self) -> Result<()> {
+        self.save_to(&crate::paths::config_file())
+    }
+    pub fn save_to(&self, path: &Path) -> Result<()> {
+        let body = toml::to_string_pretty(self).map_err(Error::other)?;
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let tmp = path.with_extension("toml.tmp");
+        std::fs::write(&tmp, body)?;
+        std::fs::rename(&tmp, path)?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn partial_config_uses_defaults() {
+        let c: Config = toml::from_str("volume = 0.3\n[ui]\nart = \"blocks\"\n").unwrap();
+        assert_eq!(c.volume, 0.3);
+        assert_eq!(c.ui.art, ArtMode::Blocks);
+        assert!(c.ui.dynamic_theme);
+        assert_eq!(c.spotify.redirect_port, 43821);
+    }
+
+    #[test]
+    fn roundtrip() {
+        let p = std::env::temp_dir().join(format!("navo-cfg-{}.toml", std::process::id()));
+        let mut c = Config::default();
+        c.default_provider = Some(ProviderKind::Yandex);
+        c.save_to(&p).unwrap();
+        assert_eq!(Config::load_from(&p).unwrap(), c);
+        let _ = std::fs::remove_file(p);
+    }
+}

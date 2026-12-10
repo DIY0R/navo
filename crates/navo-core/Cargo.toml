@@ -1,0 +1,21 @@
+[package]
+name = "navo-core"
+description = "Shared model, provider/player contracts, queue, config and storage for navo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+async-trait = "0.1.92"
+directories = "6.0.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", default-features = false, features = ["sync"] }
+toml = "1.2.3"
+
+[target."cfg(windows)".dependencies]
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
