@@ -57,6 +57,14 @@ pub struct UiConfig {
     pub icons: IconSet,
     /// Target frames per second for animations / visualizer.
     pub fps: u16,
+    /// Colour theme: `neon` (default, dark HUD) or `calm` (the v0.1 look).
+    pub theme: UiTheme,
+    /// Track rows: `comfortable` (two lines with a thumbnail) or `compact` (one line).
+    pub density: Density,
+    /// Motion: glitches, decrypt effect, data rain. `false` = reduce motion.
+    pub animations: bool,
+    /// Short boot sequence at start-up (neon theme only).
+    pub boot: bool,
 }
 
 impl Default for UiConfig {
@@ -70,8 +78,34 @@ impl Default for UiConfig {
             transparent: true,
             icons: IconSet::Unicode,
             fps: 30,
+            theme: UiTheme::Neon,
+            density: Density::Comfortable,
+            animations: true,
+            boot: true,
         }
     }
+}
+
+/// Visual theme of the UI.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum UiTheme {
+    /// Dark HUD with cyan / magenta accents and purposeful motion.
+    #[default]
+    Neon,
+    /// Neutral greys with one accent; no glitch, rain or boot sequence.
+    Calm,
+}
+
+/// Row density of track lists.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Density {
+    /// Two lines per track with a cover thumbnail.
+    #[default]
+    Comfortable,
+    /// One line per track, no thumbnails.
+    Compact,
 }
 
 /// How album covers are drawn.
@@ -198,6 +232,27 @@ mod tests {
         assert_eq!(c.ui.art, ArtMode::Blocks);
         assert!(c.ui.dynamic_theme);
         assert_eq!(c.spotify.redirect_port, 43821);
+    }
+
+    #[test]
+    fn v0_1_config_loads_with_v0_2_defaults() {
+        // a config written by navo 0.1 knows nothing about theme / density / animations / boot
+        let old = "language = \"ru\"\nquality = \"high\"\nvolume = 0.5\n\n[ui]\nart = \"auto\"\n\
+                   dynamic_theme = true\nvisualizer = \"bars\"\nshow_lyrics = true\ntransparent = true\n\
+                   icons = \"unicode\"\nfps = 30\n";
+        let c: Config = toml::from_str(old).unwrap();
+        assert_eq!(c.ui.theme, UiTheme::Neon);
+        assert_eq!(c.ui.density, Density::Comfortable);
+        assert!(c.ui.animations);
+        assert!(c.ui.boot);
+        let c: Config = toml::from_str(
+            "[ui]\ntheme = \"calm\"\ndensity = \"compact\"\nanimations = false\nboot = false\n",
+        )
+        .unwrap();
+        assert_eq!(c.ui.theme, UiTheme::Calm);
+        assert_eq!(c.ui.density, Density::Compact);
+        assert!(!c.ui.animations);
+        assert!(!c.ui.boot);
     }
 
     #[test]

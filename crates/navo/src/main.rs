@@ -65,6 +65,12 @@ enum Command {
         /// Куда сохранить файл .svg
         #[arg(long, short)]
         out: PathBuf,
+        /// Тема: neon или calm
+        #[arg(long, default_value = "neon", value_parser = parse_theme)]
+        theme: navo_core::config::UiTheme,
+        /// Плотность списка: comfortable или compact
+        #[arg(long, default_value = "comfortable", value_parser = parse_density)]
+        density: navo_core::config::Density,
     },
     /// Проверить звук: найти трек в Яндекс Музыке и проиграть несколько секунд
     #[command(hide = true)]
@@ -91,6 +97,22 @@ enum ProfileAction {
 
 fn parse_scene(s: &str) -> Result<Scene, String> {
     s.parse()
+}
+
+fn parse_theme(s: &str) -> Result<navo_core::config::UiTheme, String> {
+    match s.trim().to_ascii_lowercase().as_str() {
+        "neon" => Ok(navo_core::config::UiTheme::Neon),
+        "calm" => Ok(navo_core::config::UiTheme::Calm),
+        other => Err(format!("неизвестная тема: {other}")),
+    }
+}
+
+fn parse_density(s: &str) -> Result<navo_core::config::Density, String> {
+    match s.trim().to_ascii_lowercase().as_str() {
+        "comfortable" => Ok(navo_core::config::Density::Comfortable),
+        "compact" => Ok(navo_core::config::Density::Compact),
+        other => Err(format!("неизвестная плотность: {other}")),
+    }
 }
 
 fn parse_provider(s: &str) -> Result<ProviderKind, String> {
@@ -139,9 +161,11 @@ fn build_real_context(config: &Config) -> anyhow::Result<AppContext> {
     }
 
     let rt = tokio::runtime::Handle::current();
+    let mut audio_device = None;
     let player: Arc<dyn PlayerControl> = match navo_audio::Engine::new(rt.clone(), engine_options(config)) {
         Ok(engine) => {
-            tracing::info!(device = ?engine.output_device_name(), "audio output ready");
+            audio_device = engine.output_device_name();
+            tracing::info!(device = ?audio_device, "audio output ready");
             engine
         }
         Err(e) => {
@@ -155,7 +179,7 @@ fn build_real_context(config: &Config) -> anyhow::Result<AppContext> {
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(30))
         .build()?;
-    Ok(AppContext { providers, player, platform, config: config.clone(), http })
+    Ok(AppContext { providers, player, platform, config: config.clone(), http, audio_device })
 }
 
 fn load_config() -> Config {
@@ -173,10 +197,11 @@ async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Some(Command::Screenshot { scene, width, height, out }) => {
+        Some(Command::Screenshot { scene, width, height, out, theme, density }) => {
             let w = width.clamp(20, 400);
             let h = height.clamp(8, 200);
-            let buf = navo_tui::render_snapshot(scene, w, h);
+            let opts = navo_tui::SnapshotOptions { theme, density, ..Default::default() };
+            let buf = navo_tui::render_snapshot_with(scene, w, h, opts);
             let svg = navo_tui::buffer_to_svg(&buf, &SvgOptions::default());
             if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
                 std::fs::create_dir_all(dir)?;

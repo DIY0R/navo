@@ -5,8 +5,8 @@
 
 use crate::art::{self, CoverStore};
 use crate::icons::Icons;
-use crate::theme::{self, Rgb, Theme};
-use navo_core::config::{ArtMode, Config, VisualizerStyle};
+use crate::theme::{self, Palette, Rgb, Theme};
+use navo_core::config::{ArtMode, Config, Density, IconSet, UiTheme, VisualizerStyle};
 use navo_core::{
     AuthState, Capabilities, LoginFlow, LoginPoll, Lyrics, MediaKey, NowPlaying, PlatformHooks, PlayReport,
     PlayState, PlaybackSource, PlayerControl, PlayerEvent, PlayerSnapshot, Playlist, Provider, ProviderKind,
@@ -24,6 +24,12 @@ use tokio::sync::mpsc::UnboundedSender;
 
 /// Number of spectrum bands we ask the player for.
 pub const BANDS: usize = 64;
+/// Length of the boot sequence.
+pub const BOOT_SECS: f64 = 0.9;
+/// Length of the title "decrypt" effect on track change.
+pub const DECRYPT_SECS: f64 = 0.35;
+/// Length of one header glitch.
+pub const GLITCH_SECS: f64 = 0.12;
 
 pub enum AppEvent {
     Term(Event),
@@ -144,6 +150,10 @@ impl ListState {
             self.sel = idx;
         }
     }
+    /// Is the highlight still easing toward `sel`?
+    pub fn animating(&self, now: f64) -> bool {
+        now - self.t0 < Self::ANIM
+    }
     /// Keep `sel` visible in a window of `height` rows (with a scroll margin).
     pub fn scroll_into_view(&mut self, height: usize, len: usize) {
         if height == 0 {
@@ -192,7 +202,7 @@ pub struct Prov {
     pub caps: Capabilities,
     /// `None` until the first auth check returns.
     pub auth: Option<AuthState>,
-    pub lists: HashMap<ListKey, Load<Vec<Track>>>,
+    pub lists: HashMap<ListKey, Load<Arc<Vec<Track>>>>,
     pub titles: HashMap<ListKey, String>,
     pub playlists: Load<Vec<Playlist>>,
     pub search: SearchState,
@@ -269,18 +279,35 @@ pub struct App {
     pub art: ArtKind,
     pub picker: Option<ratatui_image::picker::Picker>,
 
-    pub lyrics: HashMap<String, Load<Option<Lyrics>>>,
+    pub lyrics: HashMap<String, Load<Option<Arc<Lyrics>>>>,
     pub lyric_scroll: f32,
     pub covers: CoverStore,
     pub theme: Theme,
     pub icons: Icons,
+    pub density: Density,
     pub status: Option<Status>,
 
     pub t: f64,
     pub hits: Vec<(Rect, Hit)>,
+    /// Where the provider tabs end in the header (set while drawing).
+    pub tabs_end: u16,
     pub quit: bool,
     /// Ask the terminal loop to clear & redraw (Sixel re-send).
     pub force_redraw: bool,
+
+    /// Name of the audio output device (shown by the boot sequence).
+    pub audio_device: Option<String>,
+    /// Start time of the boot sequence while it runs.
+    pub boot: Option<f64>,
+    boot_pending: bool,
+    /// When the current track was opened (drives the title decrypt).
+    pub decrypt_t0: f64,
+    glitch_until: f64,
+    next_glitch: f64,
+    /// Slowly falling peak caps for the visualizer.
+    pub peaks: Vec<f32>,
+    /// Smoothed low-end level 0..=1 (progress head glow).
+    pub level: f32,
 
     listened: f64,
     last_platform: f64,
@@ -302,8 +329,10 @@ impl App {
         let providers: Vec<Prov> = providers.into_iter().map(Prov::new).collect();
         let active =
             config.default_provider.and_then(|k| providers.iter().position(|p| p.kind == k)).unwrap_or(0);
-        let accent = config.ui.accent.as_deref().and_then(Rgb::parse).unwrap_or(theme::ACCENT_DEFAULT);
-        let theme = Theme::new(accent, config.ui.transparent);
+        let pal = Palette::for_theme(config.ui.theme);
+        let accent = config.ui.accent.as_deref().and_then(Rgb::parse).unwrap_or(pal.accent);
+        let theme = Theme::with_palette(pal, accent, config.ui.transparent, config.ui.animations);
+        let boot_pending = config.ui.boot && config.ui.theme == UiTheme::Neon && config.ui.animations;
         let art = match config.ui.art {
             ArtMode::Off => ArtKind::Off,
             ArtMode::Blocks => ArtKind::Blocks,
@@ -325,6 +354,7 @@ impl App {
             platform,
             icons: Icons::for_set(config.ui.icons),
             viz: config.ui.visualizer,
+            density: config.ui.density,
             config,
             http,
             tx,
@@ -353,8 +383,17 @@ impl App {
             status: None,
             t: 0.0,
             hits: Vec::new(),
+            tabs_end: 0,
             quit: false,
             force_redraw: false,
+            audio_device: None,
+            boot: None,
+            boot_pending,
+            decrypt_t0: f64::NEG_INFINITY,
+            glitch_until: f64::NEG_INFINITY,
+            next_glitch: 12.0,
+            peaks: vec![0.0; BANDS],
+            level: 0.0,
             listened: 0.0,
             last_platform: 0.0,
             last_state: PlayState::Stopped,
@@ -419,7 +458,7 @@ impl App {
     /// Tracks shown by a track-list view.
     pub fn view_tracks(&self) -> Option<&Vec<Track>> {
         match &self.view {
-            View::Tracks(k) => self.prov().lists.get(k).and_then(|l| l.ready()),
+            View::Tracks(k) => self.prov().lists.get(k).and_then(|l| l.ready()).map(|t| &**t),
             _ => None,
         }
     }
@@ -467,7 +506,7 @@ impl App {
             .then_some(&self.queue)
     }
 
-    pub fn current_lyrics(&self) -> Option<&Load<Option<Lyrics>>> {
+    pub fn current_lyrics(&self) -> Option<&Load<Option<Arc<Lyrics>>>> {
         self.now.as_ref().and_then(|t| self.lyrics.get(&t.key()))
     }
 
@@ -478,6 +517,73 @@ impl App {
 
     pub fn is_playing(&self) -> bool {
         self.snap.state == PlayState::Playing
+    }
+
+    /// Text icons (`ui.icons = "ascii" | "nerd"`) instead of sprites.
+    pub fn text_icons(&self) -> bool {
+        self.config.ui.icons != IconSet::Unicode
+    }
+
+    /// Two-line rows with thumbnails?
+    pub fn comfortable(&self) -> bool {
+        self.density == Density::Comfortable
+    }
+
+    /// Progress of the boot sequence (0..1) while it runs.
+    pub fn boot_progress(&self) -> Option<f64> {
+        let start = self.boot?;
+        let p = (self.t - start) / BOOT_SECS;
+        (p < 1.0).then_some(p.max(0.0))
+    }
+
+    /// Progress of the title decrypt (0..1), 1 when settled or motion is off.
+    pub fn decrypt_progress(&self) -> f32 {
+        if !self.theme.fx() {
+            return 1.0;
+        }
+        ((self.t - self.decrypt_t0) / DECRYPT_SECS).clamp(0.0, 1.0) as f32
+    }
+
+    /// Phase (0..1) of the header glitch while one is running.
+    pub fn glitch_phase(&self) -> Option<f32> {
+        if !self.theme.fx() || self.t >= self.glitch_until {
+            return None;
+        }
+        Some((1.0 - (self.glitch_until - self.t) / GLITCH_SECS).clamp(0.0, 1.0) as f32)
+    }
+
+    /// Is anything moving on screen? Drives the adaptive frame rate.
+    pub fn animating(&self) -> bool {
+        if self.boot.is_some() || self.is_playing() || self.opening || self.force_redraw {
+            return true;
+        }
+        if self.decrypt_progress() < 1.0 || self.glitch_phase().is_some() {
+            return true;
+        }
+        if self.theme.target() != self.theme.accent || self.side.animating(self.t) {
+            return true;
+        }
+        if self.lists.get(&self.list_key()).is_some_and(|l| l.animating(self.t)) {
+            return true;
+        }
+        // spinners and skeletons
+        let prov = self.prov();
+        let loading = match &self.view {
+            View::Tracks(k) => matches!(prov.lists.get(k), Some(Load::Loading) | None),
+            View::Playlists => matches!(prov.playlists, Load::Loading),
+            View::Search => matches!(prov.search.results, Load::Loading) || prov.search.due.is_some(),
+            View::Login => !matches!(prov.login, LoginUi::None | LoginUi::Failed(_)) || prov.auth.is_none(),
+            View::Lyrics => matches!(self.current_lyrics(), Some(Load::Loading)),
+            _ => false,
+        };
+        loading || self.wave_loading || self.peaks.iter().any(|p| *p > 0.02)
+    }
+
+    /// Skip the boot sequence.
+    pub fn skip_boot(&mut self) {
+        if self.boot.take().is_some() {
+            self.force_redraw = true;
+        }
     }
 
     // ------------------------------------------------------------ start-up
@@ -571,13 +677,21 @@ impl App {
         self.spawn(async move { AppEvent::Cover(u.clone(), art::load(u, http).await) });
     }
 
-    /// Start a Sixel encode for `url` at `w`×`h` cells, if needed.
+    /// Start a Sixel encode for `url` at `w`×`h` cells, if needed. Runs on
+    /// the blocking pool; the result arrives as [`AppEvent::Sixel`] and the
+    /// image is drawn from the next frame on (half blocks until then).
     pub fn request_sixel(&mut self, url: &str, w: u16, h: u16) {
         let (Some(picker), Some(cover)) = (self.picker.clone(), self.covers.ready(url)) else { return };
-        if self.tx.is_none() || !self.covers.sixel_begin(url, w, h) {
+        if !self.covers.sixel_begin(url, w, h) {
             return;
         }
         let u = url.to_string();
+        if self.tx.is_none() {
+            // snapshot / test mode: encode right away
+            let p = art::encode_sixel(&picker, &cover, w, h);
+            self.covers.sixel_done(u, w, h, p);
+            return;
+        }
         self.spawn(async move {
             let p = tokio::task::spawn_blocking(move || art::encode_sixel(&picker, &cover, w, h))
                 .await
@@ -609,6 +723,7 @@ impl App {
         let token = self.play_token;
         self.listened = 0.0;
         self.opening = true;
+        self.decrypt_t0 = self.t;
         self.pos = Duration::ZERO;
         self.snap_pos = Duration::ZERO;
         if let Some(url) = &track.cover_url {
@@ -638,14 +753,17 @@ impl App {
         }
         if let Some(c) = self.covers.ready(url) {
             match c.accent {
-                Some(a) => self.theme.set_accent(a, self.t),
+                Some(a) => {
+                    let a = if self.theme.pal.is_neon() { theme::neonize(a, self.theme.bg_rgb()) } else { a };
+                    self.theme.set_accent(a, self.t)
+                }
                 None => self.reset_accent(),
             }
         }
     }
 
     fn reset_accent(&mut self) {
-        let base = self.config.ui.accent.as_deref().and_then(Rgb::parse).unwrap_or(theme::ACCENT_DEFAULT);
+        let base = self.config.ui.accent.as_deref().and_then(Rgb::parse).unwrap_or(self.theme.pal.accent);
         self.theme.set_accent(base, self.t);
     }
 
@@ -780,8 +898,11 @@ impl App {
         };
         for p in &mut self.providers {
             for l in p.lists.values_mut() {
-                if let Load::Ready(v) = l {
-                    v.iter_mut().for_each(fix);
+                if let Load::Ready(v) = l
+                    && v.iter().any(|t| t.key() == key)
+                {
+                    // copy-on-write: lists are shared with the renderer
+                    Arc::make_mut(v).iter_mut().for_each(fix);
                 }
             }
         }
@@ -1048,7 +1169,19 @@ impl App {
 
     pub fn on_event(&mut self, ev: AppEvent) {
         match ev {
+            AppEvent::Term(Event::Key(k)) if k.kind != KeyEventKind::Release && self.boot.is_some() => {
+                // any key skips the boot sequence (Ctrl+C still quits)
+                self.skip_boot();
+                if k.modifiers.contains(KeyModifiers::CONTROL) && matches!(k.code, KeyCode::Char('c')) {
+                    self.quit = true;
+                }
+            }
             AppEvent::Term(Event::Key(k)) if k.kind != KeyEventKind::Release => self.on_key(k),
+            AppEvent::Term(Event::Mouse(m)) if self.boot.is_some() => {
+                if matches!(m.kind, MouseEventKind::Down(_)) {
+                    self.skip_boot();
+                }
+            }
             AppEvent::Term(Event::Mouse(m)) => self.on_mouse(m),
             AppEvent::Term(Event::Resize(..)) => self.force_redraw = true,
             AppEvent::Term(Event::Paste(s)) => {
@@ -1075,7 +1208,7 @@ impl App {
             }
             AppEvent::List(i, key, r) => {
                 let v = match r {
-                    Ok(t) => Load::Ready(t),
+                    Ok(t) => Load::Ready(Arc::new(t)),
                     Err(e) => {
                         self.error(&e);
                         Load::Failed(e)
@@ -1106,7 +1239,7 @@ impl App {
             }
             AppEvent::Lyrics(key, r) => {
                 let v = match r {
-                    Ok(l) => Load::Ready(l),
+                    Ok(l) => Load::Ready(l.map(Arc::new)),
                     Err(e) => Load::Failed(e),
                 };
                 self.lyrics.insert(key, v);
@@ -1408,6 +1541,17 @@ impl App {
                 self.fullscreen = !self.fullscreen;
                 self.force_redraw = true;
             }
+            KeyCode::Char('d') => {
+                self.density = match self.density {
+                    Density::Comfortable => Density::Compact,
+                    Density::Compact => Density::Comfortable,
+                };
+                self.config.ui.density = self.density;
+                self.info(match self.density {
+                    Density::Comfortable => "Список: с обложками",
+                    Density::Compact => "Список: компактный",
+                });
+            }
             KeyCode::Char('t') => {
                 self.fullscreen = false;
                 self.view =
@@ -1590,6 +1734,19 @@ impl App {
         let dt = (now - self.t).clamp(0.0, 1.0);
         self.t = now;
         self.theme.tick(now);
+        if self.boot_pending {
+            self.boot_pending = false;
+            self.boot = Some(now);
+        }
+        if self.boot.is_some_and(|b| now - b >= BOOT_SECS) {
+            self.skip_boot();
+        }
+        // header glitch: a 120 ms slice every 10–20 s
+        if self.theme.fx() && now >= self.next_glitch {
+            self.glitch_until = now + GLITCH_SECS;
+            let jitter = ((now * 7919.0) as u64 % 10_000) as f64 / 1000.0;
+            self.next_glitch = now + 10.0 + jitter;
+        }
 
         // player snapshot + interpolation
         let snap = self.player.snapshot();
@@ -1616,6 +1773,13 @@ impl App {
         for (s, r) in self.spectrum.iter_mut().zip(&self.raw_spectrum) {
             *s = if *r > *s { *s + (*r - *s) * 0.65 } else { *s * release + *r * (1.0 - release) };
         }
+        // peak caps fall slowly; level follows the low end
+        let fall = dt as f32 * 0.9;
+        for (p, s) in self.peaks.iter_mut().zip(&self.spectrum) {
+            *p = if *s >= *p { *s } else { (*p - fall).max(0.0) };
+        }
+        let low: f32 = self.spectrum.iter().take(BANDS / 8).sum::<f32>() / (BANDS / 8) as f32;
+        self.level += (low.clamp(0.0, 1.0) - self.level) * (1.0 - (-dt * 14.0).exp() as f32);
 
         // lyrics follow the song
         if let Some(Load::Ready(Some(l))) = self.current_lyrics()
@@ -1721,6 +1885,7 @@ impl App {
         self.config.default_provider = Some(self.prov().kind);
         self.config.volume = self.snap.volume.clamp(0.0, 1.0);
         self.config.ui.visualizer = self.viz;
+        self.config.ui.density = self.density;
         if let Err(e) = self.config.save() {
             tracing::warn!(error = %e, "could not save config");
         }

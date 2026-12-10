@@ -20,7 +20,7 @@ use navo_core::config::Config;
 use navo_core::{PlatformHooks, PlayerControl, Provider, ProviderKind};
 use std::sync::Arc;
 
-pub use snapshot::{Scene, render_snapshot};
+pub use snapshot::{Scene, SnapshotOptions, render_snapshot, render_snapshot_with};
 pub use svg::{SvgOptions, buffer_to_svg};
 
 /// Everything the UI needs from the rest of navo.
@@ -31,6 +31,8 @@ pub struct AppContext {
     pub platform: Arc<dyn PlatformHooks>,
     pub config: Config,
     pub http: reqwest::Client,
+    /// Name of the audio output device, shown by the boot sequence.
+    pub audio_device: Option<String>,
 }
 
 /// Run the full-screen UI until the user quits.
@@ -53,5 +55,6 @@ pub fn demo_context() -> AppContext {
         platform: Arc::new(navo_core::platform::NoPlatform),
         config,
         http,
+        audio_device: Some("демо-плеер".into()),
     }
 }

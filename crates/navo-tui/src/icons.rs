@@ -14,7 +14,6 @@ pub struct Icons {
     pub heart: &'static str,
     pub search: &'static str,
     pub dot: &'static str,
-    pub playing: &'static str,
 }
 
 impl Icons {
@@ -31,7 +30,6 @@ impl Icons {
                 heart: "♥",
                 search: "⌕",
                 dot: "●",
-                playing: "▶",
             },
             IconSet::Nerd => Self {
                 prev: "\u{f04ae}",
@@ -44,7 +42,6 @@ impl Icons {
                 heart: "\u{f02d1}",
                 search: "\u{f0349}",
                 dot: "●",
-                playing: "\u{f040a}",
             },
             IconSet::Ascii => Self {
                 prev: "|<",
@@ -57,7 +54,6 @@ impl Icons {
                 heart: "*",
                 search: "/",
                 dot: "*",
-                playing: ">",
             },
         }
     }

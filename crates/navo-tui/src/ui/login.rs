@@ -3,17 +3,18 @@
 
 use super::bigfont;
 use super::qr::Qr;
-use super::widgets::{self, bold, fg, put, put_center, spans};
+use super::widgets::{self, bold, fg, put, spans};
 use crate::app::{App, LoginUi};
+use crate::glyphs::{self, Size};
 use crate::text;
-use crate::theme::{self, Rgb};
-use navo_core::{AuthState, LoginFlow, format_duration};
+use crate::theme::{Rgb, Theme};
+use navo_core::{AuthState, LoginFlow, ProviderKind, format_duration};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use std::time::Duration;
 
-fn centered_lines(buf: &mut Buffer, r: Rect, lines: &[Vec<(&str, Style)>]) {
+fn centered_lines(buf: &mut Buffer, r: Rect, lines: &[Vec<(&str, Style)>]) -> u16 {
     let h = lines.len() as u16;
     let y0 = r.y + r.height.saturating_sub(h) / 2;
     for (i, parts) in lines.iter().enumerate() {
@@ -21,17 +22,37 @@ fn centered_lines(buf: &mut Buffer, r: Rect, lines: &[Vec<(&str, Style)>]) {
         let x = r.x + r.width.saturating_sub(w) / 2;
         spans(buf, x, y0 + i as u16, r.right(), parts);
     }
+    y0
 }
 
-pub fn draw(app: &mut App, buf: &mut Buffer, r: Rect) {
+/// Large brand mark centred above `y`, when there is room. Returns the rows used.
+fn brand_mark(buf: &mut Buffer, r: Rect, y: u16, kind: ProviderKind, th: &Theme) -> u16 {
+    let sp = glyphs::brand(kind, Size::Large);
+    if y < r.y + sp.h() + 1 {
+        return 0;
+    }
+    let x = r.x + r.width.saturating_sub(sp.w()) / 2;
+    widgets::sprite(buf, x, y - sp.h() - 1, sp, th.pal.text);
+    sp.h() + 1
+}
+
+pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
+    let p = app.theme.pal;
     let i = app.active;
     let kind = app.providers[i].kind;
+    let name = kind.name();
+    let spin = widgets::spinner(app.t);
+    super::view_title(app, buf, main, "вход", name);
+    let r = Rect::new(main.x + 2, main.y + 1, main.width.saturating_sub(4), main.height.saturating_sub(2));
+    let text_icons = app.text_icons();
     let brand = kind.brand_rgb();
     let brand = Rgb(brand[0], brand[1], brand[2]);
     let dot = app.icons.dot;
-    let name = kind.name();
-    let spin = widgets::spinner(app.t);
-    let r = Rect::new(r.x + 2, r.y + 1, r.width.saturating_sub(4), r.height.saturating_sub(2));
+    let head: Vec<(&str, Style)> = if text_icons {
+        vec![(dot, fg(brand)), (" ", fg(p.text)), (name, bold(p.text))]
+    } else {
+        vec![(name, bold(p.text))]
+    };
 
     match &app.providers[i].login {
         LoginUi::Flow {
@@ -40,29 +61,33 @@ pub fn draw(app: &mut App, buf: &mut Buffer, r: Rect) {
             ..
         } => {
             let left = (expires_in.as_secs_f64() - (app.t - started)).max(0.0);
-            device_code(buf, r, name, user_code, verification_url, qr_url, left, spin, app.theme.accent);
+            let mark = (!text_icons).then_some(kind);
+            device_code(buf, r, name, user_code, verification_url, qr_url, left, spin, &app.theme, mark);
         }
         LoginUi::Flow { flow: LoginFlow::Browser { url, hint }, .. } => {
             let url_s = text::truncate(url, r.width.saturating_sub(4) as usize);
             let hint_s =
-                hint.clone().unwrap_or_else(|| "Войдите и разрешите доступ — navo продолжит сам".into());
+                hint.clone().unwrap_or_else(|| "войдите и разрешите доступ — navo продолжит сам".into());
             let lines = vec![
-                vec![(dot, fg(brand)), (" ", fg(theme::FG)), (name, bold(theme::FG))],
+                head.clone(),
                 vec![],
-                vec![("Откройте ссылку в браузере", fg(theme::MUTED))],
+                vec![("откройте ссылку в браузере", fg(p.muted))],
                 vec![],
-                vec![(url_s.as_str(), fg(app.theme.accent))],
+                vec![(url_s.as_ref(), fg(app.theme.accent))],
                 vec![],
-                vec![(hint_s.as_str(), fg(theme::FAINT))],
+                vec![(hint_s.as_str(), fg(p.faint))],
                 vec![],
-                vec![(spin, fg(theme::FAINT)), (" Ждём подтверждения", fg(theme::FAINT))],
+                vec![(spin, fg(p.faint)), (" ждём подтверждения", fg(p.faint))],
                 vec![],
-                vec![("Esc", fg(theme::MUTED)), (" — отмена", fg(theme::FAINT))],
+                vec![("[", fg(p.faint)), ("esc", fg(p.muted)), ("] отмена", fg(p.faint))],
             ];
-            centered_lines(buf, r, &lines);
+            let y0 = centered_lines(buf, r, &lines);
+            if !text_icons {
+                brand_mark(buf, r, y0, kind, &app.theme);
+            }
         }
         LoginUi::Starting => {
-            centered_lines(buf, r, &[vec![(spin, fg(theme::FAINT)), (" Готовим вход", fg(theme::FAINT))]]);
+            centered_lines(buf, r, &[vec![(spin, fg(p.faint)), (" готовим вход", fg(p.faint))]]);
         }
         LoginUi::Setup { fields, values, focus, message } => {
             let (fields, values, focus, message) = (fields.clone(), values.clone(), *focus, message.clone());
@@ -71,35 +96,37 @@ pub fn draw(app: &mut App, buf: &mut Buffer, r: Rect) {
         LoginUi::Failed(e) => {
             let e = e.clone();
             let lines = vec![
-                vec![(dot, fg(brand)), (" ", fg(theme::FG)), (name, bold(theme::FG))],
+                head.clone(),
                 vec![],
-                vec![("Не получилось войти: ", fg(theme::MUTED)), (e.as_str(), fg(theme::FG))],
+                vec![("не получилось войти: ", fg(p.muted)), (e.as_str(), fg(p.text))],
                 vec![],
-                vec![("Enter", fg(theme::MUTED)), (" — попробовать снова", fg(theme::FAINT))],
+                vec![("[", fg(p.faint)), ("enter", fg(p.muted)), ("] попробовать снова", fg(p.faint))],
             ];
-            centered_lines(buf, r, &lines);
+            let y0 = centered_lines(buf, r, &lines);
+            if !text_icons {
+                brand_mark(buf, r, y0, kind, &app.theme);
+            }
         }
         LoginUi::None => {
             let (line, action) = match &app.providers[i].auth {
                 None => {
-                    centered_lines(
-                        buf,
-                        r,
-                        &[vec![(spin, fg(theme::FAINT)), (" Проверяем вход", fg(theme::FAINT))]],
-                    );
+                    centered_lines(buf, r, &[vec![(spin, fg(p.faint)), (" проверяем вход", fg(p.faint))]]);
                     return;
                 }
-                Some(AuthState::NeedsSetup { message }) => (message.clone(), " — настроить"),
-                _ => ("Войдите, чтобы слушать свою музыку".to_string(), " — войти"),
+                Some(AuthState::NeedsSetup { message }) => (message.clone(), "] настроить"),
+                _ => ("войдите, чтобы слушать свою музыку".to_string(), "] войти"),
             };
             let lines = vec![
-                vec![(dot, fg(brand)), (" ", fg(theme::FG)), (name, bold(theme::FG))],
+                head.clone(),
                 vec![],
-                vec![(line.as_str(), fg(theme::MUTED))],
+                vec![(line.as_str(), fg(p.muted))],
                 vec![],
-                vec![("Enter", fg(theme::MUTED)), (action, fg(theme::FAINT))],
+                vec![("[", fg(p.faint)), ("enter", fg(p.muted)), (action, fg(p.faint))],
             ];
-            centered_lines(buf, r, &lines);
+            let y0 = centered_lines(buf, r, &lines);
+            if !text_icons {
+                brand_mark(buf, r, y0, kind, &app.theme);
+            }
         }
     }
 }
@@ -114,40 +141,48 @@ fn device_code(
     qr_url: &str,
     left: f64,
     spin: &str,
-    accent: Rgb,
+    th: &Theme,
+    mark: Option<ProviderKind>,
 ) {
+    let p = th.pal;
     let qr = Qr::new(qr_url);
+    let mark = mark.map(|k| glyphs::brand(k, Size::Large));
+    let mark_h = mark.map_or(0, |m| m.h() + 1);
     let (qw, qh) = qr.as_ref().map_or((0, 0), Qr::size);
-    let instr = ["Откройте ", url, " на телефоне и введите код"];
+    let instr = ["откройте ", url, " на телефоне и введите код"];
     let instr_w = instr.iter().map(|s| text::width(s)).sum::<usize>() as u16;
     let code_w = bigfont::width(code);
     let block_w = instr_w.max(code_w).max(30);
-    let block_h = 12u16;
+    let block_h = 12u16 + mark_h;
     let show_qr = qr.is_some() && r.width >= qw + 6 + block_w && r.height >= qh;
     let total_w = if show_qr { qw + 6 + block_w } else { block_w };
     let x0 = r.x + r.width.saturating_sub(total_w) / 2;
     let tx = if show_qr { x0 + qw + 6 } else { x0 };
     if show_qr && let Some(q) = &qr {
         let qy = r.y + r.height.saturating_sub(qh) / 2;
-        q.draw(buf, Rect::new(x0, qy, qw, qh), Rgb::hex(0x0B0D12), theme::FG);
+        q.draw(buf, Rect::new(x0, qy, qw, qh), Rgb::hex(0x0B0D12), Rgb::hex(0xF4F6FF));
     }
-    let y = r.y + r.height.saturating_sub(block_h) / 2;
-    put(buf, tx, y, &format!("Вход в {name}"), block_w, bold(theme::FG));
+    let mut y = r.y + r.height.saturating_sub(block_h) / 2;
+    if let Some(m) = mark {
+        widgets::sprite(buf, tx, y, m, p.text);
+        y += mark_h;
+    }
+    widgets::section(buf, tx, y, block_w, &format!("вход в {name}"), th);
     spans(
         buf,
         tx,
         y + 2,
         tx + block_w,
-        &[(instr[0], fg(theme::MUTED)), (instr[1], fg(accent)), (instr[2], fg(theme::MUTED))],
+        &[(instr[0], fg(p.muted)), (instr[1], fg(th.accent)), (instr[2], fg(p.muted))],
     );
-    bigfont::draw(buf, tx, y + 4, code, theme::FG.color());
+    bigfont::draw(buf, tx, y + 4, code, if p.is_neon() { p.primary.color() } else { p.text.color() });
     let countdown = if left > 0.0 {
-        format!(" Ждём подтверждения · код действует {}", format_duration(Duration::from_secs_f64(left)))
+        format!(" ждём подтверждения · код действует {}", format_duration(Duration::from_secs_f64(left)))
     } else {
-        " Код устарел".to_string()
+        " код устарел".to_string()
     };
-    spans(buf, tx, y + 9, tx + block_w, &[(spin, fg(theme::FAINT)), (&countdown, fg(theme::FAINT))]);
-    spans(buf, tx, y + 11, tx + block_w, &[("Esc", fg(theme::MUTED)), (" — отмена", fg(theme::FAINT))]);
+    spans(buf, tx, y + 9, tx + block_w, &[(spin, fg(p.faint)), (&countdown, fg(p.faint))]);
+    widgets::keycap(buf, tx, y + 11, tx + block_w, "esc", "отмена", th);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -161,21 +196,22 @@ fn setup_form(
     focus: usize,
     message: &str,
 ) {
+    let p = app.theme.pal;
     let w = 64u16.min(r.width);
     let x = r.x + (r.width - w) / 2;
     let need = 4 + fields.len() as u16 * 4 + 2;
     let mut y = r.y + r.height.saturating_sub(need) / 2;
-    put(buf, x, y, &format!("Настройка: {name}"), w, bold(theme::FG));
+    widgets::section(buf, x, y, w, &format!("настройка: {name}"), &app.theme);
     y += 1;
     if !message.is_empty() {
-        put(buf, x, y, message, w, fg(theme::MUTED));
+        put(buf, x, y, message, w, fg(p.muted));
     }
     y += 2;
     for (fi, f) in fields.iter().enumerate() {
         let focused = fi == focus;
         let label =
             if f.optional { format!("{} · необязательно", f.label) } else { f.label.clone() };
-        put(buf, x, y, &label, w, fg(if focused { theme::FG } else { theme::MUTED }));
+        put(buf, x, y, &label, w, fg(if focused { p.text } else { p.muted }));
         let v = values.get(fi).cloned().unwrap_or_default();
         let shown = if v.is_empty() {
             f.current.clone().unwrap_or_default()
@@ -184,31 +220,18 @@ fn setup_form(
         } else {
             v.clone()
         };
-        let st = if v.is_empty() { fg(theme::FAINT) } else { fg(theme::FG) };
+        let st = if v.is_empty() { fg(p.faint) } else { fg(p.text) };
         let ex = put(buf, x, y + 1, &shown, w.saturating_sub(1), st);
         if focused && let Some(c) = buf.cell_mut((if v.is_empty() { x } else { ex }, y + 1)) {
             c.set_char('▏').set_fg(app.theme.accent.color());
         }
-        for i in 0..w {
-            if let Some(c) = buf.cell_mut((x + i, y + 2)) {
-                c.set_char('─').set_fg(if focused {
-                    app.theme.accent_dim(0.6).color()
-                } else {
-                    theme::LINE.color()
-                });
-            }
-        }
-        put(buf, x, y + 3, &f.help, w, fg(theme::FAINT));
+        widgets::hline(buf, x, y + 2, w, if focused { app.theme.accent_dim(0.6) } else { p.line });
+        put(buf, x, y + 3, &f.help, w, fg(p.faint));
         y += 5;
     }
-    let hints = [
-        ("Enter", fg(theme::MUTED)),
-        (" — сохранить   ", fg(theme::FAINT)),
-        ("Tab", fg(theme::MUTED)),
-        (" — следующее поле   ", fg(theme::FAINT)),
-        ("Esc", fg(theme::MUTED)),
-        (" — отмена", fg(theme::FAINT)),
-    ];
-    spans(buf, x, y, x + w, &hints);
-    let _ = put_center;
+    let mut cx = x;
+    for (k, l) in [("enter", "сохранить"), ("tab", "следующее поле"), ("esc", "отмена")]
+    {
+        cx = widgets::keycap(buf, cx, y, x + w, k, l, &app.theme) + 3;
+    }
 }

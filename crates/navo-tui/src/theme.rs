@@ -3,6 +3,7 @@
 //! Design rule: everything neutral, one accent. Only the accent changes with
 //! the cover; neutrals are constants.
 
+use navo_core::config::UiTheme;
 use ratatui::style::Color;
 
 /// sRGB colour, 8 bits per channel.
@@ -51,42 +52,161 @@ impl Rgb {
 
 // ---------------------------------------------------------------- palette
 
-/// Primary text.
+// The calm preset as constants: `art.rs` and tests use them directly.
+
+/// Primary text (calm).
 pub const FG: Rgb = Rgb::hex(0xEDEEF2);
-/// Secondary text.
+/// Secondary text (calm).
 pub const MUTED: Rgb = Rgb::hex(0x9BA1AE);
-/// Tertiary text, hints.
+/// Tertiary text, hints (calm).
 pub const FAINT: Rgb = Rgb::hex(0x6B7180);
-/// Hairline dividers and empty progress track.
+/// Hairline dividers and empty progress track (calm).
 pub const LINE: Rgb = Rgb::hex(0x252933);
-/// Skeleton placeholder blocks.
+/// Skeleton placeholder blocks (calm).
 pub const SKELETON: Rgb = Rgb::hex(0x1B1E26);
-/// Solid background when `ui.transparent = false`.
+/// Solid background when `ui.transparent = false` (calm).
 pub const BG_SOLID: Rgb = Rgb::hex(0x08090D);
 /// What we assume is behind a transparent terminal (for blending maths and screenshots).
 pub const BG_ASSUMED: Rgb = Rgb::hex(0x0B0D12);
-/// Default accent: cobalt.
+/// Default accent: cobalt (calm).
 pub const ACCENT_DEFAULT: Rgb = Rgb::hex(0x6E83FF);
-/// Errors (status line dot only).
+/// Errors (calm).
 pub const ERROR: Rgb = Rgb::hex(0xF2777A);
 
 /// Cross-fade length of the accent.
 pub const ACCENT_FADE_SECS: f64 = 0.4;
 
-/// The live theme: neutrals + an animated accent.
+/// Colour roles of a theme. Two presets: [`Palette::neon`] and [`Palette::calm`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Palette {
+    pub kind: UiTheme,
+    /// Primary text.
+    pub text: Rgb,
+    /// Secondary text.
+    pub muted: Rgb,
+    /// Tertiary text, hints, column headers.
+    pub faint: Rgb,
+    /// Hairlines, empty tracks.
+    pub line: Rgb,
+    /// Skeleton placeholder blocks.
+    pub skeleton: Rgb,
+    /// Solid background when `ui.transparent = false`.
+    pub bg_solid: Rgb,
+    /// Assumed background behind a transparent terminal.
+    pub bg_assumed: Rgb,
+    /// Default accent when the cover gives none.
+    pub accent: Rgb,
+    /// Structure / primary emphasis (neon: cyan).
+    pub primary: Rgb,
+    /// Secondary emphasis, ramp end (neon: magenta).
+    pub secondary: Rgb,
+    /// Live / ok (neon: acid green).
+    pub ok: Rgb,
+    pub warn: Rgb,
+    pub error: Rgb,
+}
+
+impl Palette {
+    /// Dark HUD: disciplined neon on near-black.
+    pub const fn neon() -> Self {
+        Self {
+            kind: UiTheme::Neon,
+            text: Rgb::hex(0xE8F0FF),
+            muted: Rgb::hex(0x8A96B8),
+            faint: Rgb::hex(0x56628A),
+            line: Rgb::hex(0x1B2236),
+            skeleton: Rgb::hex(0x141A2B),
+            bg_solid: Rgb::hex(0x07070D),
+            bg_assumed: Rgb::hex(0x090A12),
+            accent: Rgb::hex(0x00E5FF),
+            primary: Rgb::hex(0x00E5FF),
+            secondary: Rgb::hex(0xFF2BD6),
+            ok: Rgb::hex(0xB6FF3B),
+            warn: Rgb::hex(0xFFD23F),
+            error: Rgb::hex(0xFF3B6B),
+        }
+    }
+    /// The v0.1 look: neutral greys, one cobalt accent.
+    pub const fn calm() -> Self {
+        Self {
+            kind: UiTheme::Calm,
+            text: FG,
+            muted: MUTED,
+            faint: FAINT,
+            line: LINE,
+            skeleton: SKELETON,
+            bg_solid: BG_SOLID,
+            bg_assumed: BG_ASSUMED,
+            accent: ACCENT_DEFAULT,
+            primary: ACCENT_DEFAULT,
+            secondary: Rgb::hex(0x9B8CFF),
+            ok: Rgb::hex(0x6FD39A),
+            warn: Rgb::hex(0xE8C468),
+            error: ERROR,
+        }
+    }
+    pub const fn for_theme(kind: UiTheme) -> Self {
+        match kind {
+            UiTheme::Neon => Self::neon(),
+            UiTheme::Calm => Self::calm(),
+        }
+    }
+    pub fn is_neon(&self) -> bool {
+        self.kind == UiTheme::Neon
+    }
+}
+
+/// Push a colour to neon: high lightness and chroma in OKLCH, clipped to sRGB,
+/// then ≥ 4.5:1 contrast on `bg`.
+pub fn neonize(c: Rgb, bg: Rgb) -> Rgb {
+    let lab = Oklab::from_rgb(c);
+    let l = lab.l.clamp(0.78, 0.9);
+    let chroma = lab.chroma().max(0.19);
+    ensure_contrast(lch_to_rgb_clipped(l, chroma, lab.hue()), bg, 4.5)
+}
+
+/// The live theme: a palette + an animated accent.
 #[derive(Debug, Clone)]
 pub struct Theme {
+    pub pal: Palette,
     pub transparent: bool,
+    /// Motion allowed (`ui.animations`).
+    pub animations: bool,
     from: Rgb,
     to: Rgb,
     started: f64,
     /// Accent at the current frame (updated by [`Theme::tick`]).
     pub accent: Rgb,
+    /// `primary → secondary` OKLab ramp, precomputed: it is sampled per cell
+    /// per frame by the progress bar, the visualizer and the selection.
+    ramp: [Rgb; RAMP_STEPS],
 }
+
+const RAMP_STEPS: usize = 64;
 
 impl Theme {
     pub fn new(accent: Rgb, transparent: bool) -> Self {
-        Self { transparent, from: accent, to: accent, started: f64::NEG_INFINITY, accent }
+        Self::with_palette(Palette::calm(), accent, transparent, true)
+    }
+    pub fn with_palette(pal: Palette, accent: Rgb, transparent: bool, animations: bool) -> Self {
+        let mut ramp = [pal.primary; RAMP_STEPS];
+        for (i, c) in ramp.iter_mut().enumerate() {
+            *c = pal.primary.mix_oklab(pal.secondary, i as f32 / (RAMP_STEPS - 1) as f32);
+        }
+        Self {
+            pal,
+            transparent,
+            animations,
+            from: accent,
+            to: accent,
+            started: f64::NEG_INFINITY,
+            accent,
+            ramp,
+        }
+    }
+    /// Neon theme with motion: glitch, rain, decrypt.
+    pub fn fx(&self) -> bool {
+        self.pal.is_neon() && self.animations
     }
     /// Start a cross-fade to `target` at time `now` (seconds).
     pub fn set_accent(&mut self, target: Rgb, now: f64) {
@@ -109,19 +229,41 @@ impl Theme {
     }
     /// Background for full areas: `Reset` when transparent.
     pub fn bg(&self) -> Color {
-        if self.transparent { Color::Reset } else { BG_SOLID.color() }
+        if self.transparent { Color::Reset } else { self.pal.bg_solid.color() }
     }
     /// The background colour used for blending maths.
     pub fn bg_rgb(&self) -> Rgb {
-        if self.transparent { BG_ASSUMED } else { BG_SOLID }
+        if self.transparent { self.pal.bg_assumed } else { self.pal.bg_solid }
     }
     /// Accent blended toward the background: `amount` = 1 → pure accent.
     pub fn accent_dim(&self, amount: f32) -> Rgb {
         self.bg_rgb().mix(self.accent, amount)
     }
-    /// Background of the selected row.
+    /// Any colour blended toward the background.
+    pub fn dim(&self, c: Rgb, amount: f32) -> Rgb {
+        self.bg_rgb().mix(c, amount)
+    }
+    /// Background of the selected row (flat).
     pub fn selection_bg(&self, strength: f32) -> Rgb {
         self.bg_rgb().mix(self.accent, 0.16 * strength.clamp(0.0, 1.0))
+    }
+    /// Background of the selected row at horizontal position `frac` (0 = left
+    /// edge, 1 = right edge): neon rows fade to the right.
+    pub fn selection_ramp(&self, strength: f32, frac: f32) -> Rgb {
+        let s = strength.clamp(0.0, 1.0);
+        if !self.pal.is_neon() {
+            return self.selection_bg(s);
+        }
+        let fall = (1.0 - frac.clamp(0.0, 1.0)).powf(1.6);
+        self.bg_rgb().mix(self.accent, (0.04 + 0.2 * fall) * s)
+    }
+    /// Colour along the primary → secondary ramp (`t` = 0 → primary).
+    pub fn ramp(&self, t: f32) -> Rgb {
+        let x = t.clamp(0.0, 1.0) * (RAMP_STEPS - 1) as f32;
+        let i = x as usize;
+        let a = self.ramp[i.min(RAMP_STEPS - 1)];
+        let b = self.ramp[(i + 1).min(RAMP_STEPS - 1)];
+        a.mix(b, x - i as f32)
     }
 }
 
@@ -394,6 +536,18 @@ mod tests {
             last = v;
         }
         assert!(ease_out(0.5) > 0.8, "strong ease-out");
+    }
+
+    #[test]
+    fn neon_palette_is_readable() {
+        let p = Palette::neon();
+        for c in [p.text, p.muted, p.accent, p.primary, p.secondary, p.ok, p.warn, p.error] {
+            assert!(contrast(c, p.bg_assumed) >= 4.5, "{c:?} on neon bg");
+        }
+        assert!(contrast(p.faint, p.bg_assumed) >= 3.0);
+        let n = neonize(Rgb(90, 60, 120), p.bg_assumed);
+        assert!(Oklab::from_rgb(n).l >= 0.75, "neon accents are bright: {n:?}");
+        assert!(contrast(n, p.bg_assumed) >= 4.5);
     }
 
     #[test]

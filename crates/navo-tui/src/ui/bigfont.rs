@@ -1,15 +1,23 @@
-//! A 5×7 pixel block font rendered with half blocks (4 terminal rows per
-//! glyph), used for the login code.
+//! A 5×7 pixel block font (Latin, digits, Cyrillic) rendered either with
+//! half blocks (4 rows per line) or sextants (3 rows per line). Used for the
+//! login code and the big title on the "now playing" screen.
 
 use ratatui::buffer::Buffer;
 use ratatui::style::Color;
 
-/// Glyph height in terminal rows.
+/// Glyph height in terminal rows (half-block rendering).
 pub const ROWS: u16 = 4;
-const W: u16 = 5;
+/// Glyph height in terminal rows (sextant rendering).
+pub const ROWS_SMALL: u16 = 3;
+const W: usize = 5;
+/// Pixel gap between glyphs.
+const GAP: usize = 1;
+/// Width of a space in pixels.
+const SPACE: usize = 4;
 
-fn glyph(c: char) -> [&'static str; 7] {
-    match c.to_ascii_uppercase() {
+fn glyph(c: char) -> Option<[&'static str; 7]> {
+    let c = c.to_uppercase().next().unwrap_or(c);
+    Some(match c {
         '0' => [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
         '1' => ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
         '2' => [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
@@ -20,63 +28,204 @@ fn glyph(c: char) -> [&'static str; 7] {
         '7' => ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
         '8' => [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
         '9' => [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."],
-        'A' => [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-        'B' => ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
-        'C' => [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+        'A' | 'А' => [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+        'B' | 'В' => ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+        'C' | 'С' => [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
         'D' => ["###..", "#..#.", "#...#", "#...#", "#...#", "#..#.", "###.."],
-        'E' => ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+        'E' | 'Е' => ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
         'F' => ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
         'G' => [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".####"],
-        'H' => ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+        'H' | 'Н' => ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
         'I' => [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
         'J' => ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
-        'K' => ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+        'K' | 'К' => ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
         'L' => ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
-        'M' => ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+        'M' | 'М' => ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
         'N' => ["#...#", "#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#"],
-        'O' => [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-        'P' => ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+        'O' | 'О' => [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+        'P' | 'Р' => ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
         'Q' => [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
         'R' => ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
         'S' => [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
-        'T' => ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+        'T' | 'Т' => ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
         'U' => ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
         'V' => ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
         'W' => ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "#.#.#", ".#.#."],
-        'X' => ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
+        'X' | 'Х' => ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
         'Y' => ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
         'Z' => ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
-        '-' => [".....", ".....", ".....", ".###.", ".....", ".....", "....."],
-        _ => [".....", ".....", ".....", ".....", ".....", ".....", "....."],
+        'Б' => ["#####", "#....", "#....", "####.", "#...#", "#...#", "####."],
+        'Г' => ["#####", "#....", "#....", "#....", "#....", "#....", "#...."],
+        'Д' => ["..##.", ".#.#.", ".#.#.", ".#.#.", ".#.#.", "#####", "#...#"],
+        'Ё' => [".#.#.", "#####", "#....", "####.", "#....", "#....", "#####"],
+        'Ж' => ["#.#.#", "#.#.#", ".###.", "..#..", ".###.", "#.#.#", "#.#.#"],
+        'З' => ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
+        'И' => ["#...#", "#...#", "#..##", "#.#.#", "##..#", "#...#", "#...#"],
+        'Й' => [".#.#.", "..#..", "#...#", "#..##", "#.#.#", "##..#", "#...#"],
+        'Л' => ["..###", ".#..#", ".#..#", ".#..#", ".#..#", ".#..#", "#...#"],
+        'П' => ["#####", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#"],
+        'У' => ["#...#", "#...#", "#...#", ".####", "....#", "#...#", ".###."],
+        'Ф' => ["..#..", ".###.", "#.#.#", "#.#.#", ".###.", "..#..", "..#.."],
+        'Ц' => ["#..#.", "#..#.", "#..#.", "#..#.", "#..#.", "#####", "....#"],
+        'Ч' => ["#...#", "#...#", "#...#", ".####", "....#", "....#", "....#"],
+        'Ш' => ["#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#", "#####"],
+        'Щ' => ["#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#", "#####", "....#"],
+        'Ъ' => ["##...", ".#...", ".#...", ".###.", ".#..#", ".#..#", ".###."],
+        'Ы' => ["#...#", "#...#", "#...#", "##..#", "#.#.#", "#.#.#", "##..#"],
+        'Ь' => ["#....", "#....", "#....", "####.", "#...#", "#...#", "####."],
+        'Э' => ["####.", "....#", "....#", ".####", "....#", "....#", "####."],
+        'Ю' => ["#..#.", "#.#.#", "#.#.#", "###.#", "#.#.#", "#.#.#", "#..#."],
+        'Я' => [".####", "#...#", "#...#", ".####", "..#.#", ".#..#", "#...#"],
+        '-' | '—' | '–' => [".....", ".....", ".....", ".###.", ".....", ".....", "....."],
+        '.' => [".....", ".....", ".....", ".....", ".....", "..##.", "..##."],
+        ',' => [".....", ".....", ".....", ".....", "..##.", "..##.", ".#..."],
+        '!' => ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
+        '?' => [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."],
+        '\'' | '’' => ["..#..", "..#..", ".#...", ".....", ".....", ".....", "....."],
+        ':' => [".....", "..##.", "..##.", ".....", "..##.", "..##.", "....."],
+        '&' => [".##..", "#..#.", ".##..", ".##.#", "#..#.", "#..#.", ".##.#"],
+        '(' => ["...#.", "..#..", ".#...", ".#...", ".#...", "..#..", "...#."],
+        ')' => [".#...", "..#..", "...#.", "...#.", "...#.", "..#..", ".#..."],
+        _ => return None,
+    })
+}
+
+/// Can every character of `s` be drawn?
+pub fn supported(s: &str) -> bool {
+    s.chars().all(|c| c == ' ' || glyph(c).is_some())
+}
+
+/// Width in pixels of `s`.
+fn px_width(s: &str) -> usize {
+    let mut w = 0;
+    for (i, c) in s.chars().enumerate() {
+        if i > 0 {
+            w += GAP;
+        }
+        w += if c == ' ' { SPACE } else { W };
     }
+    // keep glyph starts on even pixels for the sextant renderer
+    w + (w % 2)
 }
 
-/// Width in cells of `s` in the big font (5 per glyph, 2 between glyphs).
+/// Width in cells of `s` in the big font (half-block rendering: 1 cell per pixel).
 pub fn width(s: &str) -> u16 {
-    let n = s.chars().count() as u16;
-    if n == 0 { 0 } else { n * (W + 2) - 2 }
+    px_width(s) as u16
 }
 
-/// Draw `s` with its top-left at (x, y). Uses [`ROWS`] rows.
-pub fn draw(buf: &mut Buffer, x: u16, y: u16, s: &str, color: Color) {
-    for (i, ch) in s.chars().enumerate() {
-        let g = glyph(ch);
-        let gx = x + i as u16 * (W + 2);
-        for row in 0..ROWS {
-            for col in 0..W {
-                let px = |r: u16| -> bool {
-                    g.get(r as usize).is_some_and(|line| line.as_bytes().get(col as usize) == Some(&b'#'))
-                };
-                let sym = match (px(row * 2), px(row * 2 + 1)) {
-                    (true, true) => '█',
-                    (true, false) => '▀',
-                    (false, true) => '▄',
-                    _ => continue,
-                };
-                if let Some(c) = buf.cell_mut((gx + col, y + row)) {
-                    c.set_char(sym).set_fg(color);
+/// Width in cells of `s` in the small (sextant) rendering: 2 pixels per cell.
+pub fn width_small(s: &str) -> u16 {
+    px_width(s).div_ceil(2) as u16
+}
+
+/// Rasterise `s` into a 7-row pixel grid.
+fn raster(s: &str) -> (usize, Vec<bool>) {
+    let w = px_width(s).max(1);
+    let mut px = vec![false; w * 7];
+    let mut x = 0usize;
+    for (i, c) in s.chars().enumerate() {
+        if i > 0 {
+            x += GAP;
+        }
+        if c == ' ' {
+            x += SPACE;
+            continue;
+        }
+        if let Some(g) = glyph(c) {
+            for (row, line) in g.iter().enumerate() {
+                for (col, b) in line.bytes().enumerate() {
+                    if b == b'#' && x + col < w {
+                        px[row * w + x + col] = true;
+                    }
                 }
             }
         }
+        x += W;
+    }
+    (w, px)
+}
+
+/// Draw `s` with half blocks, top-left at (x, y). Uses [`ROWS`] rows.
+pub fn draw(buf: &mut Buffer, x: u16, y: u16, s: &str, color: Color) {
+    let (w, px) = raster(s);
+    let at = |cx: usize, cy: usize| cy < 7 && cx < w && px[cy * w + cx];
+    for row in 0..ROWS as usize {
+        for col in 0..w {
+            let sym = match (at(col, row * 2), at(col, row * 2 + 1)) {
+                (true, true) => '█',
+                (true, false) => '▀',
+                (false, true) => '▄',
+                _ => continue,
+            };
+            if let Some(c) = buf.cell_mut((x + col as u16, y + row as u16)) {
+                c.set_char(sym).set_fg(color);
+            }
+        }
+    }
+}
+
+/// The sextant for a 2×3 pixel mask (bit 0 = top left, 1 = top right, 2 =
+/// middle left … 5 = bottom right).
+fn sextant(mask: u8) -> Option<char> {
+    let m = (mask & 0x3F) as u32;
+    match m {
+        0 => None,
+        63 => Some('█'),
+        21 => Some('▌'),
+        42 => Some('▐'),
+        _ => char::from_u32(0x1FB00 + m - 1 - u32::from(m > 21) - u32::from(m > 42)),
+    }
+}
+
+/// Draw `s` with sextants (2×3 pixels per cell), top-left at (x, y). Uses
+/// [`ROWS_SMALL`] rows and [`width_small`] columns.
+pub fn draw_small(buf: &mut Buffer, x: u16, y: u16, s: &str, color: Color) {
+    let (w, px) = raster(s);
+    let at = |cx: usize, cy: usize| cy < 7 && cx < w && px[cy * w + cx];
+    for row in 0..ROWS_SMALL as usize {
+        for col in 0..w.div_ceil(2) {
+            let mut mask = 0u8;
+            for (bit, (dx, dy)) in [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)].into_iter().enumerate() {
+                if at(col * 2 + dx, row * 3 + dy) {
+                    mask |= 1 << bit;
+                }
+            }
+            if let Some(sym) = sextant(mask)
+                && let Some(c) = buf.cell_mut((x + col as u16, y + row as u16))
+            {
+                c.set_char(sym).set_fg(color);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ratatui::layout::Rect;
+
+    #[test]
+    fn cyrillic_and_latin_are_supported() {
+        assert!(supported("Дальний свет 2024"));
+        assert!(supported("K7QM-4XWD"));
+        assert!(!supported("東京"));
+        assert_eq!(width("AB"), 11 + 1);
+        assert_eq!(width_small("AB"), 6);
+    }
+
+    #[test]
+    fn renders_without_panicking_and_stays_in_bounds() {
+        let mut b = Buffer::empty(Rect::new(0, 0, 10, 4));
+        draw(&mut b, 0, 0, "Привет мир", Color::White);
+        draw_small(&mut b, 0, 0, "Привет мир", Color::White);
+        let mut any = false;
+        for y in 0..4 {
+            for x in 0..10 {
+                if b.cell((x, y)).is_some_and(|c| c.symbol() != " ") {
+                    any = true;
+                }
+            }
+        }
+        assert!(any);
     }
 }
