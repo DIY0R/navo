@@ -33,10 +33,19 @@
   </div>
 </div></header>
 <main class="wrap guide">
-<aside class="side" aria-label="Руководство"><div class="h">Руководство</div><a href="install.html">Установка</a><a href="yandex.html">Яндекс Музыка</a><a href="spotify.html">Spotify</a><a href="keys.html">Клавиши</a><a href="config.html">Настройки</a><a href="faq.html" aria-current="page">Вопросы</a><div class="sub"><a href="#sound">Нет звука</a><a href="#covers">Нет обложек</a><a href="#spotify">Spotify</a><a href="#windows">Windows</a><a href="#privacy">Приватность</a><a href="#disclaimer">Отказ от ответственности</a></div></aside>
+<aside class="side" aria-label="Руководство"><div class="h">Руководство</div><a href="install.html">Установка</a><a href="yandex.html">Яндекс Музыка</a><a href="spotify.html">Spotify</a><a href="keys.html">Клавиши</a><a href="config.html">Настройки</a><a href="faq.html" aria-current="page">Вопросы</a><div class="sub"><a href="#doctor">Сначала navo doctor</a><a href="#sound">Нет звука</a><a href="#covers">Нет обложек</a><a href="#spotify">Spotify</a><a href="#windows">Windows</a><a href="#privacy">Приватность</a><a href="#disclaimer">Отказ от ответственности</a></div></aside>
 <article class="doc rise">
 <h1>Вопросы</h1>
-<p class="lead">Если ответа здесь нет — <a href="https://github.com/DIY0R/navo/issues">напишите в issues</a> и приложите журнал <code>%LOCALAPPDATA%\navo\navo.log</code>.</p>
+<p class="lead">Сначала запустите <code>navo doctor</code>. Если ответа здесь нет — <a href="https://github.com/DIY0R/navo/issues">напишите в issues</a> и приложите журнал <code>%LOCALAPPDATA%\navo\navo.log</code>.</p>
+
+<h2 id="doctor">Сначала navo doctor</h2>
+<p>Запустите в любом терминале:</p>
+<div class="code"><pre><code>navo doctor</code></pre></div>
+<p>Он проверит терминал (Windows Terminal, профиль «navo»), устройство вывода звука, связь с Яндекс Музыкой и Spotify, оба аккаунта и Spotify Soloist и покажет, где лежат настройки и журнал. Проблемы отмечены в своих строках.</p>
+<p>Для подробного журнала запустите navo с <code>NAVO_LOG=debug</code>, повторите проблему и приложите <code>navo.log</code> к issue:</p>
+<div class="code"><pre><code>$env:NAVO_LOG = &quot;debug&quot;
+navo</code></pre></div>
+<p><a href="install.html#commands">Все команды и переменные</a></p>
 
 <h2 id="sound">Нет звука</h2>
 <div class="faq">

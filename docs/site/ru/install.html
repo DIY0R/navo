@@ -33,7 +33,7 @@
   </div>
 </div></header>
 <main class="wrap guide">
-<aside class="side" aria-label="Руководство"><div class="h">Руководство</div><a href="install.html" aria-current="page">Установка</a><div class="sub"><a href="#req">Что нужно</a><a href="#installer">Установщик</a><a href="#oneliner">Одной командой</a><a href="#zip">ZIP-архив</a><a href="#source">Из исходников</a><a href="#first">Первый запуск</a><a href="#update">Обновление и удаление</a></div><a href="yandex.html">Яндекс Музыка</a><a href="spotify.html">Spotify</a><a href="keys.html">Клавиши</a><a href="config.html">Настройки</a><a href="faq.html">Вопросы</a></aside>
+<aside class="side" aria-label="Руководство"><div class="h">Руководство</div><a href="install.html" aria-current="page">Установка</a><div class="sub"><a href="#req">Что нужно</a><a href="#installer">Установщик</a><a href="#oneliner">Одной командой</a><a href="#zip">ZIP-архив</a><a href="#source">Из исходников</a><a href="#first">Первый запуск</a><a href="#commands">Команды</a><a href="#update">Обновление и удаление</a></div><a href="yandex.html">Яндекс Музыка</a><a href="spotify.html">Spotify</a><a href="keys.html">Клавиши</a><a href="config.html">Настройки</a><a href="faq.html">Вопросы</a></aside>
 <article class="doc rise">
 <h1>Установка</h1>
 <p class="lead">Три способа для Windows и сборка из исходников. Если не уверены — берите установщик.</p>
@@ -48,22 +48,22 @@
 <p>Интерфейс программы пока только на русском.</p>
 
 <h2 id="installer">Установщик</h2>
-<p>Скачайте <code>navo-setup-&lt;версия&gt;-x64.exe</code> со <a href="https://github.com/DIY0R/navo/releases/latest">страницы релиза</a> и запустите. Права администратора не нужны.</p>
-<p>Установщик добавляет:</p>
+<p>Скачайте <code>navo-setup-0.1.0-x64.exe</code> со <a href="https://github.com/DIY0R/navo/releases/latest">страницы релиза</a> и запустите. navo ставится только для вашего пользователя, в <code>%LOCALAPPDATA%\Programs\navo</code>; права администратора не нужны.</p>
+<p>Установщик добавляет ярлык в меню «Пуск» и предлагает три пункта:</p>
 <ul>
-  <li>ярлык в меню «Пуск»;</li>
-  <li><code>navo</code> в PATH — команда работает в любом новом окне терминала;</li>
-  <li>профиль «navo» в Windows Terminal — откройте его из меню со стрелкой рядом с вкладками.</li>
+  <li><b>«Добавить navo в PATH»</b> — команда <code>navo</code> работает в любом новом окне терминала;</li>
+  <li><b>«Добавить профиль navo в Windows Terminal»</b> — откройте его из меню со стрелкой рядом с вкладками;</li>
+  <li><b>«Ярлык на рабочем столе»</b> — по умолчанию выключен.</li>
 </ul>
 <div class="note"><p>Ярлык нужен ещё и Windows: по нему она узнаёт navo в панели громкости и в уведомлениях. Без него там может быть написано «Неизвестное приложение».</p></div>
 
 <h2 id="oneliner">Одной командой</h2>
 <p>В PowerShell:</p>
 <div class="code"><pre><code>irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex</code></pre></div>
-<p>Команда скачивает последний релиз и устанавливает его. Перед запуском можно открыть <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1">install.ps1</a> и прочитать, что он делает.</p>
+<p>Команда скачивает ZIP для Windows из последнего релиза, сверяет его с <code>SHA256SUMS.txt</code> и ставит так же, как установщик: в <code>%LOCALAPPDATA%\Programs\navo</code>, с ярлыком в меню «Пуск», <code>navo</code> в PATH и профилем Windows Terminal. Ярлыка на рабочем столе и записи в «Параметры» → «Приложения» она не создаёт. Перед запуском можно открыть <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1">install.ps1</a> и прочитать, что он делает.</p>
 
 <h2 id="zip">ZIP-архив</h2>
-<p>Если ничего устанавливать не хочется: скачайте <code>navo-&lt;версия&gt;-x86_64-pc-windows-msvc.zip</code>, распакуйте и запустите <code>navo.exe</code> из Windows Terminal.</p>
+<p>Если ничего устанавливать не хочется: скачайте <code>navo-0.1.0-x86_64-pc-windows-msvc.zip</code>, распакуйте и запустите <code>navo.exe</code> из Windows Terminal.</p>
 <p>Проверить, что файл скачался целиком, можно по <code>SHA256SUMS.txt</code> из того же релиза:</p>
 <div class="code"><pre><code>Get-FileHash .\navo-*-x86_64-pc-windows-msvc.zip -Algorithm SHA256</code></pre></div>
 <p>Хеш должен совпасть со строкой для этого файла в <code>SHA256SUMS.txt</code>.</p>
@@ -75,7 +75,7 @@ cd navo
 cargo build --release -p navo</code></pre></div>
 <p>Готовый файл: <code>target\release\navo.exe</code>.</p>
 <h3>Linux</h3>
-<p>Основная платформа — Windows, но navo собирается и работает и на Linux. В релизе есть готовый архив. Для сборки нужны заголовки ALSA и OpenSSL:</p>
+<p>Основная платформа — Windows, но navo собирается и работает и на Linux. В релизе есть готовый архив, <code>navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz</code>. Для сборки нужны заголовки ALSA и OpenSSL:</p>
 <div class="code"><pre><code><span class="c"># Debian, Ubuntu</span>
 sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pre></div>
 <p>Медиаклавиш Windows и уведомлений там нет; токены хранятся в файле с правами 0600.</p>
@@ -90,9 +90,22 @@ sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pr
 <p>Посмотреть интерфейс без аккаунтов можно в демо-режиме:</p>
 <div class="code"><pre><code>navo --demo</code></pre></div>
 
+<h2 id="commands">Команды</h2>
+<p>Без аргументов <code>navo</code> открывает плеер. Остальные команды:</p>
+<div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Команда</th><th>Что делает</th></tr></thead><tbody><tr><td class="k"><code>navo</code></td><td>Открыть плеер</td></tr><tr><td class="k"><code>navo --demo</code></td><td>Вымышленная музыка, без аккаунтов и сети</td></tr><tr><td class="k"><code>navo doctor</code></td><td>Проверить терминал, устройство вывода звука, сеть, аккаунты и Soloist</td></tr><tr><td class="k"><code>navo logout yandex</code><br><code>navo logout spotify</code></td><td>Выйти из аккаунта сервиса и удалить его токены</td></tr><tr><td class="k"><code>navo terminal-profile install</code><br><code>navo terminal-profile remove</code></td><td>Добавить или убрать профиль «navo» в Windows Terminal</td></tr><tr><td class="k"><code>navo --version</code></td><td>Показать версию</td></tr><tr><td class="k"><code>navo --help</code></td><td>Все команды</td></tr></tbody></table></div></div>
+<p>Если что-то не работает, начните с <code>navo doctor</code>: он построчно покажет, что нашёл, и где лежат настройки и журнал.</p>
+<h3>Переменные окружения</h3>
+<div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Переменная</th><th>Что делает</th></tr></thead><tbody><tr><td class="k"><code>NAVO_LOG=debug</code></td><td>Подробный журнал в <code>%LOCALAPPDATA%\navo\navo.log</code>. Уровни: <code>error</code>, <code>warn</code>, <code>info</code> (по умолчанию), <code>debug</code>, <code>trace</code></td></tr><tr><td class="k"><code>NAVO_HOME=&lt;папка&gt;</code></td><td>Переносной режим: всё в одной папке, токены в файле вместо диспетчера учётных данных. <a href="config.html#files">Подробнее</a></td></tr><tr><td class="k"><code>NAVO_NO_WT=1</code></td><td>Не переоткрываться в Windows Terminal</td></tr></tbody></table></div></div>
+<p>В PowerShell, для текущего окна:</p>
+<div class="code"><pre><code>$env:NAVO_LOG = &quot;debug&quot;
+navo</code></pre></div>
+<h3>Windows Terminal</h3>
+<p>Если navo запущен двойным щелчком и открылся в старом окне консоли, а Windows Terminal установлен, navo переоткроется в Windows Terminal — там обложки выглядят как надо. Из cmd, PowerShell или самого Windows Terminal navo запускается там же, где его вызвали. <code>NAVO_NO_WT=1</code> это отключает.</p>
+
 <h2 id="update">Обновление и удаление</h2>
 <p>Обновление — та же команда PowerShell или новый установщик поверх старого. Настройки и вход сохраняются.</p>
-<p>Удаление: «Параметры» → «Приложения» → navo. Настройки и кеш остаются в <code>%APPDATA%\navo</code> и <code>%LOCALAPPDATA%\navo</code> — удалите эти папки, если они больше не нужны. Токены удаляются выходом из аккаунта (<kbd>L</kbd>) или вручную в диспетчере учётных данных Windows, записи с именем <code>navo</code>.</p>
+<p>Удаление после установщика: «Параметры» → «Приложения» → navo. Профиль Windows Terminal и запись в PATH удаляются вместе с программой. После команды PowerShell выполните <code>navo terminal-profile remove</code>, затем удалите вручную <code>%LOCALAPPDATA%\Programs\navo</code>, ярлык в меню «Пуск» и запись в PATH.</p>
+<p>Настройки и кеш остаются в <code>%APPDATA%\navo</code> и <code>%LOCALAPPDATA%\navo</code> — удалите эти папки, если они больше не нужны. Токены удаляются выходом из аккаунта (<kbd>L</kbd> или <code>navo logout yandex</code>, <code>navo logout spotify</code>) или вручную в диспетчере учётных данных Windows, записи с именем <code>navo</code>.</p>
 
 <nav class="pager" aria-label="Соседние страницы"><a class="next" href="yandex.html"><small>Дальше</small>Яндекс Музыка</a></nav>
 </article>
