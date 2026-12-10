@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>navo — music in the terminal</title>
 <meta name="description" content="A terminal music player for Windows Terminal: Yandex Music and Spotify, album covers in the terminal, synced lyrics, media keys.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070d">
 <meta property="og:title" content="navo — music in the terminal">
 <meta property="og:description" content="A terminal music player for Windows Terminal: Yandex Music and Spotify, album covers in the terminal, synced lyrics, media keys.">
 <meta property="og:locale" content="en_US">
@@ -15,66 +16,76 @@
 <link rel="alternate" hreflang="uz" href="https://diy0r.github.io/navo/uz/">
 <link rel="alternate" hreflang="x-default" href="https://diy0r.github.io/navo/">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/FixelText-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/effects.css">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var s=localStorage,l=s.getItem("navo-lang");if(!l){l=(navigator.languages||[navigator.language||""]).map(function(x){return String(x).slice(0,2).toLowerCase()}).filter(function(x){return x==="en"||x==="ru"||x==="uz"})[0]||"en";s.setItem("navo-lang",l)}if((l==="ru"||l==="uz")&&s.getItem("navo-lang")===l)location.replace(l+"/"+location.hash)}catch(e){}</script>
-<script>try{var t=localStorage.getItem("navo-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="26" height="26"><span>navo</span></a>
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"><span class="glitch" data-t="navo">navo</span><span class="ver">v0.2.0</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a>
   <nav class="nav" aria-label="Sections"><a href="index.html" aria-current="page">Overview</a><a href="install.html">Guide</a><a href="https://github.com/DIY0R/navo/releases">Releases</a></nav>
   <div class="tools">
     <nav class="lang" aria-label="Language"><a href="index.html" hreflang="en" lang="en" title="English" aria-label="English" aria-current="true">EN</a><a href="ru/index.html" hreflang="ru" lang="ru" title="Русский" aria-label="Русский">RU</a><a href="uz/index.html" hreflang="uz" lang="uz" title="Özbekça" aria-label="Özbekça">UZ</a></nav>
     <a class="icon" href="https://github.com/DIY0R/navo" aria-label="Source code on GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
-    <button class="icon" id="theme" type="button" aria-label="Switch theme" title="Theme"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   </div>
 </div></header>
 <main>
+<div class="stage">
+<canvas class="rain" aria-hidden="true"></canvas>
 <section class="hero wrap">
+  <span class="kick rise">v0.2.0 · neon</span>
   <h1 class="rise">Music in the terminal. <span>Yandex Music and&nbsp;Spotify in&nbsp;one window.</span></h1>
   <p class="rise" style="animation-delay:60ms">A player for Windows Terminal with a dark neon interface: album covers right in the terminal, a live spectrum, synced lyrics, media keys. One small exe, written in Rust.</p>
   <div class="acts rise" style="animation-delay:120ms">
-    <a class="btn lg" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Download for Windows</a>
+    <a class="btn lg p" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Download for Windows</a>
     <a class="btn lg q" href="install.html">Guide</a>
   </div>
   <p class="meta rise" style="animation-delay:120ms">Windows 10 and 11, x64 · interface in&nbsp;Russian · open&nbsp;source, MIT</p>
 </section>
 
-<div class="frame rise" style="animation-delay:180ms">
-  <figure>
-    <img src="screenshots/home.svg" alt="navo main screen: track list, cover, progress and spectrum" width="1188" height="790">
-  </figure>
+<figure class="term rise" style="animation-delay:180ms">
+  <div class="win hud">
+    <div class="bar"><span class="lbl">windows terminal</span><span class="ttl">PowerShell</span><button type="button" data-replay>replay</button></div>
+    <div class="scr">
+      <img class="shot" src="screenshots/home.svg" alt="navo main screen: track list, cover, progress and spectrum" width="1188" height="790">
+      <div class="boot" aria-hidden="true"><svg class="wm" viewBox="0 0 35 6" shape-rendering="crispEdges" hidden><path fill="currentColor" d="M0 0h2v1h-2zM5 0h2v1h-2zM11 0h4v1h-4zM18 0h2v1h-2zM24 0h2v1h-2zM30 0h5v1h-5zM0 1h3v1h-3zM5 1h2v1h-2zM10 1h2v1h-2zM14 1h2v1h-2zM18 1h2v1h-2zM24 1h2v1h-2zM29 1h2v1h-2zM33 1h2v1h-2zM0 2h4v1h-4zM5 2h2v1h-2zM9 2h2v1h-2zM14 2h2v1h-2zM19 2h2v1h-2zM23 2h2v1h-2zM28 2h2v1h-2zM33 2h2v1h-2zM0 3h2v1h-2zM3 3h4v1h-4zM9 3h7v1h-7zM19 3h2v1h-2zM23 3h2v1h-2zM28 3h2v1h-2zM33 3h2v1h-2zM0 4h2v1h-2zM4 4h3v1h-3zM9 4h2v1h-2zM14 4h2v1h-2zM20 4h4v1h-4zM28 4h2v1h-2zM32 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM9 5h2v1h-2zM14 5h2v1h-2zM21 5h2v1h-2zM28 5h5v1h-5z"/></svg></div>
+      <div class="scan"></div><div class="grain"></div><div class="beam"></div>
+    </div>
+  </div>
   <figcaption>Demo mode: tracks, artists and covers are fictional.</figcaption>
+</figure>
 </div>
 
 <div class="shots rise" style="animation-delay:220ms">
-  <figure><img src="screenshots/boot.svg" alt="Start-up screen: navo wordmark, version, audio device and accounts" width="1188" height="790" loading="lazy"><figcaption>Start-up</figcaption></figure>
-  <figure><img src="screenshots/now-playing.svg" alt="Now playing: cover, synced lyrics and spectrum" width="1188" height="790" loading="lazy"><figcaption>Now playing</figcaption></figure>
-  <figure><img src="screenshots/login.svg" alt="Yandex Music sign-in: QR code and a code for ya.ru/device" width="1188" height="790" loading="lazy"><figcaption>Sign in with a QR code</figcaption></figure>
+  <figure><div class="hud"><img src="screenshots/boot.svg" alt="Start-up screen: navo wordmark, version, audio device and accounts" width="1188" height="790" loading="lazy"></div><figcaption>Start-up</figcaption></figure>
+  <figure><div class="hud"><img src="screenshots/now-playing.svg" alt="Now playing: cover, synced lyrics and spectrum" width="1188" height="790" loading="lazy"></div><figcaption>Now playing</figcaption></figure>
+  <figure><div class="hud"><img src="screenshots/login.svg" alt="Yandex Music sign-in: QR code and a code for ya.ru/device" width="1188" height="790" loading="lazy"></div><figcaption>Sign in with a QR code</figcaption></figure>
 </div>
 
 <section class="sec wrap" id="features">
+  <span class="lbl">features</span>
   <h2 class="sec-h">Two services. <span>One neon interface.</span></h2>
   <div class="facts">
-    <div class="fact"><h3>Yandex Music</h3><div><p>Sign in with a code or a QR from your phone. My Wave, lossless FLAC, synced lyrics.</p><p class="f">Full tracks and lossless need a Yandex Plus subscription.</p></div></div>
-    <div class="fact"><h3>Spotify</h3><div><p>The official Spotify Soloist engine — sound comes out of navo. Or remote control of the Spotify app.</p><p class="f">Needs Premium and your own app in Spotify for Developers. <a href="spotify.html">Why and how</a></p></div></div>
-    <div class="fact"><h3>Neon look</h3><div><p>A dark HUD in cyan and magenta: thin frames with corner brackets, <code>// section</code> labels, keycap hints, pixel-art icons and the Yandex and Spotify marks drawn with Unicode blocks. Names with emoji or flags no longer break the layout.</p><p class="f">The calm look of 0.1 is one setting away: <code>theme = "calm"</code>. <a href="config.html#all">Settings</a></p></div></div>
-    <div class="fact"><h3>Motion</h3><div><p>A short start-up screen with your real audio device and accounts, a track title that “decrypts” when it changes, a live mini equalizer on the playing row, a progress bar that pulses with the music, a spectrum with falling peaks.</p><p class="f">When nothing moves, navo drops to about 0.5&nbsp;% CPU. <code>animations = false</code> keeps everything still.</p></div></div>
-    <div class="fact"><h3>Covers in the terminal</h3><div><p>Sixel in Windows Terminal in the player and the full-screen view, coloured blocks in other terminals, and a small cover in every row of a track list. The accent colour comes from the cover.</p><p class="f">Rows are two lines by default; <kbd>d</kbd> switches to one line.</p></div></div>
-    <div class="fact"><h3>Part of Windows</h3><div><p>Media keys and the volume flyout with the track title, a toast on track change, Discord status.</p><p class="f">Tokens are stored in Windows Credential Manager.</p></div></div>
+    <div class="fact hud"><h3>Yandex Music</h3><div><p>Sign in with a code or a QR from your phone. My Wave, lossless FLAC, synced lyrics.</p><p class="f">Full tracks and lossless need a Yandex Plus subscription.</p></div></div>
+    <div class="fact hud"><h3>Spotify</h3><div><p>The official Spotify Soloist engine — sound comes out of navo. Or remote control of the Spotify app.</p><p class="f">Needs Premium and your own app in Spotify for Developers. <a href="spotify.html">Why and how</a></p></div></div>
+    <div class="fact hud"><h3>Neon look</h3><div><p>A dark HUD in cyan and magenta: thin frames with corner brackets, <code>// section</code> labels, keycap hints, pixel-art icons and the Yandex and Spotify marks drawn with Unicode blocks. Names with emoji or flags no longer break the layout.</p><p class="f">The calm look of 0.1 is one setting away: <code>theme = "calm"</code>. <a href="config.html#all">Settings</a></p></div></div>
+    <div class="fact hud"><h3>Motion</h3><div><p>A short start-up screen with your real audio device and accounts, a track title that “decrypts” when it changes, a live mini equalizer on the playing row, a progress bar that pulses with the music, a spectrum with falling peaks.</p><p class="f">When nothing moves, navo drops to about 0.5&nbsp;% CPU. <code>animations = false</code> keeps everything still.</p></div></div>
+    <div class="fact hud"><h3>Covers in the terminal</h3><div><p>Sixel in Windows Terminal in the player and the full-screen view, coloured blocks in other terminals, and a small cover in every row of a track list. The accent colour comes from the cover.</p><p class="f">Rows are two lines by default; <kbd>d</kbd> switches to one line.</p></div></div>
+    <div class="fact hud"><h3>Part of Windows</h3><div><p>Media keys and the volume flyout with the track title, a toast on track change, Discord status.</p><p class="f">Tokens are stored in Windows Credential Manager.</p></div></div>
   </div>
 </section>
 
 <section class="sec wrap" id="install">
+  <span class="lbl">install</span>
   <h2 class="sec-h">Install. <span>One command.</span></h2>
-  <div class="install">
+  <div class="install hud">
     <div class="bar">
       <div class="seg" data-seg role="tablist" aria-label="Install method">
-        <span class="pill" aria-hidden="true"></span>
+        <span class="selbox" aria-hidden="true"></span>
         <button type="button" role="tab" id="t-ps" aria-controls="p-ps" aria-selected="true">PowerShell</button>
         <button type="button" role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Installer</button>
         <button type="button" role="tab" id="t-zip" aria-controls="p-zip" aria-selected="false">ZIP</button>
@@ -109,8 +120,9 @@ cargo build --release -p navo</code></pre></div>
 </main>
 <footer class="foot"><div class="wrap">
   <div>
-    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span style="font-size:17px">navo</span></a>
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">Unofficial client, not affiliated with Yandex or Spotify. For personal use with your own subscriptions. MIT, © 2026 DIY0R.</p>
+    <p class="sys">navo v0.2.0 · windows x64 · rust · <b>ok</b></p>
   </div>
   <div><h4>Guide</h4><ul><li><a href="install.html">Install</a></li><li><a href="yandex.html">Yandex Music</a></li><li><a href="spotify.html">Spotify</a></li><li><a href="keys.html">Keys</a></li></ul></div>
   <div><h4>Project</h4><ul><li><a href="https://github.com/DIY0R/navo">GitHub</a></li><li><a href="https://github.com/DIY0R/navo/releases">Releases</a></li><li><a href="https://github.com/DIY0R/navo/issues">Report a problem</a></li><li><a href="https://github.com/DIY0R/navo/blob/main/LICENSE">MIT license</a></li></ul></div>

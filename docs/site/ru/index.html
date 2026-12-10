@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>navo — музыка в терминале</title>
 <meta name="description" content="Терминальный плеер для Windows Terminal: Яндекс Музыка и Spotify, обложки в терминале, синхронные тексты, медиаклавиши.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070d">
 <meta property="og:title" content="navo — музыка в терминале">
 <meta property="og:description" content="Терминальный плеер для Windows Terminal: Яндекс Музыка и Spotify, обложки в терминале, синхронные тексты, медиаклавиши.">
 <meta property="og:locale" content="ru_RU">
@@ -15,65 +16,75 @@
 <link rel="alternate" hreflang="uz" href="https://diy0r.github.io/navo/uz/">
 <link rel="alternate" hreflang="x-default" href="https://diy0r.github.io/navo/">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/FixelText-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/effects.css">
 <link rel="stylesheet" href="../assets/site.css">
-<script>try{var t=localStorage.getItem("navo-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="" width="26" height="26"><span>navo</span></a>
+  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="" width="24" height="24"><span class="glitch" data-t="navo">navo</span><span class="ver">v0.2.0</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a>
   <nav class="nav" aria-label="Разделы"><a href="index.html" aria-current="page">Обзор</a><a href="install.html">Руководство</a><a href="https://github.com/DIY0R/navo/releases">Релизы</a></nav>
   <div class="tools">
     <nav class="lang" aria-label="Язык"><a href="../index.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a><a href="index.html" hreflang="ru" lang="ru" title="Русский" aria-label="Русский" aria-current="true">RU</a><a href="../uz/index.html" hreflang="uz" lang="uz" title="Özbekça" aria-label="Özbekça">UZ</a></nav>
     <a class="icon" href="https://github.com/DIY0R/navo" aria-label="Исходный код на GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
-    <button class="icon" id="theme" type="button" aria-label="Сменить тему" title="Тема"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   </div>
 </div></header>
 <main>
+<div class="stage">
+<canvas class="rain" aria-hidden="true"></canvas>
 <section class="hero wrap">
+  <span class="kick rise">v0.2.0 · neon</span>
   <h1 class="rise">Музыка в терминале. <span>Яндекс Музыка и&nbsp;Spotify в&nbsp;одном окне.</span></h1>
   <p class="rise" style="animation-delay:60ms">Плеер для Windows Terminal с тёмным неоновым интерфейсом: обложки прямо в терминале, живой спектр, синхронные тексты, медиаклавиши. Один небольшой exe на Rust.</p>
   <div class="acts rise" style="animation-delay:120ms">
-    <a class="btn lg" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Скачать для Windows</a>
+    <a class="btn lg p" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Скачать для Windows</a>
     <a class="btn lg q" href="install.html">Руководство</a>
   </div>
   <p class="meta rise" style="animation-delay:120ms">Windows 10 и 11, x64 · интерфейс на&nbsp;русском · открытый&nbsp;код, MIT</p>
 </section>
 
-<div class="frame rise" style="animation-delay:180ms">
-  <figure>
-    <img src="../screenshots/home.svg" alt="Главный экран navo: список треков, обложка, прогресс и спектр" width="1188" height="790">
-  </figure>
+<figure class="term rise" style="animation-delay:180ms">
+  <div class="win hud">
+    <div class="bar"><span class="lbl">windows terminal</span><span class="ttl">PowerShell</span><button type="button" data-replay>повтор</button></div>
+    <div class="scr">
+      <img class="shot" src="../screenshots/home.svg" alt="Главный экран navo: список треков, обложка, прогресс и спектр" width="1188" height="790">
+      <div class="boot" aria-hidden="true"><svg class="wm" viewBox="0 0 35 6" shape-rendering="crispEdges" hidden><path fill="currentColor" d="M0 0h2v1h-2zM5 0h2v1h-2zM11 0h4v1h-4zM18 0h2v1h-2zM24 0h2v1h-2zM30 0h5v1h-5zM0 1h3v1h-3zM5 1h2v1h-2zM10 1h2v1h-2zM14 1h2v1h-2zM18 1h2v1h-2zM24 1h2v1h-2zM29 1h2v1h-2zM33 1h2v1h-2zM0 2h4v1h-4zM5 2h2v1h-2zM9 2h2v1h-2zM14 2h2v1h-2zM19 2h2v1h-2zM23 2h2v1h-2zM28 2h2v1h-2zM33 2h2v1h-2zM0 3h2v1h-2zM3 3h4v1h-4zM9 3h7v1h-7zM19 3h2v1h-2zM23 3h2v1h-2zM28 3h2v1h-2zM33 3h2v1h-2zM0 4h2v1h-2zM4 4h3v1h-3zM9 4h2v1h-2zM14 4h2v1h-2zM20 4h4v1h-4zM28 4h2v1h-2zM32 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM9 5h2v1h-2zM14 5h2v1h-2zM21 5h2v1h-2zM28 5h5v1h-5z"/></svg></div>
+      <div class="scan"></div><div class="grain"></div><div class="beam"></div>
+    </div>
+  </div>
   <figcaption>Демо-режим: треки, исполнители и обложки вымышленные.</figcaption>
+</figure>
 </div>
 
 <div class="shots rise" style="animation-delay:220ms">
-  <figure><img src="../screenshots/boot.svg" alt="Экран запуска: логотип navo, версия, аудиоустройство и аккаунты" width="1188" height="790" loading="lazy"><figcaption>Запуск</figcaption></figure>
-  <figure><img src="../screenshots/now-playing.svg" alt="«Сейчас играет»: обложка, синхронный текст и спектр" width="1188" height="790" loading="lazy"><figcaption>Сейчас играет</figcaption></figure>
-  <figure><img src="../screenshots/login.svg" alt="Вход в Яндекс Музыку: QR-код и код для ya.ru/device" width="1188" height="790" loading="lazy"><figcaption>Вход по QR-коду</figcaption></figure>
+  <figure><div class="hud"><img src="../screenshots/boot.svg" alt="Экран запуска: логотип navo, версия, аудиоустройство и аккаунты" width="1188" height="790" loading="lazy"></div><figcaption>Запуск</figcaption></figure>
+  <figure><div class="hud"><img src="../screenshots/now-playing.svg" alt="«Сейчас играет»: обложка, синхронный текст и спектр" width="1188" height="790" loading="lazy"></div><figcaption>Сейчас играет</figcaption></figure>
+  <figure><div class="hud"><img src="../screenshots/login.svg" alt="Вход в Яндекс Музыку: QR-код и код для ya.ru/device" width="1188" height="790" loading="lazy"></div><figcaption>Вход по QR-коду</figcaption></figure>
 </div>
 
 <section class="sec wrap" id="features">
+  <span class="lbl">возможности</span>
   <h2 class="sec-h">Два сервиса. <span>Один неоновый интерфейс.</span></h2>
   <div class="facts">
-    <div class="fact"><h3>Яндекс Музыка</h3><div><p>Вход по коду или QR с телефона. Моя волна, lossless во FLAC, синхронный текст песен.</p><p class="f">Полные треки и lossless — с подпиской Яндекс Плюс.</p></div></div>
-    <div class="fact"><h3>Spotify</h3><div><p>Официальный движок Spotify Soloist — звук идёт из navo. Или режим пульта для приложения Spotify.</p><p class="f">Нужен Premium и своё приложение в Spotify for Developers. <a href="spotify.html">Почему и как</a></p></div></div>
-    <div class="fact"><h3>Неоновый вид</h3><div><p>Тёмный HUD в голубом и пурпурном: тонкие рамки с уголками, подписи <code>// раздел</code>, подсказки-клавиши, пиксельные иконки и знаки Яндекса и Spotify из блоков Unicode. Имена с эмодзи и флагами больше не ломают вёрстку.</p><p class="f">Спокойный вид 0.1 включается одной строкой: <code>theme = "calm"</code>. <a href="config.html#all">Настройки</a></p></div></div>
-    <div class="fact"><h3>Движение</h3><div><p>Короткий экран запуска с вашим настоящим аудиоустройством и аккаунтами, название трека «расшифровывается» при смене, живой мини-эквалайзер в строке играющего трека, полоса прогресса пульсирует в такт музыке, спектр с падающими пиками.</p><p class="f">Когда ничего не движется, navo тратит около 0,5&nbsp;% процессора. <code>animations = false</code> — всё неподвижно.</p></div></div>
-    <div class="fact"><h3>Обложки в терминале</h3><div><p>Sixel в Windows Terminal в плеере и на полном экране, цветные блоки в остальных терминалах и маленькая обложка в каждой строке списка треков. Акцентный цвет берётся из обложки.</p><p class="f">Строки по умолчанию в две линии; <kbd>d</kbd> переключает на одну.</p></div></div>
-    <div class="fact"><h3>Часть Windows</h3><div><p>Медиаклавиши и панель громкости с названием трека, уведомление при смене трека, статус в Discord.</p><p class="f">Токены хранятся в диспетчере учётных данных Windows.</p></div></div>
+    <div class="fact hud"><h3>Яндекс Музыка</h3><div><p>Вход по коду или QR с телефона. Моя волна, lossless во FLAC, синхронный текст песен.</p><p class="f">Полные треки и lossless — с подпиской Яндекс Плюс.</p></div></div>
+    <div class="fact hud"><h3>Spotify</h3><div><p>Официальный движок Spotify Soloist — звук идёт из navo. Или режим пульта для приложения Spotify.</p><p class="f">Нужен Premium и своё приложение в Spotify for Developers. <a href="spotify.html">Почему и как</a></p></div></div>
+    <div class="fact hud"><h3>Неоновый вид</h3><div><p>Тёмный HUD в голубом и пурпурном: тонкие рамки с уголками, подписи <code>// раздел</code>, подсказки-клавиши, пиксельные иконки и знаки Яндекса и Spotify из блоков Unicode. Имена с эмодзи и флагами больше не ломают вёрстку.</p><p class="f">Спокойный вид 0.1 включается одной строкой: <code>theme = "calm"</code>. <a href="config.html#all">Настройки</a></p></div></div>
+    <div class="fact hud"><h3>Движение</h3><div><p>Короткий экран запуска с вашим настоящим аудиоустройством и аккаунтами, название трека «расшифровывается» при смене, живой мини-эквалайзер в строке играющего трека, полоса прогресса пульсирует в такт музыке, спектр с падающими пиками.</p><p class="f">Когда ничего не движется, navo тратит около 0,5&nbsp;% процессора. <code>animations = false</code> — всё неподвижно.</p></div></div>
+    <div class="fact hud"><h3>Обложки в терминале</h3><div><p>Sixel в Windows Terminal в плеере и на полном экране, цветные блоки в остальных терминалах и маленькая обложка в каждой строке списка треков. Акцентный цвет берётся из обложки.</p><p class="f">Строки по умолчанию в две линии; <kbd>d</kbd> переключает на одну.</p></div></div>
+    <div class="fact hud"><h3>Часть Windows</h3><div><p>Медиаклавиши и панель громкости с названием трека, уведомление при смене трека, статус в Discord.</p><p class="f">Токены хранятся в диспетчере учётных данных Windows.</p></div></div>
   </div>
 </section>
 
 <section class="sec wrap" id="install">
+  <span class="lbl">установка</span>
   <h2 class="sec-h">Установка. <span>Одной командой.</span></h2>
-  <div class="install">
+  <div class="install hud">
     <div class="bar">
       <div class="seg" data-seg role="tablist" aria-label="Способ установки">
-        <span class="pill" aria-hidden="true"></span>
+        <span class="selbox" aria-hidden="true"></span>
         <button type="button" role="tab" id="t-ps" aria-controls="p-ps" aria-selected="true">PowerShell</button>
         <button type="button" role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Установщик</button>
         <button type="button" role="tab" id="t-zip" aria-controls="p-zip" aria-selected="false">ZIP</button>
@@ -108,8 +119,9 @@ cargo build --release -p navo</code></pre></div>
 </main>
 <footer class="foot"><div class="wrap">
   <div>
-    <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span style="font-size:17px">navo</span></a>
+    <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">Неофициальный клиент, не связан с Яндексом и Spotify. Для личного использования, с вашими собственными подписками. MIT, © 2026 DIY0R.</p>
+    <p class="sys">navo v0.2.0 · windows x64 · rust · <b>ok</b></p>
   </div>
   <div><h4>Руководство</h4><ul><li><a href="install.html">Установка</a></li><li><a href="yandex.html">Яндекс Музыка</a></li><li><a href="spotify.html">Spotify</a></li><li><a href="keys.html">Клавиши</a></li></ul></div>
   <div><h4>Проект</h4><ul><li><a href="https://github.com/DIY0R/navo">GitHub</a></li><li><a href="https://github.com/DIY0R/navo/releases">Релизы</a></li><li><a href="https://github.com/DIY0R/navo/issues">Сообщить о проблеме</a></li><li><a href="https://github.com/DIY0R/navo/blob/main/LICENSE">Лицензия MIT</a></li></ul></div>
