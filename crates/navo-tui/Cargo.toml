@@ -9,4 +9,14 @@ authors.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+anyhow = "1.0.105"
+async-trait = "0.1.92"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
 navo-core.workspace = true
+qrcode = { version = "0.15.0", default-features = false }
+ratatui = "0.30.2"
+ratatui-image = { version = "12.0.0", default-features = false, features = ["crossterm"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "sync", "time", "fs"] }
+tracing = "0.1.44"
+unicode-width = "0.2.3"
