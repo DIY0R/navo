@@ -26,6 +26,19 @@
 
 <p align="center"><sub>Демо-режим: треки, исполнители и обложки вымышленные.</sub></p>
 
+<table align="center">
+  <tr>
+    <td><img src="docs/screenshots/now-playing.svg" alt="«Сейчас играет»: обложка, синхронный текст и спектр" width="300"></td>
+    <td><img src="docs/screenshots/login.svg" alt="Вход в Яндекс Музыку: QR-код и код для ya.ru/device" width="300"></td>
+    <td><img src="docs/screenshots/lyrics.svg" alt="Синхронный текст песни рядом с библиотекой" width="300"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Сейчас играет</sub></td>
+    <td align="center"><sub>Вход по QR-коду</sub></td>
+    <td align="center"><sub>Синхронный текст</sub></td>
+  </tr>
+</table>
+
 ## Возможности
 
 - **Яндекс Музыка** — вход по коду или QR с телефона, Моя волна, lossless во FLAC, синхронный текст песен.
@@ -41,7 +54,7 @@
 
 Нужны Windows 10 или 11 (x64) и [Windows Terminal](https://aka.ms/terminal) 1.22 или новее — в нём обложки рисуются по-настоящему.
 
-**Установщик.** Скачайте `navo-setup-<версия>-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). Он добавит ярлык в меню «Пуск», `navo` в PATH и профиль «navo» в Windows Terminal. Права администратора не нужны.
+**Установщик.** Скачайте `navo-setup-0.1.0-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). navo ставится только для вашего пользователя, в `%LOCALAPPDATA%\Programs\navo`, — права администратора не нужны. Установщик добавит ярлык в меню «Пуск» и предложит три пункта: `navo` в PATH, профиль «navo» в Windows Terminal и ярлык на рабочем столе (по умолчанию выключен).
 
 **Одной командой** в PowerShell:
 
@@ -49,7 +62,9 @@
 irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 ```
 
-**ZIP.** `navo-<версия>-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`. В релизе есть и архив для Linux.
+Команда скачает ZIP из последнего релиза, сверит его с `SHA256SUMS.txt` и поставит в ту же папку, с ярлыком в меню «Пуск», `navo` в PATH и профилем Windows Terminal.
+
+**ZIP.** `navo-0.1.0-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`. Для Linux — `navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz`.
 
 **Из исходников** — нужен Rust 1.85 или новее:
 
@@ -106,7 +121,8 @@ cargo build --release -p navo   # готовый файл: target\release\navo.e
 | <kbd>←</kbd> <kbd>→</kbd> | Перемотка на 5 с, с <kbd>Shift</kbd> — на 30 с |
 | <kbd>+</kbd> <kbd>-</kbd> | Громкость |
 | <kbd>j</kbd> <kbd>k</kbd> или <kbd>↓</kbd> <kbd>↑</kbd> | По списку |
-| <kbd>g</kbd> / <kbd>G</kbd> | В начало / в конец списка |
+| <kbd>g</kbd> / <kbd>G</kbd> | В начало / в конец списка, так же <kbd>Home</kbd> / <kbd>End</kbd> |
+| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | На страницу вниз / вверх |
 | <kbd>Enter</kbd> | Играть или открыть |
 | <kbd>/</kbd> | Поиск |
 | <kbd>Tab</kbd> | Боковое меню или список |
@@ -122,7 +138,26 @@ cargo build --release -p navo   # готовый файл: target\release\navo.e
 | <kbd>?</kbd> | Все клавиши |
 | <kbd>q</kbd> или <kbd>Ctrl</kbd> <kbd>C</kbd> | Выход |
 
-Мышь: щелчок по строке или вкладке, по полосе прогресса — перемотка, колесо прокручивает списки. Медиаклавиши работают, даже когда окно не в фокусе.
+Мышь: щелчок по строке или вкладке (второй щелчок по выбранной строке включает трек) и по кнопкам плеера; щелчок по полосе прогресса — перемотка, по полосе громкости — громкость; колесо прокручивает списки. Медиаклавиши работают, даже когда окно не в фокусе.
+
+## Команды
+
+| Команда | Что делает |
+|---|---|
+| `navo` | Открыть плеер |
+| `navo --demo` | Вымышленная музыка, без аккаунтов и сети |
+| `navo doctor` | Проверить терминал, звуковое устройство, сеть, аккаунты и Soloist |
+| `navo logout yandex` / `spotify` | Выйти из аккаунта сервиса и удалить его токены |
+| `navo terminal-profile install` / `remove` | Добавить или убрать профиль «navo» в Windows Terminal |
+| `navo --version` | Показать версию |
+
+| Переменная | Что делает |
+|---|---|
+| `NAVO_LOG=debug` | Подробный журнал в `%LOCALAPPDATA%\navo\navo.log` (`error`, `warn`, `info` по умолчанию, `debug`, `trace`) |
+| `NAVO_HOME=<папка>` | Переносной режим: всё в одной папке, токены в файле вместо диспетчера учётных данных |
+| `NAVO_NO_WT=1` | Не переоткрываться в Windows Terminal |
+
+Если navo запущен двойным щелчком и открылся в старом окне консоли, а Windows Terminal установлен, navo переоткроется в нём. Из cmd, PowerShell или Windows Terminal navo остаётся там, где его запустили.
 
 ## Настройки
 
@@ -177,6 +212,8 @@ redirect_port = 43821      # должен совпадать с Redirect URI
 
 ## Вопросы и проблемы
 
+Если что-то не работает, начните с `navo doctor`: он построчно проверит терминал, звуковое устройство, сеть, оба аккаунта и Soloist.
+
 <details>
 <summary>Нет звука</summary>
 
@@ -219,7 +256,7 @@ Redirect URI приложения Spotify должен быть ровно `http
 
 </details>
 
-Остальное — на [сайте](https://diy0r.github.io/navo/ru/faq.html). Не нашли ответ — [откройте issue](https://github.com/DIY0R/navo/issues) и приложите `navo.log`.
+Остальное — на [сайте](https://diy0r.github.io/navo/ru/faq.html). Не нашли ответ — [откройте issue](https://github.com/DIY0R/navo/issues) и приложите `navo.log`, записанный с `NAVO_LOG=debug`.
 
 ## Приватность
 

@@ -33,7 +33,7 @@
   </div>
 </div></header>
 <main class="wrap guide">
-<aside class="side" aria-label="Qöllanma"><div class="h">Qöllanma</div><a href="install.html" aria-current="page">Örnatiş</a><div class="sub"><a href="#req">Nima kerak</a><a href="#installer">Örnatuvçi</a><a href="#oneliner">Bitta buyruq bilan</a><a href="#zip">ZIP arxiv</a><a href="#source">Manba koddan</a><a href="#first">Birinçi işga tuşiriş</a><a href="#update">Yangilaş va öçiriş</a></div><a href="yandex.html">Yandex Music</a><a href="spotify.html">Spotify</a><a href="keys.html">Tugmalar</a><a href="config.html">Sozlamalar</a><a href="faq.html">Savollar</a></aside>
+<aside class="side" aria-label="Qöllanma"><div class="h">Qöllanma</div><a href="install.html" aria-current="page">Örnatiş</a><div class="sub"><a href="#req">Nima kerak</a><a href="#installer">Örnatuvçi</a><a href="#oneliner">Bitta buyruq bilan</a><a href="#zip">ZIP arxiv</a><a href="#source">Manba koddan</a><a href="#first">Birinçi işga tuşiriş</a><a href="#commands">Buyruqlar</a><a href="#update">Yangilaş va öçiriş</a></div><a href="yandex.html">Yandex Music</a><a href="spotify.html">Spotify</a><a href="keys.html">Tugmalar</a><a href="config.html">Sozlamalar</a><a href="faq.html">Savollar</a></aside>
 <article class="doc rise">
 <h1>Örnatiş</h1>
 <p class="lead">Windows uçun uç usul va manba koddan yiğiş. Ikkilansangiz, örnatuvçini tanlang.</p>
@@ -48,22 +48,22 @@
 <p>Hozirça dastur interfeysi faqat rus tilida.</p>
 
 <h2 id="installer">Örnatuvçi</h2>
-<p><a href="https://github.com/DIY0R/navo/releases/latest">Reliz sahifasidan</a> <code>navo-setup-&lt;versiya&gt;-x64.exe</code> faylini yuklab oling va işga tuşiring. Administrator huquqlari kerak emas.</p>
-<p>Örnatuvçi quyidagilarni qöşadi:</p>
+<p><a href="https://github.com/DIY0R/navo/releases/latest">Reliz sahifasidan</a> <code>navo-setup-0.1.0-x64.exe</code> faylini yuklab oling va işga tuşiring. navo faqat sizning foydalanuvçingiz uçun, <code>%LOCALAPPDATA%\Programs\navo</code> papkasiga örnatiladi; administrator huquqlari kerak emas.</p>
+<p>Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi:</p>
 <ul>
-  <li>«Pusk» menyusida yorliq;</li>
-  <li>PATHda <code>navo</code> — buyruq terminalning har qanday yangi oynasida işlaydi;</li>
-  <li>Windows Terminalda «navo» profili — uni tablar yonidagi strelkali menyudan oçing.</li>
+  <li><b>navoni PATHga qöşiş</b> — <code>navo</code> buyruği terminalning har qanday yangi oynasida işlaydi;</li>
+  <li><b>Windows Terminalga navo profilini qöşiş</b> — uni tablar yonidagi strelkali menyudan oçing;</li>
+  <li><b>Iş stolida yorliq</b> — odatda öçiq.</li>
 </ul>
 <div class="note"><p>Yorliq Windowsga ham kerak: u navoni ovoz panelida va bildirişlarda şu yorliq orqali taniydi. Usiz u yerda «Nomaʼlum ilova» deb yozilişi mumkin.</p></div>
 
 <h2 id="oneliner">Bitta buyruq bilan</h2>
 <p>PowerShellda:</p>
 <div class="code"><pre><code>irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex</code></pre></div>
-<p>Buyruq sönggi relizni yuklab olib örnatadi. Işga tuşiriştan oldin <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1">install.ps1</a> ni oçib, u nima qilişini öqib çiqişingiz mumkin.</p>
+<p>Buyruq sönggi relizdan Windows uçun ZIPni yuklab oladi, uni <code>SHA256SUMS.txt</code> bilan soliştiradi va örnatuvçi kabi örnatadi: <code>%LOCALAPPDATA%\Programs\navo</code> papkasiga, «Pusk» menyusida yorliq, PATHda <code>navo</code> va Windows Terminal profili bilan. Iş stolida yorliq va «Sozlamalar» → «Ilovalar»da yozuv yaratilmaydi. Işga tuşiriştan oldin <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1">install.ps1</a> ni oçib, u nima qilişini öqib çiqişingiz mumkin.</p>
 
 <h2 id="zip">ZIP arxiv</h2>
-<p>Heç nima örnatgingiz kelmasa: <code>navo-&lt;versiya&gt;-x86_64-pc-windows-msvc.zip</code> ni yuklab oling, arxivdan çiqaring va <code>navo.exe</code> ni Windows Terminaldan işga tuşiring.</p>
+<p>Heç nima örnatgingiz kelmasa: <code>navo-0.1.0-x86_64-pc-windows-msvc.zip</code> ni yuklab oling, arxivdan çiqaring va <code>navo.exe</code> ni Windows Terminaldan işga tuşiring.</p>
 <p>Fayl töliq yuklanganini xuddi şu relizdagi <code>SHA256SUMS.txt</code> orqali tekşiriş mumkin:</p>
 <div class="code"><pre><code>Get-FileHash .\navo-*-x86_64-pc-windows-msvc.zip -Algorithm SHA256</code></pre></div>
 <p>Xeş <code>SHA256SUMS.txt</code> dagi şu fayl qatori bilan mos kelişi kerak.</p>
@@ -75,7 +75,7 @@ cd navo
 cargo build --release -p navo</code></pre></div>
 <p>Tayyor fayl: <code>target\release\navo.exe</code>.</p>
 <h3>Linux</h3>
-<p>Asosiy platforma — Windows, lekin navo Linuxda ham yiğiladi va işlaydi. Relizda tayyor arxiv bor. Yiğiş uçun ALSA va OpenSSL sarlavha fayllari kerak:</p>
+<p>Asosiy platforma — Windows, lekin navo Linuxda ham yiğiladi va işlaydi. Relizda tayyor arxiv bor: <code>navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz</code>. Yiğiş uçun ALSA va OpenSSL sarlavha fayllari kerak:</p>
 <div class="code"><pre><code><span class="c"># Debian, Ubuntu</span>
 sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pre></div>
 <p>U yerda Windows media tugmalari va bildirişlari yöq; tokenlar 0600 huquqli faylda saqlanadi.</p>
@@ -90,9 +90,22 @@ sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pr
 <p>Interfeysni akkauntsiz demo rejimda körib çiqiş mumkin:</p>
 <div class="code"><pre><code>navo --demo</code></pre></div>
 
+<h2 id="commands">Buyruqlar</h2>
+<p>Argumentsiz <code>navo</code> pleyerni oçadi. Boşqa buyruqlar:</p>
+<div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Buyruq</th><th>Nima qiladi</th></tr></thead><tbody><tr><td class="k"><code>navo</code></td><td>Pleyerni oçiş</td></tr><tr><td class="k"><code>navo --demo</code></td><td>Töqima musiqa, akkauntlar va tarmoqsiz</td></tr><tr><td class="k"><code>navo doctor</code></td><td>Terminal, ovoz qurilmasi, tarmoq, akkauntlar va Soloistni tekşiriş</td></tr><tr><td class="k"><code>navo logout yandex</code><br><code>navo logout spotify</code></td><td>Servis akkauntidan çiqiş va uning tokenlarini öçiriş</td></tr><tr><td class="k"><code>navo terminal-profile install</code><br><code>navo terminal-profile remove</code></td><td>Windows Terminaldagi «navo» profilini qöşiş yoki olib taşlaş</td></tr><tr><td class="k"><code>navo --version</code></td><td>Versiyani körsatiş</td></tr><tr><td class="k"><code>navo --help</code></td><td>Barça buyruqlar</td></tr></tbody></table></div></div>
+<p>Biror narsa işlamasa, <code>navo doctor</code> dan boşlang: u nimani topganini qatorma-qator körsatadi, sozlamalar va jurnal qayerdaligini ham aytadi.</p>
+<h3>Muhit özgaruvçilari</h3>
+<div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Özgaruvçi</th><th>Nima qiladi</th></tr></thead><tbody><tr><td class="k"><code>NAVO_LOG=debug</code></td><td><code>%LOCALAPPDATA%\navo\navo.log</code> da batafsil jurnal. Darajalar: <code>error</code>, <code>warn</code>, <code>info</code> (odatiy), <code>debug</code>, <code>trace</code></td></tr><tr><td class="k"><code>NAVO_HOME=&lt;papka&gt;</code></td><td>Portativ rejim: hammasi bitta papkada, tokenlar Credential Manager örniga faylda. <a href="config.html#files">Batafsil</a></td></tr><tr><td class="k"><code>NAVO_NO_WT=1</code></td><td>Windows Terminalda qayta oçilmaslik</td></tr></tbody></table></div></div>
+<p>PowerShellda, joriy oyna uçun:</p>
+<div class="code"><pre><code>$env:NAVO_LOG = &quot;debug&quot;
+navo</code></pre></div>
+<h3>Windows Terminal</h3>
+<p>Agar navo ikki marta bosib işga tuşirilsa va eski konsol oynasida oçilsa, Windows Terminal esa örnatilgan bölsa, navo özini Windows Terminalda qayta oçadi — muqovalar u yerda töğri körinadi. cmd, PowerShell yoki Windows Terminalning özidan işga tuşirilganda navo öşa yerda qoladi. <code>NAVO_NO_WT=1</code> buni öçiradi.</p>
+
 <h2 id="update">Yangilaş va öçiriş</h2>
 <p>Yangilaş uçun xuddi şu PowerShell buyruğini işga tuşiring yoki yangi örnatuvçini eskisining ustidan örnating. Sozlamalar va kiriş saqlanib qoladi.</p>
-<p>Öçiriş: «Sozlamalar» → «Ilovalar» → navo. Sozlamalar va keş <code>%APPDATA%\navo</code> va <code>%LOCALAPPDATA%\navo</code> papkalarida qoladi — kerak bölmasa, ularni öçirib taşlang. Tokenlar akkauntdan çiqqanda (<kbd>L</kbd>) yoki qölda Windows Credential Managerda, <code>navo</code> nomli yozuvlarda öçiriladi.</p>
+<p>Örnatuvçidan keyin öçiriş: «Sozlamalar» → «Ilovalar» → navo. Windows Terminal profili va PATHdagi yozuv dastur bilan birga öçiriladi. PowerShell buyruğidan keyin <code>navo terminal-profile remove</code> ni işga tuşiring, söng <code>%LOCALAPPDATA%\Programs\navo</code> papkasini, «Pusk» menyusidagi yorliqni va PATHdagi yozuvni qölda öçiring.</p>
+<p>Sozlamalar va keş <code>%APPDATA%\navo</code> va <code>%LOCALAPPDATA%\navo</code> papkalarida qoladi — kerak bölmasa, ularni öçirib taşlang. Tokenlar akkauntdan çiqqanda (<kbd>L</kbd> yoki <code>navo logout yandex</code>, <code>navo logout spotify</code>) yoki qölda Windows Credential Managerda, <code>navo</code> nomli yozuvlarda öçiriladi.</p>
 
 <nav class="pager" aria-label="Qöşni sahifalar"><a class="next" href="yandex.html"><small>Keyingi</small>Yandex Music</a></nav>
 </article>

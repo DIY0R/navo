@@ -81,17 +81,12 @@ still fits at 390 px. Fixel renders `ş ç ö ğ ʼ`. `home.svg` was still a pla
 
 ## Decisions
 
-- **Paths.** The brief says navo-core moved to a flat layout. On `main` (030ce16)
-  `paths.rs` still uses `ProjectDirs`, which adds `\config` and `\data`; the flat
-  version (`BaseDirs` + `navo`) was an uncommitted change in the lead's checkout on
-  2026-12-10. The docs follow the brief and that change:
+- **Paths.** The flat layout (`BaseDirs` + `navo`) is now on `main` in
+  `navo-core/src/paths.rs`, so the documented paths are right:
   `%APPDATA%\navo\config.toml`; `%LOCALAPPDATA%\navo\navo.log`;
   `%LOCALAPPDATA%\navo\spotify\soloist\soloist.exe`; `%LOCALAPPDATA%\navo\cache\covers\`;
-  Linux `~/.config/navo/config.toml`, `~/.local/share/navo/` (log, Soloist,
-  `secrets.json`), `~/.cache/navo/covers/`; `NAVO_HOME` → config in the folder,
-  `data/` (log, Soloist, `secrets.json`), `cache/`. **If that change doesn't land, the
-  docs are wrong** — grep for `LOCALAPPDATA` and `.config/navo` in the three READMEs
-  and `config.html`, `spotify.html`, `install.html`, `faq.html` of every language.
+  Linux `~/.config/navo/config.toml`, `~/.local/share/navo/`, `~/.cache/navo/covers/`;
+  `NAVO_HOME` → config in the folder, `data/`, `cache/`.
 - "The interface is in Russian for now" is stated in all three languages (README
   features, site hero meta line, install page, `language` option) — the TUI has no
   English strings yet.
@@ -107,17 +102,53 @@ still fits at 390 px. Fixel renders `ş ç ö ğ ʼ`. `home.svg` was still a pla
   after 90 days, binary not redistributable, 5 users per Client ID in Development Mode,
   `127.0.0.1` loopback redirect, refresh tokens last 6 months.
 
-## Update once the app is finished
+## v0.1.0 pass (2026-12-10)
 
-- [ ] **Screenshots.** The README and the site expect `docs/screenshots/home.svg`
-      (about 1152×760, 120×36 cells). Check `.frame figure` `aspect-ratio` in
-      `site.css` against the real SVG.
-- [ ] **Keys.** Check against the `?` overlay; update `keys.html` ×3 and the three
-      READMEs.
-- [ ] **`install.ps1`**, **Linux tarball name** and build deps, **login wording**
-      (Yandex token field, Spotify setup fields, Soloist pairing prompt), **Discord
-      app id**, **SmartScreen/signing** — same open questions as before, now in three
-      languages each.
+- **Screenshots.** `home.svg` is the hero everywhere (README `width="960"`, site
+  `1188×790`, `.frame figure` aspect-ratio matches). The placeholder (`.ph`, `.missing`,
+  the JS fallback) is gone. Under the hero: a row of `now-playing`, `login`, `lyrics`
+  (`.shots` in `site.css`; three columns, a swipeable strip at ≤640 px with the third
+  card peeking). READMEs: a two-row `<table>` with 300 px images and `<sub>` captions.
+  Looked at critically: they are good. Covers render as blocks in the SVGs (there is no
+  Sixel in SVG), so captions don't promise "real covers". In `now-playing.svg` there is a
+  dark band under the cover (rows below the art) — a TUI detail, reported here only.
+- **Commands.** New section `install.html#commands` (×3) and `## Commands` in the
+  READMEs, from `crates/navo/src/main.rs` and `wt.rs`: commands, `NAVO_LOG`,
+  `NAVO_HOME`, `NAVO_NO_WT`, the double-click reopen in Windows Terminal. The hidden
+  `play-test` and the `screenshot` dev command are not documented. The tables use
+  `.tbl.stack.cmds` (one column per row on phones).
+- **Troubleshooting** starts with `navo doctor`: new first section `faq.html#doctor`
+  (×3), first line of the README FAQ, FAQ lead, and "attach `navo.log` recorded with
+  `NAVO_LOG=debug`".
+- **Keys** checked against `navo-tui/src/ui/help.rs` and `app.rs`: the overlay matches
+  the table. Fixed: `a` cycles Sixel → blocks → off (there was a non-existent "auto"),
+  `r` says "queue" like the app; added <kbd>Home</kbd>/<kbd>End</kbd>, <kbd>PgUp</kbd>/
+  <kbd>PgDn</kbd> (in the app, not in the overlay) and the mouse details (second click
+  plays, player buttons, volume bar click and wheel).
+- **Install.** Asset names are now the exact 0.1.0 names (`navo-setup-0.1.0-x64.exe`,
+  `navo-0.1.0-x86_64-pc-windows-msvc.zip`, `navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz`,
+  `SHA256SUMS.txt`) in the READMEs, `index.html` and `install.html` — **bump them on the
+  next release** (`grep -rn 0.1.0 README* docs/site`). Installer wording follows
+  `installer/navo.iss`: per-user into `%LOCALAPPDATA%\Programs\navo`, no admin, Start
+  menu shortcut always, tasks "Add navo to PATH", "Add a navo profile to Windows
+  Terminal", "Desktop shortcut" (unchecked). `install.ps1`: zip + SHA256 check, same
+  folder, PATH, Start menu shortcut, WT profile, no Apps entry — so the uninstall text
+  now has a separate path for it (`navo terminal-profile remove`, delete folder,
+  shortcut, PATH entry).
+- **Checked** with headless Chromium (`--no-sandbox --disable-gpu` is now needed or it
+  crashes): EN/RU/UZ index at 1440 light and 390 dark, EN index 1440 dark, install page
+  EN 1440 dark, RU 390 light, UZ 390 dark, UZ FAQ 1440 light. Nothing overflows; the
+  commands tables stack on phones. A `#hash` in the URL gives a blank headless shot —
+  screenshot the page without it and crop.
+
+## Open
+
+- [ ] `install.ps1` creates the Start menu shortcut **without** the AppUserModelID
+      `DIY0R.navo` that the installer sets, so after the one-liner the volume flyout may
+      still say "Unknown app". The FAQ only promises the label with the installer. Fix
+      belongs to whoever owns `install.ps1`.
 - [ ] **English UI.** When the TUI gets English strings, drop the "interface in
       Russian" lines (hero meta, install page, README features, `language` row).
+- [ ] **Discord app id** and **SmartScreen/signing** wording — unchanged, verify after
+      the first public release.
 - [ ] After the first release, check that the badges render.

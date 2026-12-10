@@ -33,10 +33,19 @@
   </div>
 </div></header>
 <main class="wrap guide">
-<aside class="side" aria-label="Qöllanma"><div class="h">Qöllanma</div><a href="install.html">Örnatiş</a><a href="yandex.html">Yandex Music</a><a href="spotify.html">Spotify</a><a href="keys.html">Tugmalar</a><a href="config.html">Sozlamalar</a><a href="faq.html" aria-current="page">Savollar</a><div class="sub"><a href="#sound">Tovuş yöq</a><a href="#covers">Muqovalar yöq</a><a href="#spotify">Spotify</a><a href="#windows">Windows</a><a href="#privacy">Maxfiylik</a><a href="#disclaimer">Masʼuliyatdan voz keçiş</a></div></aside>
+<aside class="side" aria-label="Qöllanma"><div class="h">Qöllanma</div><a href="install.html">Örnatiş</a><a href="yandex.html">Yandex Music</a><a href="spotify.html">Spotify</a><a href="keys.html">Tugmalar</a><a href="config.html">Sozlamalar</a><a href="faq.html" aria-current="page">Savollar</a><div class="sub"><a href="#doctor">Avval navo doctor</a><a href="#sound">Tovuş yöq</a><a href="#covers">Muqovalar yöq</a><a href="#spotify">Spotify</a><a href="#windows">Windows</a><a href="#privacy">Maxfiylik</a><a href="#disclaimer">Masʼuliyatdan voz keçiş</a></div></aside>
 <article class="doc rise">
 <h1>Savollar</h1>
-<p class="lead">Javob bu yerda bölmasa, <a href="https://github.com/DIY0R/navo/issues">issues böliminga yozing</a> va <code>%LOCALAPPDATA%\navo\navo.log</code> jurnalini biriktiring.</p>
+<p class="lead">Avval <code>navo doctor</code> ni işga tuşiring. Javob bu yerda bölmasa, <a href="https://github.com/DIY0R/navo/issues">issues böliminga yozing</a> va <code>%LOCALAPPDATA%\navo\navo.log</code> jurnalini biriktiring.</p>
+
+<h2 id="doctor">Avval navo doctor</h2>
+<p>Istalgan terminalda işga tuşiring:</p>
+<div class="code"><pre><code>navo doctor</code></pre></div>
+<p>U terminalni (Windows Terminal, «navo» profili), ovoz çiqariş qurilmasini, Yandex Music va Spotify bilan aloqani, ikkala akkauntni va Spotify Soloistni tekşiradi, sozlamalar va jurnal qayerdaligini körsatadi. Muammolar öz qatorida belgilanadi.</p>
+<p>Batafsil jurnal uçun navoni <code>NAVO_LOG=debug</code> bilan işga tuşiring, muammoni takrorlang va <code>navo.log</code> ni issuega biriktiring:</p>
+<div class="code"><pre><code>$env:NAVO_LOG = &quot;debug&quot;
+navo</code></pre></div>
+<p><a href="install.html#commands">Barça buyruqlar va özgaruvçilar</a></p>
 
 <h2 id="sound">Tovuş yöq</h2>
 <div class="faq">

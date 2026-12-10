@@ -33,10 +33,19 @@
   </div>
 </div></header>
 <main class="wrap guide">
-<aside class="side" aria-label="Guide"><div class="h">Guide</div><a href="install.html">Install</a><a href="yandex.html">Yandex Music</a><a href="spotify.html">Spotify</a><a href="keys.html">Keys</a><a href="config.html">Settings</a><a href="faq.html" aria-current="page">FAQ</a><div class="sub"><a href="#sound">No sound</a><a href="#covers">No covers</a><a href="#spotify">Spotify</a><a href="#windows">Windows</a><a href="#privacy">Privacy</a><a href="#disclaimer">Disclaimer</a></div></aside>
+<aside class="side" aria-label="Guide"><div class="h">Guide</div><a href="install.html">Install</a><a href="yandex.html">Yandex Music</a><a href="spotify.html">Spotify</a><a href="keys.html">Keys</a><a href="config.html">Settings</a><a href="faq.html" aria-current="page">FAQ</a><div class="sub"><a href="#doctor">Start with navo doctor</a><a href="#sound">No sound</a><a href="#covers">No covers</a><a href="#spotify">Spotify</a><a href="#windows">Windows</a><a href="#privacy">Privacy</a><a href="#disclaimer">Disclaimer</a></div></aside>
 <article class="doc rise">
 <h1>FAQ</h1>
-<p class="lead">If the answer isn’t here, <a href="https://github.com/DIY0R/navo/issues">open an issue</a> and attach the log <code>%LOCALAPPDATA%\navo\navo.log</code>.</p>
+<p class="lead">First run <code>navo doctor</code>. If the answer isn’t here, <a href="https://github.com/DIY0R/navo/issues">open an issue</a> and attach the log <code>%LOCALAPPDATA%\navo\navo.log</code>.</p>
+
+<h2 id="doctor">Start with navo doctor</h2>
+<p>Run it in any terminal:</p>
+<div class="code"><pre><code>navo doctor</code></pre></div>
+<p>It checks the terminal (Windows Terminal, the “navo” profile), the audio output device, the connection to Yandex Music and Spotify, both accounts and Spotify Soloist, and shows where the settings and the log are. Problems are marked line by line.</p>
+<p>For a detailed log, start navo with <code>NAVO_LOG=debug</code>, repeat the problem and attach <code>navo.log</code> to the issue:</p>
+<div class="code"><pre><code>$env:NAVO_LOG = &quot;debug&quot;
+navo</code></pre></div>
+<p><a href="install.html#commands">All commands and variables</a></p>
 
 <h2 id="sound">No sound</h2>
 <div class="faq">

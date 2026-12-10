@@ -106,13 +106,6 @@
     addEventListener("resize", start);
   });
 
-  // The product screenshot: if it is not there yet, keep the frame and say so quietly.
-  document.querySelectorAll(".frame figure img").forEach((img) => {
-    const miss = () => img.closest("figure").classList.add("missing");
-    if (img.complete && img.naturalWidth === 0) miss();
-    img.addEventListener("error", miss);
-  });
-
   // Sidebar: highlight the section in view.
   const subs = [...document.querySelectorAll(".side .sub a")];
   if (subs.length && "IntersectionObserver" in window) {

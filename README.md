@@ -26,6 +26,19 @@
 
 <p align="center"><sub>Demo mode: tracks, artists and covers are fictional.</sub></p>
 
+<table align="center">
+  <tr>
+    <td><img src="docs/screenshots/now-playing.svg" alt="Now playing: cover, synced lyrics and spectrum" width="300"></td>
+    <td><img src="docs/screenshots/login.svg" alt="Yandex Music sign-in: QR code and a code for ya.ru/device" width="300"></td>
+    <td><img src="docs/screenshots/lyrics.svg" alt="Synced lyrics next to the library" width="300"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Now playing</sub></td>
+    <td align="center"><sub>Sign in with a QR code</sub></td>
+    <td align="center"><sub>Synced lyrics</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Yandex Music** — sign in with a code or a QR from your phone, My Wave, lossless FLAC, synced lyrics.
@@ -41,7 +54,7 @@ The interface is in Russian for now.
 
 You need Windows 10 or 11 (x64) and [Windows Terminal](https://aka.ms/terminal) 1.22 or newer, which draws real covers.
 
-**Installer.** Download `navo-setup-<version>-x64.exe` from the [latest release](https://github.com/DIY0R/navo/releases/latest). It adds a Start-menu shortcut, puts `navo` on PATH and creates a "navo" profile in Windows Terminal. No admin rights needed.
+**Installer.** Download `navo-setup-0.1.0-x64.exe` from the [latest release](https://github.com/DIY0R/navo/releases/latest). It installs navo for your user only, into `%LOCALAPPDATA%\Programs\navo` — no admin rights needed. It adds a Start-menu shortcut and offers three options: add `navo` to PATH, add a "navo" profile to Windows Terminal and a desktop shortcut (off by default).
 
 **One line** in PowerShell:
 
@@ -49,7 +62,9 @@ You need Windows 10 or 11 (x64) and [Windows Terminal](https://aka.ms/terminal) 
 irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 ```
 
-**Zip.** `navo-<version>-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`. A Linux tarball is in the release too.
+It downloads the zip from the latest release, checks it against `SHA256SUMS.txt` and installs it into the same folder, with a Start-menu shortcut, `navo` on PATH and the Windows Terminal profile.
+
+**Zip.** `navo-0.1.0-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`. For Linux there is `navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz`.
 
 **From source** — Rust 1.85 or newer:
 
@@ -106,7 +121,8 @@ Spotify's limits for such apps: search returns up to 10 results per type, tracks
 | <kbd>←</kbd> <kbd>→</kbd> | Seek 5 s, 30 s with <kbd>Shift</kbd> |
 | <kbd>+</kbd> <kbd>-</kbd> | Volume |
 | <kbd>j</kbd> <kbd>k</kbd> or <kbd>↓</kbd> <kbd>↑</kbd> | Move in the list |
-| <kbd>g</kbd> / <kbd>G</kbd> | Top / bottom |
+| <kbd>g</kbd> / <kbd>G</kbd> | Top / bottom, also <kbd>Home</kbd> / <kbd>End</kbd> |
+| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | A page down / up |
 | <kbd>Enter</kbd> | Play or open |
 | <kbd>/</kbd> | Search |
 | <kbd>Tab</kbd> | Sidebar or list |
@@ -122,7 +138,26 @@ Spotify's limits for such apps: search returns up to 10 results per type, tracks
 | <kbd>?</kbd> | All keys |
 | <kbd>q</kbd> or <kbd>Ctrl</kbd> <kbd>C</kbd> | Quit |
 
-Mouse: click rows and tabs, click the progress bar to seek, the wheel scrolls lists. Media keys work even when the window isn't focused.
+Mouse: click rows and tabs (a second click on the selected row plays it) and the player buttons; click the progress bar to seek and the volume bar to set the volume; the wheel scrolls lists. Media keys work even when the window isn't focused.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `navo` | Open the player |
+| `navo --demo` | Fictional music, without accounts or network |
+| `navo doctor` | Check the terminal, audio device, network, accounts and Soloist |
+| `navo logout yandex` / `spotify` | Sign out of a service and delete its tokens |
+| `navo terminal-profile install` / `remove` | Add or remove the "navo" profile in Windows Terminal |
+| `navo --version` | Show the version |
+
+| Variable | What it does |
+|---|---|
+| `NAVO_LOG=debug` | A detailed log in `%LOCALAPPDATA%\navo\navo.log` (`error`, `warn`, `info` by default, `debug`, `trace`) |
+| `NAVO_HOME=<folder>` | Portable mode: everything in one folder, tokens in a file instead of Credential Manager |
+| `NAVO_NO_WT=1` | Don't reopen in Windows Terminal |
+
+If navo is started with a double click and opens in the old console window while Windows Terminal is installed, it reopens itself in Windows Terminal. From cmd, PowerShell or Windows Terminal it stays where it was started.
 
 ## Configuration
 
@@ -177,6 +212,8 @@ On Linux: settings in `~/.config/navo/config.toml`; the log, Soloist and tokens 
 
 ## FAQ and troubleshooting
 
+If something doesn't work, start with `navo doctor`: it checks the terminal, the audio device, the network, both accounts and Soloist, line by line.
+
 <details>
 <summary>No sound</summary>
 
@@ -219,7 +256,7 @@ The Spotify app's Redirect URI must be exactly `http://127.0.0.1:43821/callback`
 
 </details>
 
-More on the [website](https://diy0r.github.io/navo/faq.html). Still stuck — [open an issue](https://github.com/DIY0R/navo/issues) and attach `navo.log`.
+More on the [website](https://diy0r.github.io/navo/faq.html). Still stuck — [open an issue](https://github.com/DIY0R/navo/issues) and attach `navo.log`, recorded with `NAVO_LOG=debug`.
 
 ## Privacy
 

@@ -69,12 +69,15 @@ code, kbd, pre, .mono { font-family: ui-monospace, "Cascadia Code", "JetBrains M
 .hero .meta { margin-top: 14px; font-size: 12.5px; color: var(--faint); }
 
 .frame { max-width: 1288px; margin: 0 auto; padding: 0 24px; }
-.frame figure { border-radius: 16px; overflow: hidden; background: #0b0d12; box-shadow: var(--shadow-frame); aspect-ratio: 1152 / 760; position: relative; }
-.frame img { width: 100%; height: 100%; object-fit: contain; }
-.frame figure.missing img { display: none; }
-.frame figure .ph { display: none; position: absolute; inset: 0; place-items: center; color: #6b7180; font-size: 13px; }
-.frame figure.missing .ph { display: grid; }
+.frame figure { border-radius: 16px; overflow: hidden; background: #0b0d12; box-shadow: var(--shadow-frame); aspect-ratio: 1188 / 790; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .frame figcaption { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--faint); }
+
+/* Three smaller screens under the hero: a quiet row, a swipeable strip on phones. */
+.shots { max-width: 1288px; margin: 40px auto 0; padding: 0 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.shots figure { margin: 0; }
+.shots img { display: block; width: 100%; height: auto; aspect-ratio: 1188 / 790; border-radius: 10px; background: #0b0d12; box-shadow: var(--shadow-frame); }
+.shots figcaption { margin-top: 10px; text-align: center; font-size: 12.5px; color: var(--faint); }
 
 .sec { padding-top: 120px; }
 .sec-h { font: 500 44px/1.05 "Fixel Display", sans-serif; letter-spacing: -0.03em; max-width: 720px; text-wrap: balance; }
@@ -229,6 +232,9 @@ kbd { display: inline-block; min-width: 24px; height: 24px; padding: 0 7px; bord
   .doc h1 { font-size: 36px; }
   .doc h2 { font-size: 23px; margin-top: 44px; padding-top: 24px; }
   .frame figure { border-radius: 10px; }
+  .shots { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 82%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px 6px; scroll-padding: 0 16px; }
+  .shots figure { scroll-snap-align: start; }
+  .shots img { border-radius: 8px; }
   .install .bar { padding: 12px; }
   .install .bar .f { display: none; }
   .install .body { padding: 16px 12px; }
@@ -241,4 +247,6 @@ kbd { display: inline-block; min-width: 24px; height: 24px; padding: 0 7px; bord
   .stack td:nth-child(2) { padding-left: 4px; }
   .stack td:nth-child(3) { grid-column: 1 / -1; padding-top: 0; padding-left: 18px; }
   .stack .grp td { grid-column: 1 / -1; }
+  .cmds tr { grid-template-columns: 1fr; }
+  .cmds td:nth-child(2) { padding-left: 18px; padding-top: 0; }
 }
