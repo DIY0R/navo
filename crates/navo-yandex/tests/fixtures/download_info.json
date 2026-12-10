@@ -1,0 +1,18 @@
+{
+ "result": [
+  {
+   "codec": "mp3",
+   "gain": false,
+   "preview": true,
+   "downloadInfoUrl": "https://api.music.yandex.net/get-mp3/U2FsdGVkX1__N9-jIjTrlnztraMxMGmzqvi410EudqDONghxQ5y8PgdElV5HoTS-8kDXx7lpChFTummFsOSH_94wqy4TzR2HOaegOHhBSZsxbvg0nTQW8CnslqeeP6WX-jlEUkUeurY3P1h9xsTBQKokkuLKwfu5tE0lCRKNmFwM6D7YYwg3WGdenNq4pHrpdst5bcFohDiB-d9jjSVmiTrIsDDgPHzK5XCTKO-hXmfReWOdgp-ClcNfjKw83rEp6Xf7tswzE-rFUYC91nlnIcsyGbw_XpyTyea09UfPHj7dCDby0ui2OJz05bsT--Sn63j3fo2dj7m0omeuG0FnKcON-bwNAuLYIFGAUNisDFzpeoTNZQPQQjYQgnCEcACpXDUFwRnsCIwoXp4kcpr0hqW0JNrvwlY1dbktNTnmtxcLpWUEVLRwJ6QzOt0ghl9zXI-d8OgumrQzP5wwHHcxkA1S190_AvzEAG-E3wnfY2spTBbeQxCkCGu-m3WPznj23MkUqljD2M-tIN5iv1tyqCXWO3zXX9GflwHn6W9VhpSYzLb9CHEUHVGpBFleXC8jkq60tZH-i55oqugScGTR2eRq9Es2dp8Brbt-9bITDBi9yyY7YS46yiWVjsuQ0g941NjydggTKiCZI1SFjJ7NXKuOnL-dRXc2zz4UC7fqIZCEv7cIkBYIXuzphWt8v1SvxCa9fzSKgNUQIby9NpPY66x1r5tD7tjKh78-W4WhfEtp6ikglpp_fKz9fHFB1vuFRxFi8JvHXVTlzn_6HzR0Y-PLk5mlgg3UnQtLvH7rzX_eI6IXm5OkcMZaHWzfDE11W-tKVe2TLQXc7t-CyFezmVurfWbx3xPb80EVhq83u-PwtpDL5-Kqe0MUOzDg3lOrNXtLtDBxjrWcpJphwH9uaUzUvAHu0vQrsdY4HJEufsZwC_9DkIJCVYWcFSCIe4nMVoXMU1mQymXqhf9Hrn0ayg?sign=P9oO1kd-RI7TWSdRjLEmUyDf_38iAtGidn6SBS8HLv0&ts=1a2603db96d",
+   "direct": false,
+   "bitrateInKbps": 128
+  }
+ ],
+ "invocationInfo": {
+  "hostname": "hostname",
+  "req-id": "1796910927607573-11929760129866978914",
+  "app-name": "music-resource-provider",
+  "exec-duration-millis": 15
+ }
+}
