@@ -3,7 +3,7 @@
 
 The site is plain HTML with no build step at deploy time. Each page is written by
 hand, but the parts that repeat on every page (the <head>, header with the language
-switcher, guide sidebar, pager and footer) come from this script, so the 21 pages
+switcher, guide sidebar, pager and footer; dark neon only, there is no theme toggle) come from this script, so the 21 pages
 (7 pages x 3 languages) stay in sync.
 
 What the script reads from each page and keeps:
@@ -26,6 +26,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent
 BASE_URL = "https://diy0r.github.io/navo/"
 REPO = "https://github.com/DIY0R/navo"
+VERSION = "0.2.0"
 
 PAGES = ["index", "install", "yandex", "spotify", "keys", "config", "faq"]
 GUIDE = PAGES[1:]
@@ -38,7 +39,7 @@ S = {
     "en": {
         "short": "EN", "name": "English",
         "sections": "Sections", "overview": "Overview", "guide": "Guide", "releases": "Releases",
-        "github": "Source code on GitHub", "theme": "Switch theme", "theme_title": "Theme",
+        "github": "Source code on GitHub",
         "language": "Language",
         "pages": {"install": "Install", "yandex": "Yandex Music", "spotify": "Spotify",
                   "keys": "Keys", "config": "Settings", "faq": "FAQ"},
@@ -50,7 +51,7 @@ S = {
     "ru": {
         "short": "RU", "name": "Русский",
         "sections": "Разделы", "overview": "Обзор", "guide": "Руководство", "releases": "Релизы",
-        "github": "Исходный код на GitHub", "theme": "Сменить тему", "theme_title": "Тема",
+        "github": "Исходный код на GitHub",
         "language": "Язык",
         "pages": {"install": "Установка", "yandex": "Яндекс Музыка", "spotify": "Spotify",
                   "keys": "Клавиши", "config": "Настройки", "faq": "Вопросы"},
@@ -62,7 +63,7 @@ S = {
     "uz": {
         "short": "UZ", "name": "Özbekça",
         "sections": "Bölimlar", "overview": "Asosiy", "guide": "Qöllanma", "releases": "Relizlar",
-        "github": "GitHubdagi manba kodi", "theme": "Mavzuni almaştiriş", "theme_title": "Mavzu",
+        "github": "GitHubdagi manba kodi",
         "language": "Til",
         "pages": {"install": "Örnatiş", "yandex": "Yandex Music", "spotify": "Spotify",
                   "keys": "Tugmalar", "config": "Sozlamalar", "faq": "Savollar"},
@@ -79,13 +80,6 @@ GITHUB_SVG = ('<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true
               '-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 '
               '5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93'
               '.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>')
-THEME_SVG = ('<svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 '
-             '9.8 9.8Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/>'
-             '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')
-
-THEME_JS = ('<script>try{var t=localStorage.getItem("navo-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: '
-            'dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>')
-
 # Root index only. The first visit with no saved choice picks a language from the browser
 # and saves it; later visits follow the saved choice (set by the switcher). Translated pages
 # never redirect, so there is no loop. Without localStorage nothing happens.
@@ -125,7 +119,8 @@ def head(lang: str, page: str, title: str, desc: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070d">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:locale" content="{LOCALE[lang]}">
@@ -133,13 +128,13 @@ def head(lang: str, page: str, title: str, desc: str) -> str:
 {alts}
 <link rel="alternate" hreflang="x-default" href="{url('en', page)}">
 <link rel="icon" href="{root}assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="{root}assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{root}assets/fonts/FixelText-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/fonts.css">
 <link rel="stylesheet" href="{root}assets/tokens.css">
 <link rel="stylesheet" href="{root}assets/effects.css">
 <link rel="stylesheet" href="{root}assets/site.css">
-{extra}{THEME_JS}
-</head>"""
+{extra}</head>"""
 
 
 def header(lang: str, page: str) -> str:
@@ -153,12 +148,11 @@ def header(lang: str, page: str) -> str:
         for l in LANGS
     )
     return f"""<header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="{root}assets/logo.svg" alt="" width="26" height="26"><span>navo</span></a>
+  <a class="brand" href="index.html"><img src="{root}assets/logo.svg" alt="" width="24" height="24"><span class="glitch" data-t="navo">navo</span><span class="ver">v{VERSION}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a>
   <nav class="nav" aria-label="{s['sections']}"><a href="index.html"{cur_over}>{s['overview']}</a><a href="install.html"{cur_guide}>{s['guide']}</a><a href="{REPO}/releases">{s['releases']}</a></nav>
   <div class="tools">
     <nav class="lang" aria-label="{s['language']}">{switch}</nav>
     <a class="icon" href="{REPO}" aria-label="{s['github']}" title="GitHub">{GITHUB_SVG}</a>
-    <button class="icon" id="theme" type="button" aria-label="{s['theme']}" title="{s['theme_title']}">{THEME_SVG}</button>
   </div>
 </div></header>"""
 
@@ -169,8 +163,9 @@ def footer(lang: str) -> str:
     guide = "".join(f'<li><a href="{p}.html">{s["pages"][p]}</a></li>' for p in ["install", "yandex", "spotify", "keys"])
     return f"""<footer class="foot"><div class="wrap">
   <div>
-    <a class="brand" href="index.html"><img src="{root}assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span style="font-size:17px">navo</span></a>
+    <a class="brand" href="index.html"><img src="{root}assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">{s['legal']}</p>
+    <p class="sys">navo v{VERSION} · windows x64 · rust · <b>ok</b></p>
   </div>
   <div><h4>{s['guide']}</h4><ul>{guide}</ul></div>
   <div><h4>{s['project']}</h4><ul><li><a href="{REPO}">GitHub</a></li><li><a href="{REPO}/releases">{s['releases']}</a></li><li><a href="{REPO}/issues">{s['issue']}</a></li><li><a href="{REPO}/blob/main/LICENSE">{s['license']}</a></li></ul></div>
