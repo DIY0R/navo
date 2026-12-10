@@ -47,12 +47,61 @@ impl Drop for Guard {
     }
 }
 
-fn setup() -> anyhow::Result<(Terminal<CrosstermBackend<Stdout>>, Guard)> {
-    let prev = std::panic::take_hook();
-    std::panic::set_hook(Box::new(move |info| {
-        restore();
-        prev(info);
+/// Text of a panic report: message, location, thread and a captured backtrace.
+fn panic_report(info: &std::panic::PanicHookInfo<'_>, backtrace: &std::backtrace::Backtrace) -> String {
+    let msg = info
+        .payload()
+        .downcast_ref::<&str>()
+        .map(|s| (*s).to_owned())
+        .or_else(|| info.payload().downcast_ref::<String>().cloned())
+        .unwrap_or_else(|| "<non-string panic payload>".to_owned());
+    let location = info.location().map(|l| l.to_string()).unwrap_or_else(|| "<unknown>".to_owned());
+    let thread = std::thread::current().name().unwrap_or("<unnamed>").to_owned();
+    format!("panic in thread '{thread}' at {location}: {msg}\nbacktrace:\n{backtrace}")
+}
+
+/// Panic hook: put the terminal back first (UI thread only, see below) (so the message is readable and
+/// the window is usable), then leave a trace — through `tracing` and, in case
+/// the tracing writer is already gone, appended to `navo.log` directly — and a
+/// short line on stderr. The previous hook is not chained: it would print the
+/// full report onto the terminal a second time.
+fn install_panic_hook() {
+    static INSTALLED: AtomicBool = AtomicBool::new(false);
+    if INSTALLED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::panic::set_hook(Box::new(|info| {
+        // Panics on tokio workers / the blocking pool are caught by tokio (a
+        // failed Sixel encode just yields no image) and the UI keeps running:
+        // only the UI thread's panic ends the app, so only then is the
+        // terminal restored and stderr touched.
+        let ui_thread = std::thread::current().name() == Some("main");
+        if ui_thread {
+            restore();
+        }
+        let bt = std::backtrace::Backtrace::force_capture();
+        let report = panic_report(info, &bt);
+        tracing::error!("{report}");
+        let path = navo_core::paths::log_file();
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+            let ts = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or_default();
+            let _ =
+                writeln!(f, "=== navo {} crashed (unix time {ts}) ===\n{report}\n===", navo_core::VERSION);
+            let _ = f.flush();
+        }
+        if ui_thread {
+            let loc = info.location().map(|l| l.to_string()).unwrap_or_default();
+            // the terminal is restored at this point, so stderr is safe to use
+            eprintln!("navo: аварийное завершение ({loc}), подробности в {}", path.display());
+        }
     }));
+}
+
+fn setup() -> anyhow::Result<(Terminal<CrosstermBackend<Stdout>>, Guard)> {
+    install_panic_hook();
     enable_raw_mode()?;
     ACTIVE.store(true, Ordering::SeqCst);
     let guard = Guard;
@@ -184,6 +233,10 @@ pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
         let _ = term.backend_mut().flush();
     };
 
+    match &result {
+        Ok(()) => tracing::info!("main loop finished: user quit"),
+        Err(e) => tracing::error!(error = %e, chain = ?e, "main loop failed"),
+    }
     app.save_config();
     player.stop();
     platform.shutdown();

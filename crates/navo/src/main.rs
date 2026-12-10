@@ -261,5 +261,10 @@ async fn main() -> anyhow::Result<()> {
             }
         }
     };
-    navo_tui::run(ctx).await
+    let result = navo_tui::run(ctx).await;
+    match &result {
+        Ok(()) => tracing::info!("navo exiting normally"),
+        Err(e) => tracing::error!(error = %e, chain = ?e, "navo exiting with an error"),
+    }
+    result
 }
