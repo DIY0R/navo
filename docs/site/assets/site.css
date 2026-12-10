@@ -17,6 +17,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 img { max-width: 100%; display: block; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
 ::selection { background: color-mix(in srgb, var(--brand) 22%, transparent); }
+.dark ::selection { background: color-mix(in srgb, var(--brand-2) 34%, transparent); }
 svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

@@ -11,7 +11,7 @@ Owner: agent "docs". Files: `README.md`, `README.ru.md`, `README.uz.md`,
   - `README.uz.md` — Uzbek (Latin, the owner's spelling, see below).
   A language line at the very top of each (`English · Русский · Özbekça`, the current
   one as plain text). Each links to its own language of the site. Logo, pitch, badges
-  (shields.io, dark label, cobalt for the release, neutral grey for the rest; labels are
+  (shields.io, dark label, cyan `#2ef0ff` for the release since v0.2, neutral grey for the rest; labels are
   translated in ru/uz), hero screenshot `docs/screenshots/home.svg`, features, install,
   first launch for Yandex and Spotify, keys, config (a commented example built from
   `navo-core/src/config.rs` defaults), file locations, FAQ in `<details>`, privacy,
@@ -141,6 +141,49 @@ still fits at 390 px. Fixel renders `ş ç ö ğ ʼ`. `home.svg` was still a pla
   commands tables stack on phones. A `#hash` in the URL gives a blank headless shot —
   screenshot the page without it and crop.
 
+## v0.2.0 "neon" pass (2026-12-10)
+
+Source of facts: `crates/navo-tui/NOTES-v0.2.md`, `src/ui/help.rs`, `src/app.rs` and
+`navo-core/src/config.rs` on `feat/cyber` (read, not edited).
+
+- **READMEs (×3).** Pitch line now mentions the dark neon interface. Features: new
+  "Neon look" and "Motion" bullets at the top of the list, before the services;
+  "Album covers" now covers the list thumbnails and <kbd>d</kbd>, CPU figure in the exe
+  bullet. Gallery: `boot`, `now-playing`, `login` (300 px each); `lyrics` dropped — four
+  columns don't fit GitHub's README width and `now-playing` already shows lyrics. Keys:
+  <kbd>d</kbd> row, "any key or click skips the start-up screen". Config: the four new
+  `[ui]` options and "a file from 0.1 loads as it is". Asset names bumped to 0.2.0.
+- **Release badge.** `#00e5ff` makes shields.io pick white text (brightness 0.64 < its
+  0.69 threshold), which is unreadable; `#2ef0ff` is the closest cyan that gets dark
+  `#333` text. Checked by fetching both badges.
+- **Site identity.** `assets/tokens.css`: dark `--brand`/`--brand-ink`/`--ring` =
+  `#00e5ff`, `--brand-2` = magenta `#ff2bd6`, used in one place only: text selection in
+  dark mode (`site.css`). Light: `--brand` `#00788c` (5.2:1 on white), `--brand-ink`
+  `#006f83` (5.8:1 on white, 5.2:1 on `--muted`). Frame glow in dark is cyan. Site
+  `assets/logo.svg` stroke is now `#00E5FF`. The repo's root `assets/logo.svg` (README,
+  app icon) is not mine and stays cobalt — **request for the lead:** recolour it too, or
+  revert the site logo if the icon stays.
+- **Site content (×3).** `index.html`: hero paragraph, section title "One neon
+  interface", new facts "Neon look" and "Motion" (with the 0.5 % CPU line), covers fact
+  rewritten, gallery `boot` / `now-playing` / `login` (kept three columns; four would be
+  ~290 px wide, too small to read terminal text). `keys.html`: <kbd>d</kbd> in View, boot
+  skip in the mouse list. `config.html`: example, four rows in the options table, `fps`
+  row explains the 3 fps idle rate, "written on exit" now includes list density, old-file
+  sentence. `install.html` and `index.html`: asset names 0.2.0.
+- **Decision — covers in rows.** The brief said "real images in Windows Terminal" for
+  list rows, but the TUI notes say row thumbnails are half blocks everywhere (Sixel only
+  in the player bar and full screen, on purpose). The docs say "a small cover in every
+  row" and the release notes state the block rendering under known limitations.
+- **Decision — CPU numbers** are from the TUI notes (debug build, tmux): "about 0.5 %
+  when nothing moves, about 5 % in 0.1". Playing still runs at `ui.fps`.
+- `docs/releases/v0.2.0.md`: English, then short ru/uz paragraphs; the workspace
+  version on `feat/cyber` is still 0.1.0 — the lead bumps it before tagging.
+- **Checked** with headless Chromium, `index`, `keys`, `config` × EN/RU/UZ × 1440/390 ×
+  light/dark (36 shots), using the v0.2 SVGs from the cyber worktree copied into the
+  preview (main still has the v0.1 ones and no `boot.svg`). Nothing overflows; the
+  config example scrolls inside its code block on phones as before; the `.shots` strip
+  shows `boot` first. Cyan links are readable in both modes.
+
 ## Open
 
 - [ ] `install.ps1` creates the Start menu shortcut **without** the AppUserModelID
@@ -152,3 +195,6 @@ still fits at 390 px. Fixel renders `ş ç ö ğ ʼ`. `home.svg` was still a pla
 - [ ] **Discord app id** and **SmartScreen/signing** wording — unchanged, verify after
       the first public release.
 - [ ] After the first release, check that the badges render.
+- [ ] After the cyber merge: `docs/screenshots/boot.svg` must exist on `main`, or the
+      READMEs, the site gallery and the release notes show a broken image.
+- [ ] Root `assets/logo.svg` is still cobalt while the site logo is cyan (see v0.2 pass).

@@ -35,7 +35,7 @@
 <main>
 <section class="hero wrap">
   <h1 class="rise">Musiqa terminalda. <span>Yandex Music va&nbsp;Spotify bitta oynada.</span></h1>
-  <p class="rise" style="animation-delay:60ms">Windows Terminal uçun pleyer: albom muqovalari töğridan-töğri terminalda, sinxron qöşiq matnlari, media tugmalar. Rustda yozilgan bitta kiçik exe.</p>
+  <p class="rise" style="animation-delay:60ms">Qoronği neon interfeysli Windows Terminal pleyeri: albom muqovalari töğridan-töğri terminalda, jonli spektr, sinxron qöşiq matnlari, media tugmalar. Rustda yozilgan bitta kiçik exe.</p>
   <div class="acts rise" style="animation-delay:120ms">
     <a class="btn lg" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Windows uçun yuklab oliş</a>
     <a class="btn lg q" href="install.html">Qöllanma</a>
@@ -51,17 +51,19 @@
 </div>
 
 <div class="shots rise" style="animation-delay:220ms">
+  <figure><img src="../screenshots/boot.svg" alt="Işga tuşiş ekrani: navo logotipi, versiya, audio qurilma va akkauntlar" width="1188" height="790" loading="lazy"><figcaption>Işga tuşiş</figcaption></figure>
   <figure><img src="../screenshots/now-playing.svg" alt="Hozir ijro etilmoqda: muqova, sinxron qöşiq matni va spektr" width="1188" height="790" loading="lazy"><figcaption>Hozir ijro etilmoqda</figcaption></figure>
   <figure><img src="../screenshots/login.svg" alt="Yandex Musicga kiriş: QR-kod va ya.ru/device uçun kod" width="1188" height="790" loading="lazy"><figcaption>QR-kod orqali kiriş</figcaption></figure>
-  <figure><img src="../screenshots/lyrics.svg" alt="Kutubxona yonida sinxron qöşiq matni" width="1188" height="790" loading="lazy"><figcaption>Sinxron qöşiq matni</figcaption></figure>
 </div>
 
 <section class="sec wrap" id="features">
-  <h2 class="sec-h">Ikki servis. <span>Bitta osoyişta interfeys.</span></h2>
+  <h2 class="sec-h">Ikki servis. <span>Bitta neon interfeys.</span></h2>
   <div class="facts">
     <div class="fact"><h3>Yandex Music</h3><div><p>Telefondan kod yoki QR orqali kiriş. «Моя волна» (Mening tölqinim), FLAC formatida lossless, sinxron qöşiq matnlari.</p><p class="f">Töliq treklar va lossless uçun Yandex Plus obunasi kerak.</p></div></div>
     <div class="fact"><h3>Spotify</h3><div><p>Rasmiy Spotify Soloist dvijogi — tovuş navoning özidan çiqadi. Yoki Spotify ilovasini masofadan boşqariş rejimi.</p><p class="f">Premium va Spotify for Developersda öz ilovangiz kerak. <a href="spotify.html">Nega va qanday</a></p></div></div>
-    <div class="fact"><h3>Terminalda muqovalar</h3><div><p>Windows Terminalda Sixel, boşqa terminallarda rangli bloklar. Interfeysning urğu rangi muqovadan olinadi, pastda — spektr.</p></div></div>
+    <div class="fact"><h3>Neon köriniş</h3><div><p>Havorang va puşti ranglardagi qoronği HUD: burçakli ingiçka ramkalar, <code>// bölim</code> yozuvlari, tugma körsatmalari, Unicode bloklaridan çizilgan piksel ikonkalar va Yandex hamda Spotify belgilari. Emoji va bayroqli nomlar endi maketni buzmaydi.</p><p class="f">0.1 dagi osoyişta köriniş bir qator bilan yoqiladi: <code>theme = "calm"</code>. <a href="config.html#all">Sozlamalar</a></p></div></div>
+    <div class="fact"><h3>Harakat</h3><div><p>Haqiqiy audio qurilmangiz va akkauntlaringiz bilan qisqa işga tuşiş ekrani, trek almaşganda nomi «şifrdan oçiladi», ijro etilayotgan qatorda jonli mini ekvalayzer, musiqa bilan birga puls uradigan progress çiziği, tuşuvçi çöqqilar bilan spektr.</p><p class="f">Heç narsa harakatlanmayotganda navo protsessorning 0,5&nbsp;% atrofini işlatadi. <code>animations = false</code> — hammasi harakatsiz.</p></div></div>
+    <div class="fact"><h3>Terminalda muqovalar</h3><div><p>Windows Terminalda pleyer va töliq ekranda Sixel, boşqa terminallarda rangli bloklar, treklar röyxatining har bir qatorida esa kiçik muqova. Urğu rangi muqovadan olinadi.</p><p class="f">Qatorlar odatda ikki satrli; <kbd>d</kbd> bir satrliga almaştiradi.</p></div></div>
     <div class="fact"><h3>Windowsning bir qismi</h3><div><p>Media tugmalar va trek nomi bilan ovoz paneli, trek almaşganda bildiriş, Discordda status.</p><p class="f">Tokenlar Windows Credential Managerda saqlanadi.</p></div></div>
   </div>
 </section>
@@ -85,12 +87,12 @@
         <p>Sönggi relizni yuklab olib örnatadi. Keyin terminalning yangi oynasini oçing va <code>navo</code> deb yozing.</p>
       </div>
       <div id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
-        <div class="code"><pre><code>navo-setup-0.1.0-x64.exe</code></pre></div>
+        <div class="code"><pre><code>navo-setup-0.2.0-x64.exe</code></pre></div>
         <p>«Pusk» menyusida yorliq, PATHda <code>navo</code> va Windows Terminalda «navo» profili. Yorliq bölsa, Windows ovoz paneli va bildirişlarda navo nomini töğri körsatadi.</p>
         <p><a href="https://github.com/DIY0R/navo/releases/latest">Sönggi relizni oçiş</a></p>
       </div>
       <div id="p-zip" role="tabpanel" aria-labelledby="t-zip" hidden>
-        <div class="code"><pre><code>navo-0.1.0-x86_64-pc-windows-msvc.zip</code></pre></div>
+        <div class="code"><pre><code>navo-0.2.0-x86_64-pc-windows-msvc.zip</code></pre></div>
         <p>Istalgan papkaga arxivdan çiqaring va <code>navo.exe</code> ni Windows Terminaldan işga tuşiring. Heç nima örnatilmaydi. Relizda Linux uçun arxiv va <code>SHA256SUMS.txt</code> ham bor.</p>
       </div>
       <div id="p-src" role="tabpanel" aria-labelledby="t-src" hidden>

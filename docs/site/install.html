@@ -48,7 +48,7 @@
 <p>The interface is in Russian for now.</p>
 
 <h2 id="installer">Installer</h2>
-<p>Download <code>navo-setup-0.1.0-x64.exe</code> from the <a href="https://github.com/DIY0R/navo/releases/latest">latest release</a> and run it. It installs navo for your user only, into <code>%LOCALAPPDATA%\Programs\navo</code>; no admin rights needed.</p>
+<p>Download <code>navo-setup-0.2.0-x64.exe</code> from the <a href="https://github.com/DIY0R/navo/releases/latest">latest release</a> and run it. It installs navo for your user only, into <code>%LOCALAPPDATA%\Programs\navo</code>; no admin rights needed.</p>
 <p>The installer adds a Start menu shortcut and offers three options:</p>
 <ul>
   <li><b>Add navo to PATH</b> — the <code>navo</code> command works in any new terminal window;</li>
@@ -63,7 +63,7 @@
 <p>The command downloads the Windows ZIP from the latest release, checks it against <code>SHA256SUMS.txt</code> and installs it like the installer does: into <code>%LOCALAPPDATA%\Programs\navo</code>, with a Start menu shortcut, <code>navo</code> on PATH and the Windows Terminal profile. It doesn’t create a desktop shortcut or an entry in Settings → Apps. You can open <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1">install.ps1</a> first and read what it does.</p>
 
 <h2 id="zip">ZIP archive</h2>
-<p>If you don’t want to install anything: download <code>navo-0.1.0-x86_64-pc-windows-msvc.zip</code>, unpack it and run <code>navo.exe</code> from Windows Terminal.</p>
+<p>If you don’t want to install anything: download <code>navo-0.2.0-x86_64-pc-windows-msvc.zip</code>, unpack it and run <code>navo.exe</code> from Windows Terminal.</p>
 <p>To check that the file downloaded completely, use <code>SHA256SUMS.txt</code> from the same release:</p>
 <div class="code"><pre><code>Get-FileHash .\navo-*-x86_64-pc-windows-msvc.zip -Algorithm SHA256</code></pre></div>
 <p>The hash must match the line for this file in <code>SHA256SUMS.txt</code>.</p>
@@ -75,7 +75,7 @@ cd navo
 cargo build --release -p navo</code></pre></div>
 <p>The result: <code>target\release\navo.exe</code>.</p>
 <h3>Linux</h3>
-<p>Windows is the main platform, but navo also builds and runs on Linux. The release has a ready tarball, <code>navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz</code>. To build, you need the ALSA and OpenSSL headers:</p>
+<p>Windows is the main platform, but navo also builds and runs on Linux. The release has a ready tarball, <code>navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz</code>. To build, you need the ALSA and OpenSSL headers:</p>
 <div class="code"><pre><code><span class="c"># Debian, Ubuntu</span>
 sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pre></div>
 <p>There are no Windows media keys or toasts there; tokens are kept in a file with 0600 permissions.</p>
