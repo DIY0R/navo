@@ -34,7 +34,7 @@
 - **Part of Windows** — media keys, the volume flyout with title and cover, toasts, Discord status.
 - **One small exe**, written in Rust. Tokens live in Windows Credential Manager.
 
-The interface is in Russian by default; set `language = "en"` for English.
+The interface is in Russian.
 
 ## Install
 
@@ -108,8 +108,9 @@ Spotify's limits for such apps: search returns up to 10 results per type, tracks
 | <kbd>g</kbd> / <kbd>G</kbd> | Top / bottom |
 | <kbd>Enter</kbd> | Play or open |
 | <kbd>/</kbd> | Search |
-| <kbd>Tab</kbd> / <kbd>Shift</kbd> <kbd>Tab</kbd> | Next / previous pane |
-| <kbd>1</kbd> … <kbd>5</kbd> | Sidebar sections |
+| <kbd>Tab</kbd> | Sidebar or list |
+| <kbd>Esc</kbd> | Back |
+| <kbd>1</kbd> … <kbd>5</kbd> | My Wave, Liked, Playlists, Queue, Lyrics |
 | <kbd>l</kbd> | Like |
 | <kbd>s</kbd> / <kbd>r</kbd> | Shuffle / repeat |
 | <kbd>f</kbd> | Full-screen now playing |

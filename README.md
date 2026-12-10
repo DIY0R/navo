@@ -106,8 +106,9 @@ cargo build --release -p navo   # готовый файл: target\release\navo.e
 | <kbd>g</kbd> / <kbd>G</kbd> | В начало / в конец списка |
 | <kbd>Enter</kbd> | Играть или открыть |
 | <kbd>/</kbd> | Поиск |
-| <kbd>Tab</kbd> / <kbd>Shift</kbd> <kbd>Tab</kbd> | Следующая / предыдущая панель |
-| <kbd>1</kbd> … <kbd>5</kbd> | Разделы бокового меню |
+| <kbd>Tab</kbd> | Боковое меню или список |
+| <kbd>Esc</kbd> | Назад |
+| <kbd>1</kbd> … <kbd>5</kbd> | Моя волна, Любимое, Плейлисты, Очередь, Текст |
 | <kbd>l</kbd> | Нравится |
 | <kbd>s</kbd> / <kbd>r</kbd> | Перемешать / повтор |
 | <kbd>f</kbd> | Сейчас играет на весь экран |
