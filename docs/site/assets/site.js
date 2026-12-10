@@ -1,8 +1,22 @@
-// navo site: theme toggle, copy buttons, segmented install picker, sidebar scrollspy.
-// The theme class is set early by an inline script in <head> to avoid a flash.
+// navo site: theme toggle, language switcher, copy buttons, segmented install picker,
+// sidebar scrollspy. The theme class is set early by an inline script in <head> to avoid
+// a flash; the root index.html also has the one-time language redirect there.
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T = {
+    en: { copy: "Copy", copied: "Copied" },
+    ru: { copy: "Скопировать", copied: "Скопировано" },
+    uz: { copy: "Nusxalaş", copied: "Nusxalandi" },
+  }[root.lang] || { copy: "Copy", copied: "Copied" };
+
+  // Language switcher: remember an explicit choice. Only the root index reads it.
+  document.querySelectorAll(".lang a[hreflang]").forEach((a) => {
+    a.addEventListener("click", () => {
+      try { localStorage.setItem("navo-lang", a.hreflang); } catch (_) {}
+      if (location.hash) a.href = a.href.split("#")[0] + location.hash;
+    });
+  });
 
   // Theme: a circle opens from the toggle (View Transitions), plain switch otherwise.
   const toggle = document.getElementById("theme");
@@ -32,8 +46,8 @@
     const btn = document.createElement("button");
     btn.className = "copy";
     btn.type = "button";
-    btn.setAttribute("aria-label", "Скопировать");
-    btn.title = "Скопировать";
+    btn.setAttribute("aria-label", T.copy);
+    btn.title = T.copy;
     btn.innerHTML = ICON_COPY + ICON_OK;
     btn.addEventListener("click", async () => {
       const text = pre.innerText.replace(/\n$/, "");
@@ -49,9 +63,9 @@
         s.removeAllRanges();
       }
       btn.classList.add("done");
-      btn.setAttribute("aria-label", "Скопировано");
+      btn.setAttribute("aria-label", T.copied);
       clearTimeout(btn._t);
-      btn._t = setTimeout(() => { btn.classList.remove("done"); btn.setAttribute("aria-label", "Скопировать"); }, 1600);
+      btn._t = setTimeout(() => { btn.classList.remove("done"); btn.setAttribute("aria-label", T.copy); }, 1600);
     });
     box.appendChild(btn);
   });
