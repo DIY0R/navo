@@ -39,6 +39,11 @@ code, kbd, pre, .mono { font-family: ui-monospace, "Cascadia Code", "JetBrains M
 .nav a[aria-current] { color: var(--foreground); }
 .nav a[aria-current]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -13px; height: 1px; background: var(--foreground); }
 .tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+/* Language switcher: three short codes, the current one in ink, the others muted. */
+.lang { display: flex; align-items: center; margin-right: 4px; }
+.lang a { padding: 5px 6px; border-radius: 6px; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; color: var(--faint); transition: color .15s, background .15s; }
+.lang a:hover { color: var(--foreground); background: var(--muted); text-decoration: none; }
+.lang a[aria-current] { color: var(--foreground); }
 .icon { width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; color: var(--muted-foreground); transition: background .15s, color .15s; }
 .icon:hover { background: var(--muted); color: var(--foreground); text-decoration: none; }
 .icon .sun { display: none; }

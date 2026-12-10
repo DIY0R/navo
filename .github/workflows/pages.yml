@@ -1,5 +1,7 @@
 # Deploys the static site in docs/site to GitHub Pages.
-# Screenshots live in docs/screenshots (shared with the README) and are copied in here.
+# English is at the root, Russian in ru/, Uzbek in uz/; all three share assets/ and
+# screenshots/. Screenshots live in docs/screenshots (shared with the README) and are
+# copied in here. docs/site/_tools (the chrome stamping script) is not deployed.
 name: Pages
 
 on:
@@ -30,6 +32,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r docs/site/. _site/
+          rm -rf _site/_tools
           mkdir -p _site/screenshots
           if compgen -G "docs/screenshots/*.svg" > /dev/null; then
             cp docs/screenshots/*.svg _site/screenshots/

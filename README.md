@@ -1,227 +1,234 @@
+<p align="center">English · <a href="README.ru.md">Русский</a> · <a href="README.uz.md">Özbekça</a></p>
+
 <p align="center">
   <img src="assets/logo.svg" width="88" height="88" alt="navo">
 </p>
 
 <h1 align="center">navo</h1>
 
-<p align="center">Яндекс Музыка и Spotify в Windows Terminal.</p>
+<p align="center">Yandex Music and Spotify in Windows Terminal.</p>
 
 <p align="center">
-  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Релиз" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7&labelColor=0b0d12&color=2f49e8"></a>
-  <a href="https://github.com/DIY0R/navo/releases"><img alt="Загрузки" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&label=%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&labelColor=0b0d12&color=5c6272"></a>
-  <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&label=%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F&labelColor=0b0d12&color=5c6272"></a>
-  <img alt="Windows 10 и 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
+  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&labelColor=0b0d12&color=2f49e8"></a>
+  <a href="https://github.com/DIY0R/navo/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&labelColor=0b0d12&color=5c6272"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&labelColor=0b0d12&color=5c6272"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
 </p>
 
 <p align="center">
-  <a href="https://diy0r.github.io/navo/">Сайт и руководство</a> ·
-  <a href="https://github.com/DIY0R/navo/releases/latest">Скачать</a> ·
-  <a href="README.en.md">English</a>
+  <a href="https://diy0r.github.io/navo/">Website and guide</a> ·
+  <a href="https://github.com/DIY0R/navo/releases/latest">Download</a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.svg" alt="Главный экран navo: список треков, обложка, прогресс и спектр" width="960">
+  <img src="docs/screenshots/home.svg" alt="navo main screen: track list, cover, progress and spectrum" width="960">
 </p>
 
-<p align="center"><sub>Демо-режим: треки, исполнители и обложки вымышленные.</sub></p>
+<p align="center"><sub>Demo mode: tracks, artists and covers are fictional.</sub></p>
 
-## Возможности
+## Features
 
-- **Яндекс Музыка** — вход по коду или QR с телефона, Моя волна, lossless во FLAC, синхронный текст песен.
-- **Spotify** — официальный движок Spotify Soloist (звук идёт из navo) или режим пульта для приложения Spotify.
-- **Обложки прямо в терминале** — Sixel в Windows Terminal, цветные блоки в остальных терминалах. Акцентный цвет берётся из обложки.
-- **Спектр** под плеером и полноэкранный режим «Сейчас играет» с текстом песни.
-- **Часть Windows** — медиаклавиши, панель громкости с названием и обложкой, уведомления, статус в Discord.
-- **Один небольшой exe** на Rust. Токены — в диспетчере учётных данных Windows.
+- **Yandex Music** — sign in with a code or a QR from your phone, My Wave, lossless FLAC, synced lyrics.
+- **Spotify** — the official Spotify Soloist engine (sound comes out of navo) or remote control of the Spotify app.
+- **Album covers in the terminal** — Sixel in Windows Terminal, coloured blocks elsewhere. The accent colour is taken from the cover.
+- **Spectrum visualizer** under the player and a full-screen "Now playing" view with lyrics.
+- **Part of Windows** — media keys, the volume flyout with title and cover, toasts, Discord status.
+- **One small exe**, written in Rust. Tokens live in Windows Credential Manager.
 
-## Установка
+The interface is in Russian for now.
 
-Нужны Windows 10 или 11 (x64) и [Windows Terminal](https://aka.ms/terminal) 1.22 или новее — в нём обложки рисуются по-настоящему.
+## Install
 
-**Установщик.** Скачайте `navo-setup-<версия>-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). Он добавит ярлык в меню «Пуск», `navo` в PATH и профиль «navo» в Windows Terminal. Права администратора не нужны.
+You need Windows 10 or 11 (x64) and [Windows Terminal](https://aka.ms/terminal) 1.22 or newer, which draws real covers.
 
-**Одной командой** в PowerShell:
+**Installer.** Download `navo-setup-<version>-x64.exe` from the [latest release](https://github.com/DIY0R/navo/releases/latest). It adds a Start-menu shortcut, puts `navo` on PATH and creates a "navo" profile in Windows Terminal. No admin rights needed.
+
+**One line** in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 ```
 
-**ZIP.** `navo-<версия>-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`. В релизе есть и архив для Linux.
+**Zip.** `navo-<version>-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`. A Linux tarball is in the release too.
 
-**Из исходников** — нужен Rust 1.85 или новее:
+**From source** — Rust 1.85 or newer:
 
 ```powershell
 git clone https://github.com/DIY0R/navo
 cd navo
-cargo build --release -p navo   # готовый файл: target\release\navo.exe
+cargo build --release -p navo   # result: target\release\navo.exe
 ```
 
-На Linux для сборки нужны `pkg-config`, `libasound2-dev` и `libssl-dev`.
+On Linux the build needs `pkg-config`, `libasound2-dev` and `libssl-dev`.
 
-Посмотреть интерфейс без аккаунтов: `navo --demo`.
+Try the interface without any account: `navo --demo`.
 
-## Первый запуск
+## First launch
 
-Откройте navo, клавишей <kbd>P</kbd> выберите сервис, клавишей <kbd>L</kbd> войдите.
+Start navo, pick a service with <kbd>P</kbd>, sign in with <kbd>L</kbd>.
 
-### Яндекс Музыка
+### Yandex Music
 
-1. Выберите Яндекс и нажмите <kbd>L</kbd>. На экране появятся крупный код и QR-код.
-2. Наведите камеру телефона на QR-код или откройте [ya.ru/device](https://ya.ru/device) в любом браузере.
-3. Войдите в аккаунт Яндекса и введите код с экрана navo.
-4. Подтвердите доступ — через несколько секунд navo загрузит вашу музыку.
+1. Choose Yandex and press <kbd>L</kbd>. A large code and a QR code appear.
+2. Scan the QR code with your phone or open [ya.ru/device](https://ya.ru/device) in any browser.
+3. Sign in to your Yandex account and enter the code shown in navo.
+4. Confirm — navo picks it up within a few seconds and loads your music.
 
-Код действует 5 минут; новый — снова <kbd>L</kbd>. В форме входа можно вместо этого вставить OAuth-токен. Полные треки и lossless доступны с подпиской Яндекс Плюс, без неё сервис отдаёт только фрагменты. Для FLAC укажите `quality = "lossless"` в настройках.
+The code is valid for 5 minutes; press <kbd>L</kbd> again for a new one. The login form also accepts an OAuth token instead. Full tracks and lossless need a Yandex Plus subscription; without it the service only gives previews. For FLAC set `quality = "lossless"`.
 
 ### Spotify
 
-Нужен **Spotify Premium** и около десяти минут один раз.
+You need **Spotify Premium** and about ten minutes, once.
 
 <details>
-<summary>Почему нужно своё приложение в Spotify for Developers</summary>
+<summary>Why you need your own Spotify developer app</summary>
 
-С 2026 года Spotify открывает Web API сторонним программам только в режиме разработки: у владельца приложения должен быть Premium, а одним Client ID могут пользоваться не больше пяти человек. Поэтому navo не может выдать всем один общий ключ — каждый создаёт своё приложение. Неофициальная библиотека librespot для новых аккаунтов больше не работает, а официальный движок Spotify Soloist требует личный ключ, и его файл нельзя распространять вместе с navo.
+Since 2026 Spotify only lets third-party programs use the Web API in Development Mode: the app owner must have Premium and one Client ID serves at most five users. So navo can't ship one shared key for everyone — each user creates their own app. The unofficial librespot library no longer works for new accounts, and the official Spotify Soloist engine needs a personal key and may not be redistributed with navo.
 
 </details>
 
-1. **Приложение.** Откройте [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) → Create app. Название любое. Redirect URI — ровно `http://127.0.0.1:43821/callback` (именно `127.0.0.1`, не `localhost`). API — Web API. Сохраните и скопируйте **Client ID** из Settings; Client Secret не нужен.
-2. **Ключ Soloist.** В той же панели откройте [Spotify Soloist API Key](https://developer.spotify.com/dashboard/soloist) и создайте ключ.
-3. **Файл Soloist.** Скачайте сборку для Windows со [страницы загрузок Spotify](https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates), распакуйте и положите `soloist.exe` в `%LOCALAPPDATA%\navo\data\spotify\soloist\` (или укажите свой путь).
-4. **Вход.** В navo выберите Spotify, нажмите <kbd>L</kbd>, введите Client ID и ключ. Откроется браузер — нажмите Agree.
-5. **Привязка, один раз.** Откройте Spotify на телефоне или компьютере в той же сети, нажмите значок устройств и выберите «navo».
+1. **App.** Open [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) → Create app. Any name. Redirect URI exactly `http://127.0.0.1:43821/callback` (`127.0.0.1`, not `localhost`). API: Web API. Save and copy the **Client ID** from Settings; the Client Secret isn't needed.
+2. **Soloist key.** In the same dashboard open [Spotify Soloist API Key](https://developer.spotify.com/dashboard/soloist) and generate a key.
+3. **Soloist binary.** Download the Windows build from [Spotify's downloads page](https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates), unpack it and put `soloist.exe` into `%LOCALAPPDATA%\navo\spotify\soloist\` (or point navo at your own path).
+4. **Sign in.** In navo choose Spotify, press <kbd>L</kbd>, enter the Client ID and the key. A browser opens — click Agree.
+5. **Pair, once.** Open Spotify on a phone or computer on the same network, tap the devices icon and choose "navo".
 
-Без Soloist можно управлять приложением Spotify как пультом: `engine = "connect"` в разделе `[spotify]` — тогда нужен только Client ID, а звук играет само приложение Spotify.
+Without Soloist, navo can remote-control the Spotify app: `engine = "connect"` under `[spotify]`. Then only the Client ID is needed and the Spotify app plays the sound.
 
-Ограничения Spotify для таких приложений: поиск — до 10 результатов каждого типа, треки видны только в ваших собственных плейлистах, Моей волны нет, тексты берутся из [LRCLIB](https://lrclib.net).
+Spotify's limits for such apps: search returns up to 10 results per type, tracks are visible only in playlists you own, no My Wave, lyrics come from [LRCLIB](https://lrclib.net).
 
-## Клавиши
+## Keys
 
-| Клавиша | Действие |
+| Key | Action |
 |---|---|
-| <kbd>Space</kbd> | Пауза и продолжение |
-| <kbd>n</kbd> / <kbd>p</kbd> | Следующий / предыдущий трек |
-| <kbd>←</kbd> <kbd>→</kbd> | Перемотка на 5 с, с <kbd>Shift</kbd> — на 30 с |
-| <kbd>+</kbd> <kbd>-</kbd> | Громкость |
-| <kbd>j</kbd> <kbd>k</kbd> или <kbd>↓</kbd> <kbd>↑</kbd> | По списку |
-| <kbd>g</kbd> / <kbd>G</kbd> | В начало / в конец списка |
-| <kbd>Enter</kbd> | Играть или открыть |
-| <kbd>/</kbd> | Поиск |
-| <kbd>Tab</kbd> | Боковое меню или список |
-| <kbd>Esc</kbd> | Назад |
-| <kbd>1</kbd> … <kbd>5</kbd> | Моя волна, Любимое, Плейлисты, Очередь, Текст |
-| <kbd>l</kbd> | Нравится |
-| <kbd>s</kbd> / <kbd>r</kbd> | Перемешать / повтор |
-| <kbd>f</kbd> | Сейчас играет на весь экран |
-| <kbd>t</kbd> | Текст песни |
-| <kbd>v</kbd> / <kbd>a</kbd> | Вид спектра / режим обложек |
-| <kbd>P</kbd> | Другой сервис |
-| <kbd>L</kbd> | Войти или выйти |
-| <kbd>?</kbd> | Все клавиши |
-| <kbd>q</kbd> или <kbd>Ctrl</kbd> <kbd>C</kbd> | Выход |
+| <kbd>Space</kbd> | Play / pause |
+| <kbd>n</kbd> / <kbd>p</kbd> | Next / previous track |
+| <kbd>←</kbd> <kbd>→</kbd> | Seek 5 s, 30 s with <kbd>Shift</kbd> |
+| <kbd>+</kbd> <kbd>-</kbd> | Volume |
+| <kbd>j</kbd> <kbd>k</kbd> or <kbd>↓</kbd> <kbd>↑</kbd> | Move in the list |
+| <kbd>g</kbd> / <kbd>G</kbd> | Top / bottom |
+| <kbd>Enter</kbd> | Play or open |
+| <kbd>/</kbd> | Search |
+| <kbd>Tab</kbd> | Sidebar or list |
+| <kbd>Esc</kbd> | Back |
+| <kbd>1</kbd> … <kbd>5</kbd> | My Wave, Liked, Playlists, Queue, Lyrics |
+| <kbd>l</kbd> | Like |
+| <kbd>s</kbd> / <kbd>r</kbd> | Shuffle / repeat |
+| <kbd>f</kbd> | Full-screen now playing |
+| <kbd>t</kbd> | Lyrics |
+| <kbd>v</kbd> / <kbd>a</kbd> | Visualizer style / cover mode |
+| <kbd>P</kbd> | Switch service |
+| <kbd>L</kbd> | Sign in or out |
+| <kbd>?</kbd> | All keys |
+| <kbd>q</kbd> or <kbd>Ctrl</kbd> <kbd>C</kbd> | Quit |
 
-Мышь: щелчок по строке или вкладке, по полосе прогресса — перемотка, колесо прокручивает списки. Медиаклавиши работают, даже когда окно не в фокусе.
+Mouse: click rows and tabs, click the progress bar to seek, the wheel scrolls lists. Media keys work even when the window isn't focused.
 
-## Настройки
+## Configuration
 
-Файл `%APPDATA%\navo\config\config.toml`. Его может не быть — тогда действуют значения по умолчанию; достаточно написать только то, что хотите поменять. Изменения применяются при следующем запуске.
+File: `%APPDATA%\navo\config.toml`. It may not exist — then defaults apply; write only what you want to change. Changes apply on the next start.
 
 <details>
-<summary>Все параметры со значениями по умолчанию</summary>
+<summary>All settings with their defaults</summary>
 
 ```toml
-language = "ru"            # "ru" или "en"
-# default_provider = "yandex"   # "yandex" или "spotify"; по умолчанию — последний
-quality = "high"           # "low", "high" или "lossless"
-volume = 0.7               # от 0.0 до 1.0
+language = "ru"            # "ru" or "en" (English isn't translated yet)
+# default_provider = "yandex"   # "yandex" or "spotify"; default: the last one used
+quality = "high"           # "low", "high" or "lossless"
+volume = 0.7               # 0.0 to 1.0
 
 [ui]
-art = "auto"               # "auto" (Sixel в Windows Terminal, иначе блоки), "sixel", "blocks", "off"
-dynamic_theme = true       # акцентный цвет из обложки
-# accent = "#6E83FF"       # свой акцентный цвет
-visualizer = "bars"        # "bars", "mirror", "wave" или "off"
+art = "auto"               # "auto" (Sixel in Windows Terminal, blocks elsewhere), "sixel", "blocks", "off"
+dynamic_theme = true       # accent colour from the cover
+# accent = "#6E83FF"       # fixed accent colour
+visualizer = "bars"        # "bars", "mirror", "wave" or "off"
 show_lyrics = true
-transparent = true         # не закрашивать фон терминала
-icons = "unicode"          # "unicode", "nerd" (нужен Nerd Font) или "ascii"
+transparent = true         # keep the terminal background
+icons = "unicode"          # "unicode", "nerd" (needs a Nerd Font) or "ascii"
 fps = 30
 
 [integrations]
-media_keys = true          # медиаклавиши и панель громкости Windows
-discord = false            # статус в Discord
-# discord_app_id = "…"     # ID своего приложения Discord
-notifications = true       # уведомление при смене трека
+media_keys = true          # media keys and the Windows volume flyout
+discord = false            # Discord status
+# discord_app_id = "…"     # your own Discord application id
+notifications = true       # toast on track change
 
 [spotify]
-# client_id = "…"          # Client ID вашего приложения
-engine = "soloist"         # "soloist" или "connect"
+# client_id = "…"          # your app's Client ID
+engine = "soloist"         # "soloist" or "connect"
 # soloist_path = 'D:\Tools\soloist.exe'
-device_name = "navo"       # имя в списке устройств Spotify
-redirect_port = 43821      # должен совпадать с Redirect URI
+device_name = "navo"       # name in Spotify's device list
+redirect_port = 43821      # must match the Redirect URI
 ```
 
 </details>
 
-| Что | Где |
+| What | Where |
 |---|---|
-| Журнал | `%LOCALAPPDATA%\navo\data\navo.log` |
-| Кеш обложек | `%LOCALAPPDATA%\navo\cache\covers\` |
-| Токены и ключ Soloist | Диспетчер учётных данных Windows, записи `navo` |
+| Settings | `%APPDATA%\navo\config.toml` |
+| Log | `%LOCALAPPDATA%\navo\navo.log` |
+| Spotify Soloist | `%LOCALAPPDATA%\navo\spotify\soloist\` |
+| Cover cache | `%LOCALAPPDATA%\navo\cache\covers\` |
+| Tokens and Soloist key | Windows Credential Manager, entries `navo` |
 
-Переменная `NAVO_HOME` собирает всё в одну папку (переносной режим); токены тогда лежат в `secrets.json` в этой папке.
+On Linux: settings in `~/.config/navo/config.toml`; the log, Soloist and tokens (`secrets.json`, 0600) in `~/.local/share/navo/`; covers in `~/.cache/navo/covers/`.
 
-## Вопросы и проблемы
+`NAVO_HOME` keeps everything in one folder (portable mode): settings in it, the log, Soloist and tokens (`secrets.json` instead of Credential Manager) in its `data` subfolder, the cache in `cache`.
+
+## FAQ and troubleshooting
 
 <details>
-<summary>Нет звука</summary>
+<summary>No sound</summary>
 
-navo играет в устройство вывода Windows по умолчанию — проверьте его в «Параметры» → «Система» → «Звук». Яндекс играет только 30 секунд — нет подписки Плюс. Spotify молчит — проверьте `soloist.exe`, ключ и привязку; в режиме пульта звук идёт из приложения Spotify, и оно должно быть запущено.
+navo plays to the default Windows output device — check it in Settings → System → Sound. Yandex plays only 30 seconds — no Yandex Plus subscription. Spotify is silent — check `soloist.exe`, the key and pairing; in remote-control mode the Spotify app plays the sound and must be running.
 
 </details>
 
 <details>
-<summary>Вместо обложек — цветные квадраты</summary>
+<summary>Coloured squares instead of covers</summary>
 
-Настоящие обложки (Sixel) умеет Windows Terminal 1.22 и новее — обновите его. В других терминалах обложки рисуются блоками, так и задумано.
-
-</details>
-
-<details>
-<summary>Spotify каждые полгода просит войти снова</summary>
-
-Так устроено у Spotify: вход сторонних программ действует 6 месяцев и не продлевается. Нажмите <kbd>L</kbd> и подтвердите доступ ещё раз.
+Real covers (Sixel) need Windows Terminal 1.22 or newer — update it. Other terminals get block covers by design.
 
 </details>
 
 <details>
-<summary>Каждые три месяца просит обновить Soloist</summary>
+<summary>Spotify asks to sign in again every six months</summary>
 
-Сборки Spotify Soloist работают 90 дней. Скачайте новую со [страницы загрузок](https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates) и замените `soloist.exe`. Ключ и привязка сохраняются.
+That's Spotify's rule: third-party sign-ins last 6 months and aren't extended. Press <kbd>L</kbd> and approve again.
 
 </details>
 
 <details>
-<summary>В панели громкости «Неизвестное приложение»</summary>
+<summary>Asked to update Soloist every three months</summary>
 
-Windows узнаёт программу по ярлыку в меню «Пуск», а его создаёт установщик. С ZIP-архивом ярлыка нет — поставьте navo установщиком. Уведомлениям ярлык тоже нужен.
+Spotify Soloist builds expire after 90 days. Download a new one from the [downloads page](https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates) and replace `soloist.exe`. The key and pairing are kept.
+
+</details>
+
+<details>
+<summary>"Unknown app" in the volume flyout</summary>
+
+Windows identifies the app by its Start-menu shortcut, which the installer creates. The zip has no shortcut — install navo with the installer. Toasts need the shortcut too.
 
 </details>
 
 <details>
 <summary>INVALID_CLIENT: Invalid redirect URI</summary>
 
-Redirect URI приложения Spotify должен быть ровно `http://127.0.0.1:43821/callback`, с тем же портом, что `redirect_port`.
+The Spotify app's Redirect URI must be exactly `http://127.0.0.1:43821/callback`, with the same port as `redirect_port`.
 
 </details>
 
-Остальное — на [сайте](https://diy0r.github.io/navo/faq.html). Не нашли ответ — [откройте issue](https://github.com/DIY0R/navo/issues) и приложите `navo.log`.
+More on the [website](https://diy0r.github.io/navo/faq.html). Still stuck — [open an issue](https://github.com/DIY0R/navo/issues) and attach `navo.log`.
 
-## Приватность
+## Privacy
 
-navo общается только с серверами Яндекс Музыки и Spotify, а для текстов песен Spotify — с LRCLIB. Статус в Discord, если его включить, уходит в приложение Discord на вашем компьютере. Аналитики и своих серверов у navo нет. Токены хранятся в диспетчере учётных данных Windows; выход из аккаунта (<kbd>L</kbd>) их удаляет.
+navo talks only to Yandex Music and Spotify servers, plus LRCLIB for Spotify lyrics. The Discord status, if enabled, goes to the Discord app on your computer. No analytics, no servers of its own. Tokens are stored in Windows Credential Manager; signing out (<kbd>L</kbd>) deletes them.
 
-## Отказ от ответственности
+## Disclaimer
 
-navo — неофициальный клиент. Он не связан с ООО «Яндекс» и Spotify AB и не одобрен ими; «Яндекс Музыка», «Яндекс Плюс» и Spotify — товарные знаки их владельцев. navo предназначен для личного использования с вашими собственными подписками (Яндекс Плюс, Spotify Premium) и не предназначен для скачивания музыки.
+navo is an unofficial client. It is not affiliated with or endorsed by Yandex LLC or Spotify AB; Yandex Music, Yandex Plus and Spotify are trademarks of their owners. navo is meant for personal use with your own subscriptions (Yandex Plus, Spotify Premium) and is not meant for downloading music.
 
-## Лицензия
+## License
 
-[MIT](LICENSE). Шрифт Fixel на сайте — MacPaw, лицензия SIL OFL 1.1.
+[MIT](LICENSE). The Fixel font on the website is by MacPaw, SIL OFL 1.1.

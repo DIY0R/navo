@@ -1,0 +1,234 @@
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · Özbekça</p>
+
+<p align="center">
+  <img src="assets/logo.svg" width="88" height="88" alt="navo">
+</p>
+
+<h1 align="center">navo</h1>
+
+<p align="center">Yandex Music va Spotify Windows Terminalda.</p>
+
+<p align="center">
+  <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Reliz" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&label=reliz&labelColor=0b0d12&color=2f49e8"></a>
+  <a href="https://github.com/DIY0R/navo/releases"><img alt="Yuklab olişlar" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&label=yuklab%20oli%C5%9Flar&labelColor=0b0d12&color=5c6272"></a>
+  <a href="LICENSE"><img alt="MIT litsenziyasi" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&label=litsenziya&labelColor=0b0d12&color=5c6272"></a>
+  <img alt="Windows 10 va 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
+</p>
+
+<p align="center">
+  <a href="https://diy0r.github.io/navo/uz/">Sayt va qöllanma</a> ·
+  <a href="https://github.com/DIY0R/navo/releases/latest">Yuklab oliş</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home.svg" alt="navo asosiy ekrani: treklar röyxati, muqova, progress va spektr" width="960">
+</p>
+
+<p align="center"><sub>Demo rejim: treklar, ijroçilar va muqovalar töqima.</sub></p>
+
+## Imkoniyatlar
+
+- **Yandex Music** — telefondan kod yoki QR orqali kiriş, «Моя волна» (Mening tölqinim), FLAC formatida lossless, sinxron qöşiq matni.
+- **Spotify** — rasmiy Spotify Soloist dvijogi (tovuş navoning özidan çiqadi) yoki Spotify ilovasini masofadan boşqariş rejimi.
+- **Muqovalar töğridan-töğri terminalda** — Windows Terminalda Sixel, boşqa terminallarda rangli bloklar. Urğu rangi muqovadan olinadi.
+- **Spektr** pleyer ostida va qöşiq matni bilan töliq ekranli «Hozir ijro etilmoqda» rejimi.
+- **Windowsning bir qismi** — media tugmalar, trek nomi va muqovasi bilan ovoz paneli, bildirişlar, Discordda status.
+- **Bitta kiçik exe**, Rustda yozilgan. Tokenlar Windows Credential Managerda saqlanadi.
+
+Interfeys hozirça faqat rus tilida.
+
+## Örnatiş
+
+Windows 10 yoki 11 (x64) va [Windows Terminal](https://aka.ms/terminal) 1.22 yoki yangiroği kerak — unda muqovalar haqiqiy rasm sifatida çiziladi.
+
+**Örnatuvçi.** [Söngği relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-<versiya>-x64.exe` ni yuklab oling. U «Pusk» menyusiga yorliq, PATHga `navo` va Windows Terminalga «navo» profilini qöşadi. Administrator huquqlari kerak emas.
+
+**Bitta buyruq bilan** PowerShellda:
+
+```powershell
+irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
+```
+
+**ZIP.** `navo-<versiya>-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`. Relizda Linux uçun arxiv ham bor.
+
+**Manba koddan** — Rust 1.85 yoki yangiroği kerak:
+
+```powershell
+git clone https://github.com/DIY0R/navo
+cd navo
+cargo build --release -p navo   # tayyor fayl: target\release\navo.exe
+```
+
+Linuxda yiğiş uçun `pkg-config`, `libasound2-dev` va `libssl-dev` kerak.
+
+Interfeysni akkauntsiz sinab köriş: `navo --demo`.
+
+## Birinçi işga tuşiriş
+
+navoni oçing, <kbd>P</kbd> bilan servisni tanlang, <kbd>L</kbd> bilan kiring.
+
+### Yandex Music
+
+1. Yandexni tanlang va <kbd>L</kbd> ni bosing. Katta kod va QR kod paydo böladi.
+2. QR kodni telefon bilan skanerlang yoki istalgan brauzerda [ya.ru/device](https://ya.ru/device) ni oçing.
+3. Yandex akkauntingizga kiring va navo körsatgan kodni kiriting.
+4. Tasdiqlang — navo buni bir neça soniyada sezadi va musiqangizni yuklaydi.
+
+Kod 5 daqiqa amal qiladi; yangisi uçun <kbd>L</kbd> ni yana bosing. Kiriş formasida kod örniga OAuth tokenni ham qöyiş mumkin. Töliq treklar va lossless uçun Yandex Plus obunasi kerak; usiz servis faqat parçalarni beradi. FLAC uçun `quality = "lossless"` ni belgilang.
+
+### Spotify
+
+**Spotify Premium** va bir marta taxminan ön daqiqa kerak.
+
+<details>
+<summary>Nega öz Spotify dasturçi ilovangiz kerak</summary>
+
+2026-yildan boşlab Spotify uçinçi tomon dasturlariga Web APIdan faqat işlab çiqiş rejimida (Development Mode) foydalaniş imkonini beradi: ilova egasida Premium bölişi kerak, bitta Client IDdan köpi bilan beş foydalanuvçi foydalana oladi. Şuning uçun navo hammaga bitta umumiy kalit bera olmaydi — har bir foydalanuvçi öz ilovasini yaratadi. Norasmiy librespot kutubxonasi yangi akkauntlar uçun endi işlamaydi, rasmiy Spotify Soloist dvijogi esa şaxsiy kalit talab qiladi va uni navo bilan birga tarqatiş mumkin emas.
+
+</details>
+
+1. **Ilova.** [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) → Create app. Nomi istalgan. Redirect URI aynan `http://127.0.0.1:43821/callback` (`localhost` emas, `127.0.0.1`). API: Web API. Saqlang va Settings bölimidan **Client ID** ni nusxalang; Client Secret kerak emas.
+2. **Soloist kaliti.** Xuddi şu panelda [Spotify Soloist API Key](https://developer.spotify.com/dashboard/soloist) ni oçing va kalit yarating.
+3. **Soloist fayli.** [Spotify yuklab oliş sahifasidan](https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates) Windows uçun yiğmani yuklab oling, arxivdan çiqaring va `soloist.exe` ni `%LOCALAPPDATA%\navo\spotify\soloist\` ga qöying (yoki öz yölingizni körsating).
+4. **Kiriş.** navoda Spotifyni tanlang, <kbd>L</kbd> ni bosing, Client ID va kalitni kiriting. Brauzer oçiladi — Agree ni bosing.
+5. **Boğlaş, bir marta.** Bir tarmoqdagi telefon yoki kompyuterda Spotifyni oçing, qurilmalar belgisini bosing va «navo» ni tanlang.
+
+Soloistsiz navo Spotify ilovasini masofadan boşqara oladi: `[spotify]` bölimida `engine = "connect"`. Unda faqat Client ID kerak, tovuşni esa Spotify ilovasi ijro etadi.
+
+Bunday ilovalar uçun Spotify çeklovlari: qidiruv har bir tur böyiça köpi bilan 10 ta natija qaytaradi, treklar faqat öz pleylistlaringizda körinadi, «Моя волна» yöq, qöşiq matnlari [LRCLIB](https://lrclib.net) dan olinadi.
+
+## Tugmalar
+
+| Tugma | Amal |
+|---|---|
+| <kbd>Space</kbd> | Ijro / pauza |
+| <kbd>n</kbd> / <kbd>p</kbd> | Keyingi / oldingi trek |
+| <kbd>←</kbd> <kbd>→</kbd> | 5 soniyaga siljitiş, <kbd>Shift</kbd> bilan 30 soniya |
+| <kbd>+</kbd> <kbd>-</kbd> | Ovoz balandligi |
+| <kbd>j</kbd> <kbd>k</kbd> yoki <kbd>↓</kbd> <kbd>↑</kbd> | Röyxat böyiça harakat |
+| <kbd>g</kbd> / <kbd>G</kbd> | Boşiga / oxiriga |
+| <kbd>Enter</kbd> | Ijro etiş yoki oçiş |
+| <kbd>/</kbd> | Qidiruv |
+| <kbd>Tab</kbd> | Yon menyu yoki röyxat |
+| <kbd>Esc</kbd> | Orqaga |
+| <kbd>1</kbd> … <kbd>5</kbd> | «Моя волна», Sevimlilar, Pleylistlar, Navbat, Matn |
+| <kbd>l</kbd> | Yoqtiriş |
+| <kbd>s</kbd> / <kbd>r</kbd> | Aralaştiriş / takrorlaş |
+| <kbd>f</kbd> | Töliq ekranda «Hozir ijro etilmoqda» |
+| <kbd>t</kbd> | Qöşiq matni |
+| <kbd>v</kbd> / <kbd>a</kbd> | Spektr turi / muqova rejimi |
+| <kbd>P</kbd> | Servisni almaştiriş |
+| <kbd>L</kbd> | Kiriş yoki çiqiş |
+| <kbd>?</kbd> | Barça tugmalar |
+| <kbd>q</kbd> yoki <kbd>Ctrl</kbd> <kbd>C</kbd> | Dasturdan çiqiş |
+
+Siçqonça: qatorlar va tablarni bosiş, siljitiş uçun progress çiziğini bosiş, ğildirak röyxatlarni aylantiradi. Media tugmalar oyna faol bölmaganda ham işlaydi.
+
+## Sozlamalar
+
+Fayl: `%APPDATA%\navo\config.toml`. U bölmasligi mumkin — unda standart qiymatlar amal qiladi; faqat özgartirmoqçi bölgan narsangizni yozing. Özgarişlar keyingi işga tuşirişda qöllanadi.
+
+<details>
+<summary>Barça parametrlar standart qiymatlari bilan</summary>
+
+```toml
+language = "ru"            # "ru" yoki "en" (inglizça tarjima hali tayyor emas)
+# default_provider = "yandex"   # "yandex" yoki "spotify"; standart: oxirgisi
+quality = "high"           # "low", "high" yoki "lossless"
+volume = 0.7               # 0.0 dan 1.0 gaça
+
+[ui]
+art = "auto"               # "auto" (Windows Terminalda Sixel, boşqalarida bloklar), "sixel", "blocks", "off"
+dynamic_theme = true       # urğu rangi muqovadan
+# accent = "#6E83FF"       # öz urğu rangingiz
+visualizer = "bars"        # "bars", "mirror", "wave" yoki "off"
+show_lyrics = true
+transparent = true         # terminal fonini böyamaslik
+icons = "unicode"          # "unicode", "nerd" (Nerd Font kerak) yoki "ascii"
+fps = 30
+
+[integrations]
+media_keys = true          # media tugmalar va Windows ovoz paneli
+discord = false            # Discordda status
+# discord_app_id = "…"     # öz Discord ilovangiz IDsi
+notifications = true       # trek almaşganda bildiriş
+
+[spotify]
+# client_id = "…"          # ilovangizning Client ID si
+engine = "soloist"         # "soloist" yoki "connect"
+# soloist_path = 'D:\Tools\soloist.exe'
+device_name = "navo"       # Spotify qurilmalar röyxatidagi nom
+redirect_port = 43821      # Redirect URI bilan mos kelişi kerak
+```
+
+</details>
+
+| Nima | Qayerda |
+|---|---|
+| Sozlamalar | `%APPDATA%\navo\config.toml` |
+| Jurnal | `%LOCALAPPDATA%\navo\navo.log` |
+| Spotify Soloist | `%LOCALAPPDATA%\navo\spotify\soloist\` |
+| Muqovalar keşi | `%LOCALAPPDATA%\navo\cache\covers\` |
+| Tokenlar va Soloist kaliti | Windows Credential Manager, `navo` yozuvlari |
+
+Linuxda: sozlamalar — `~/.config/navo/config.toml`; jurnal, Soloist va tokenlar (`secrets.json`, 0600 huquqlar) — `~/.local/share/navo/`; muqovalar — `~/.cache/navo/covers/`.
+
+`NAVO_HOME` özgaruvçisi hammasini bitta papkaga yiğadi (köçma rejim): sozlamalar töğridan-töğri unda, jurnal, Soloist va tokenlar (Credential Manager örniga `secrets.json`) — `data` içki papkasida, keş — `cache` da.
+
+## Savollar va muammolar
+
+<details>
+<summary>Tovuş yöq</summary>
+
+navo Windowsning standart çiqiş qurilmasiga ijro etadi — uni «Sozlamalar» → «Tizim» → «Tovuş» da tekşiring. Yandex faqat 30 soniya ijro etadi — Yandex Plus obunasi yöq. Spotify jim — `soloist.exe`, kalit va boğlaşni tekşiring; masofadan boşqariş rejimida tovuşni Spotify ilovasi ijro etadi va u işlab turişi kerak.
+
+</details>
+
+<details>
+<summary>Muqovalar örniga rangli kvadratlar</summary>
+
+Haqiqiy muqovalar (Sixel) uçun Windows Terminal 1.22 yoki yangiroği kerak — uni yangilang. Boşqa terminallarda muqovalar ataylab bloklar bilan çiziladi.
+
+</details>
+
+<details>
+<summary>Spotify har olti oyda qayta kirişni söraydi</summary>
+
+Bu Spotify qoidasi: uçinçi tomon dasturlariga kiriş 6 oy amal qiladi va uzaytirilmaydi. <kbd>L</kbd> ni bosing va yana tasdiqlang.
+
+</details>
+
+<details>
+<summary>Har uç oyda Soloistni yangilaşni söraydi</summary>
+
+Spotify Soloist yiğmalari 90 kun işlaydi. [Yuklab oliş sahifasidan](https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates) yangisini oling va `soloist.exe` ni almaştiring. Kalit va boğlaş saqlanib qoladi.
+
+</details>
+
+<details>
+<summary>Ovoz panelida «Nomaʼlum ilova»</summary>
+
+Windows ilovani «Pusk» menyusidagi yorliq orqali taniydi, uni örnatuvçi yaratadi. ZIPda yorliq yöq — navoni örnatuvçi bilan örnating. Bildirişlarga ham yorliq kerak.
+
+</details>
+
+<details>
+<summary>INVALID_CLIENT: Invalid redirect URI</summary>
+
+Spotify ilovasidagi Redirect URI aynan `http://127.0.0.1:43821/callback` bölişi kerak, porti `redirect_port` bilan bir xil.
+
+</details>
+
+Qolgani — [saytda](https://diy0r.github.io/navo/uz/faq.html). Javob topmasangiz — [issue oçing](https://github.com/DIY0R/navo/issues) va `navo.log` ni biriktiring.
+
+## Maxfiylik
+
+navo faqat Yandex Music va Spotify serverlari bilan, Spotify qöşiq matnlari uçun esa LRCLIB bilan boğlanadi. Discorddagi status, agar yoqilgan bölsa, kompyuteringizdagi Discord ilovasiga yuboriladi. Analitika ham, öz serverlari ham yöq. Tokenlar Windows Credential Managerda saqlanadi; akkauntdan çiqiş (<kbd>L</kbd>) ularni öçiradi.
+
+## Masʼuliyatdan voz keçiş
+
+navo — norasmiy mijoz. U Yandex LLC va Spotify AB bilan boğliq emas va ular tomonidan maʼqullanmagan; Yandex Music, Yandex Plus va Spotify — öz egalarining tovar belgilari. navo öz obunalaringiz (Yandex Plus, Spotify Premium) bilan şaxsiy foydalaniş uçun möljallangan va musiqa yuklab oliş uçun möljallanmagan.
+
+## Litsenziya
+
+[MIT](LICENSE). Saytdagi Fixel şrifti — MacPaw, SIL OFL 1.1.
