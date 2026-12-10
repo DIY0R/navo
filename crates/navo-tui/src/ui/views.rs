@@ -275,9 +275,9 @@ fn draw_wave(app: &App, buf: &mut Buffer, area: Rect) {
     let t = if app.is_playing() { app.t } else { 0.0 };
     let mut grid = vec![0u8; area.width as usize * area.height as usize];
     let mut owner = vec![0usize; grid.len()];
-    let layers = [(0.35f32, 1.3f32, 0.7f32), (0.6, 2.1, 1.9), (1.0, 1.0, 0.0)];
+    let layers = [(0.45f32, 1.3f32, 0.7f32), (0.7, 2.1, 1.9), (1.0, 1.0, 0.0)];
     for (li, (amp_k, freq, phase)) in layers.iter().enumerate() {
-        let amp = (0.22 + energy * 0.55) * amp_k;
+        let amp = (0.5 + energy * 0.45) * amp_k;
         let mut prev: Option<usize> = None;
         for dx in 0..w {
             let x = dx as f32 / w as f32;

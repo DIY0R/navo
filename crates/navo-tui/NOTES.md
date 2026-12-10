@@ -74,6 +74,16 @@ cargo run -p navo -- screenshot --scene now-playing --out /tmp/np.svg
 ```
 
 Screenshots for the README live in `docs/screenshots/` (120×36, every scene).
+Regenerate them with
+`for s in home search lyrics now-playing login wave queue help; do navo screenshot --scene $s --out docs/screenshots/$s.svg; done`.
+
+Lint with `cargo clippy -p navo-tui -p navo --all-targets --no-deps -- -D warnings`
+(`--no-deps` because navo-core currently trips `clippy::should_implement_trait`
+on `Queue::next`).
+
+Verified manually in a real pty (tmux, 120×36): library loads with skeletons,
+Enter plays, `f`/`Esc`, live search, `P` to the logged-out service, device-code
+login completes, `q` exits with status 0, terminal restored, config saved.
 
 ## Known gaps and risks
 
@@ -88,6 +98,8 @@ Screenshots for the README live in `docs/screenshots/` (120×36, every scene).
 
 ## Requests for navo-core
 
+- `Queue::next` fails `clippy::should_implement_trait` under `-D warnings`
+  (rename to `skip_next` or add an `#[allow]`).
 - `Config.last_provider: Option<ProviderKind>` separate from
   `default_provider`; today the UI writes the last used provider into
   `default_provider`.

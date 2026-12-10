@@ -195,7 +195,7 @@ impl Pen<'_> {
             }
             '\u{2801}'..='\u{28FF}' => {
                 let bits = sym as u32 - 0x2800;
-                let r = (cw * 0.13).max(0.9);
+                let r = (cw * 0.16).max(1.0);
                 for (bit, (dx, dy)) in [
                     (0x01, (0, 0)),
                     (0x02, (0, 1)),
