@@ -147,7 +147,7 @@ Source of facts: `crates/navo-tui/NOTES-v0.2.md`, `src/ui/help.rs`, `src/app.rs`
 `navo-core/src/config.rs` on `feat/cyber` (read, not edited).
 
 - **READMEs (×3).** Pitch line now mentions the dark neon interface. Features: new
-  "Neon look" and "Motion" bullets first-ish (after the intro, before the services),
+  "Neon look" and "Motion" bullets at the top of the list, before the services;
   "Album covers" now covers the list thumbnails and <kbd>d</kbd>, CPU figure in the exe
   bullet. Gallery: `boot`, `now-playing`, `login` (300 px each); `lyrics` dropped — four
   columns don't fit GitHub's README width and `now-playing` already shows lyrics. Keys:
