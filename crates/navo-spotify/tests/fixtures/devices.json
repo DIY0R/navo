@@ -1,0 +1,32 @@
+{
+ "devices": [
+  {
+   "id": "phone1",
+   "is_active": false,
+   "is_private_session": false,
+   "is_restricted": false,
+   "name": "Pixel",
+   "type": "Smartphone",
+   "volume_percent": 50,
+   "supports_volume": true
+  },
+  {
+   "id": "pc1",
+   "is_active": false,
+   "is_private_session": false,
+   "is_restricted": false,
+   "name": "DESKTOP-1",
+   "type": "Computer",
+   "volume_percent": 80,
+   "supports_volume": true
+  },
+  {
+   "id": null,
+   "is_active": false,
+   "is_restricted": true,
+   "name": "TV",
+   "type": "TV",
+   "volume_percent": null
+  }
+ ]
+}

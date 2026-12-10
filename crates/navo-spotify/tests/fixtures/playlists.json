@@ -1,0 +1,88 @@
+{
+ "href": "https://api.spotify.com/v1/me/playlists?offset=0&limit=50",
+ "limit": 50,
+ "next": null,
+ "offset": 0,
+ "previous": null,
+ "total": 2,
+ "items": [
+  {
+   "collaborative": false,
+   "description": "",
+   "external_urls": {
+    "spotify": "https://open.spotify.com/playlist/3cEYpjA9oz9GiPac4AsH4n"
+   },
+   "href": "https://api.spotify.com/v1/playlists/3cEYpjA9oz9GiPac4AsH4n",
+   "id": "3cEYpjA9oz9GiPac4AsH4n",
+   "images": [
+    {
+     "url": "https://mosaic.scdn.co/640/3cEYpjA9oz9GiPac4AsH4n",
+     "height": 640,
+     "width": 640
+    }
+   ],
+   "name": "My mix",
+   "owner": {
+    "external_urls": {
+     "spotify": "x"
+    },
+    "href": "x",
+    "id": "ivan123",
+    "type": "user",
+    "uri": "spotify:user:ivan123",
+    "display_name": "Ivan123"
+   },
+   "public": true,
+   "snapshot_id": "MTY4",
+   "items": {
+    "href": "https://api.spotify.com/v1/playlists/3cEYpjA9oz9GiPac4AsH4n/items",
+    "total": 2
+   },
+   "tracks": {
+    "href": "https://api.spotify.com/v1/playlists/3cEYpjA9oz9GiPac4AsH4n/tracks",
+    "total": 2
+   },
+   "type": "playlist",
+   "uri": "spotify:playlist:3cEYpjA9oz9GiPac4AsH4n"
+  },
+  {
+   "collaborative": false,
+   "description": "",
+   "external_urls": {
+    "spotify": "https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd"
+   },
+   "href": "https://api.spotify.com/v1/playlists/37i9dQZF1DX0XUsuxWHRQd",
+   "id": "37i9dQZF1DX0XUsuxWHRQd",
+   "images": [
+    {
+     "url": "https://mosaic.scdn.co/640/37i9dQZF1DX0XUsuxWHRQd",
+     "height": 640,
+     "width": 640
+    }
+   ],
+   "name": "RapCaviar",
+   "owner": {
+    "external_urls": {
+     "spotify": "x"
+    },
+    "href": "x",
+    "id": "spotify",
+    "type": "user",
+    "uri": "spotify:user:spotify",
+    "display_name": "Spotify"
+   },
+   "public": true,
+   "snapshot_id": "MTY4",
+   "items": {
+    "href": "https://api.spotify.com/v1/playlists/37i9dQZF1DX0XUsuxWHRQd/items",
+    "total": 50
+   },
+   "tracks": {
+    "href": "https://api.spotify.com/v1/playlists/37i9dQZF1DX0XUsuxWHRQd/tracks",
+    "total": 50
+   },
+   "type": "playlist",
+   "uri": "spotify:playlist:37i9dQZF1DX0XUsuxWHRQd"
+  }
+ ]
+}

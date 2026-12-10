@@ -1,0 +1,317 @@
+{
+ "href": "https://api.spotify.com/v1/playlists/3cEYpjA9oz9GiPac4AsH4n/items?offset=0&limit=100",
+ "limit": 100,
+ "next": null,
+ "offset": 0,
+ "previous": null,
+ "total": 4,
+ "items": [
+  {
+   "added_at": "2026-01-01T00:00:00Z",
+   "added_by": {
+    "id": "ivan123",
+    "type": "user"
+   },
+   "is_local": false,
+   "primary_color": null,
+   "video_thumbnail": {
+    "url": null
+   },
+   "item": {
+    "album": {
+     "album_type": "album",
+     "total_tracks": 9,
+     "external_urls": {
+      "spotify": "https://open.spotify.com/album/2up3OPMp9Tb4dAKM2erWXQ"
+     },
+     "href": "https://api.spotify.com/v1/albums/2up3OPMp9Tb4dAKM2erWXQ",
+     "id": "2up3OPMp9Tb4dAKM2erWXQ",
+     "images": [
+      {
+       "url": "https://i.scdn.co/image/ab67616d0000b273640",
+       "height": 640,
+       "width": 640
+      },
+      {
+       "url": "https://i.scdn.co/image/ab67616d00001e02300",
+       "height": 300,
+       "width": 300
+      },
+      {
+       "url": "https://i.scdn.co/image/ab67616d0000485164",
+       "height": 64,
+       "width": 64
+      }
+     ],
+     "name": "Pea Harmony",
+     "release_date": "1981-12",
+     "release_date_precision": "month",
+     "type": "album",
+     "uri": "spotify:album:2up3OPMp9Tb4dAKM2erWXQ",
+     "artists": [
+      {
+       "external_urls": {
+        "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+       },
+       "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+       "id": "0TnOYISbd1XYRBk9myaseg",
+       "name": "Pitbull",
+       "type": "artist",
+       "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+      }
+     ],
+     "is_playable": true
+    },
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+      },
+      "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+      "id": "0TnOYISbd1XYRBk9myaseg",
+      "name": "Pitbull",
+      "type": "artist",
+      "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+     },
+     {
+      "id": "7lEkBj3MKm4Swc1cHjp8xN",
+      "name": "Guest",
+      "type": "artist",
+      "uri": "spotify:artist:7lEkBj3MKm4Swc1cHjp8xN"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 207959,
+    "explicit": true,
+    "external_ids": {
+     "isrc": "USUM70905526"
+    },
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl"
+    },
+    "href": "https://api.spotify.com/v1/tracks/11dFghVXANMlKmJXsNCbNl",
+    "id": "11dFghVXANMlKmJXsNCbNl",
+    "is_playable": true,
+    "restrictions": null,
+    "name": "Cut To The Feeling",
+    "preview_url": null,
+    "track_number": 1,
+    "type": "track",
+    "uri": "spotify:track:11dFghVXANMlKmJXsNCbNl",
+    "is_local": false
+   },
+   "track": {
+    "album": {
+     "album_type": "album",
+     "total_tracks": 9,
+     "external_urls": {
+      "spotify": "https://open.spotify.com/album/2up3OPMp9Tb4dAKM2erWXQ"
+     },
+     "href": "https://api.spotify.com/v1/albums/2up3OPMp9Tb4dAKM2erWXQ",
+     "id": "2up3OPMp9Tb4dAKM2erWXQ",
+     "images": [
+      {
+       "url": "https://i.scdn.co/image/ab67616d0000b273640",
+       "height": 640,
+       "width": 640
+      },
+      {
+       "url": "https://i.scdn.co/image/ab67616d00001e02300",
+       "height": 300,
+       "width": 300
+      },
+      {
+       "url": "https://i.scdn.co/image/ab67616d0000485164",
+       "height": 64,
+       "width": 64
+      }
+     ],
+     "name": "Pea Harmony",
+     "release_date": "1981-12",
+     "release_date_precision": "month",
+     "type": "album",
+     "uri": "spotify:album:2up3OPMp9Tb4dAKM2erWXQ",
+     "artists": [
+      {
+       "external_urls": {
+        "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+       },
+       "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+       "id": "0TnOYISbd1XYRBk9myaseg",
+       "name": "Pitbull",
+       "type": "artist",
+       "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+      }
+     ],
+     "is_playable": true
+    },
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+      },
+      "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+      "id": "0TnOYISbd1XYRBk9myaseg",
+      "name": "Pitbull",
+      "type": "artist",
+      "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+     },
+     {
+      "id": "7lEkBj3MKm4Swc1cHjp8xN",
+      "name": "Guest",
+      "type": "artist",
+      "uri": "spotify:artist:7lEkBj3MKm4Swc1cHjp8xN"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 207959,
+    "explicit": true,
+    "external_ids": {
+     "isrc": "USUM70905526"
+    },
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl"
+    },
+    "href": "https://api.spotify.com/v1/tracks/11dFghVXANMlKmJXsNCbNl",
+    "id": "11dFghVXANMlKmJXsNCbNl",
+    "is_playable": true,
+    "restrictions": null,
+    "name": "Cut To The Feeling",
+    "preview_url": null,
+    "track_number": 1,
+    "type": "track",
+    "uri": "spotify:track:11dFghVXANMlKmJXsNCbNl",
+    "is_local": false
+   }
+  },
+  {
+   "added_at": null,
+   "added_by": null,
+   "is_local": false,
+   "item": null,
+   "track": {
+    "album": {
+     "album_type": "album",
+     "total_tracks": 9,
+     "external_urls": {
+      "spotify": "https://open.spotify.com/album/2up3OPMp9Tb4dAKM2erWXQ"
+     },
+     "href": "https://api.spotify.com/v1/albums/2up3OPMp9Tb4dAKM2erWXQ",
+     "id": "2up3OPMp9Tb4dAKM2erWXQ",
+     "images": [
+      {
+       "url": "https://i.scdn.co/image/ab67616d0000b273640",
+       "height": 640,
+       "width": 640
+      },
+      {
+       "url": "https://i.scdn.co/image/ab67616d00001e02300",
+       "height": 300,
+       "width": 300
+      },
+      {
+       "url": "https://i.scdn.co/image/ab67616d0000485164",
+       "height": 64,
+       "width": 64
+      }
+     ],
+     "name": "Pea Harmony",
+     "release_date": "1981-12",
+     "release_date_precision": "month",
+     "type": "album",
+     "uri": "spotify:album:2up3OPMp9Tb4dAKM2erWXQ",
+     "artists": [
+      {
+       "external_urls": {
+        "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+       },
+       "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+       "id": "0TnOYISbd1XYRBk9myaseg",
+       "name": "Pitbull",
+       "type": "artist",
+       "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+      }
+     ],
+     "is_playable": true
+    },
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg"
+      },
+      "href": "https://api.spotify.com/v1/artists/0TnOYISbd1XYRBk9myaseg",
+      "id": "0TnOYISbd1XYRBk9myaseg",
+      "name": "Pitbull",
+      "type": "artist",
+      "uri": "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+     },
+     {
+      "id": "7lEkBj3MKm4Swc1cHjp8xN",
+      "name": "Guest",
+      "type": "artist",
+      "uri": "spotify:artist:7lEkBj3MKm4Swc1cHjp8xN"
+     }
+    ],
+    "disc_number": 1,
+    "duration_ms": 207959,
+    "explicit": true,
+    "external_ids": {
+     "isrc": "USUM70905526"
+    },
+    "external_urls": {
+     "spotify": "https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl"
+    },
+    "href": "https://api.spotify.com/v1/tracks/11dFghVXANMlKmJXsNCbNl",
+    "id": "2TpxZ7JUBn3uw46aR7qd6V",
+    "is_playable": true,
+    "restrictions": null,
+    "name": "Second",
+    "preview_url": null,
+    "track_number": 1,
+    "type": "track",
+    "uri": "spotify:track:2TpxZ7JUBn3uw46aR7qd6V",
+    "is_local": false
+   }
+  },
+  {
+   "added_at": "2026-01-01T00:00:00Z",
+   "is_local": false,
+   "item": {
+    "type": "episode",
+    "id": "512ojhOuo1ktJprKbVcKyQ",
+    "name": "Some podcast",
+    "duration_ms": 1686230,
+    "uri": "spotify:episode:512ojhOuo1ktJprKbVcKyQ"
+   },
+   "track": {
+    "type": "episode",
+    "id": "512ojhOuo1ktJprKbVcKyQ",
+    "name": "Some podcast",
+    "duration_ms": 1686230,
+    "uri": "spotify:episode:512ojhOuo1ktJprKbVcKyQ"
+   }
+  },
+  {
+   "added_at": "2026-01-01T00:00:00Z",
+   "is_local": true,
+   "item": {
+    "type": "track",
+    "id": null,
+    "name": "local.mp3",
+    "is_local": true,
+    "duration_ms": 1000,
+    "artists": [],
+    "uri": "spotify:local:::local.mp3:1"
+   },
+   "track": {
+    "type": "track",
+    "id": null,
+    "name": "local.mp3",
+    "is_local": true,
+    "duration_ms": 1000,
+    "artists": [],
+    "uri": "spotify:local:::local.mp3:1"
+   }
+  }
+ ]
+}
