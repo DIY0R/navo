@@ -132,7 +132,7 @@ fn safe_char(c: char) -> bool {
         || (0x2580..=0x259F).contains(&cp) // block elements
         || (0x1FB00..=0x1FB3B).contains(&cp) // legacy computing sextants
         || (0x2800..=0x28FF).contains(&cp) // braille
-        || "▶◀■●○♥♡♪⇄↻⌕·…«»•".contains(c)
+        || "▶◀■●○♥♡♪⇄↻⌕·…«»•≈≡◆".contains(c) // the last three are the sidebar's small icons
 }
 
 #[test]
