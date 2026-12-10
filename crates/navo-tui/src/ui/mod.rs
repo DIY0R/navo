@@ -219,7 +219,7 @@ fn body_area(app: &mut App, buf: &mut Buffer, body: Rect) {
     if show_side {
         sidebar::draw(app, buf, Rect::new(body.x, body.y, side_w - 1, body.height));
     }
-    let main = Rect::new(body.x + side_w, body.y, body.width - side_w, body.height);
+    let main = Rect::new(body.x + side_w, body.y, body.width.saturating_sub(side_w), body.height);
     let view = app.view.clone();
     match view {
         View::Login => login::draw(app, buf, main),

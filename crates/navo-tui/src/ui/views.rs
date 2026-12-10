@@ -150,7 +150,13 @@ fn track_table(app: &mut App, buf: &mut Buffer, area: Rect, tracks: &[Track], he
         let s = sel_strength(&ls, i, t);
         if s > 0.02 {
             let k = if focus { s } else { s * 0.45 };
-            widgets::selection(buf, Rect::new(area.x - 1, ry, area.width + 2, rh), k, focus, &app.theme);
+            widgets::selection(
+                buf,
+                Rect::new(area.x.saturating_sub(1), ry, area.width + 2, rh),
+                k,
+                focus,
+                &app.theme,
+            );
         }
         let is_now = now_id.as_ref().is_some_and(|(p, id)| *p == tr.provider && *id == tr.id);
         let selected = i == ls.sel && focus;
@@ -167,8 +173,12 @@ fn track_table(app: &mut App, buf: &mut Buffer, area: Rect, tracks: &[Track], he
             super::thumb(app, buf, Rect::new(area.x, ry, 4, 2), tr.cover_url.as_deref());
         }
         // index / now-playing marker
-        let idx_right = area.x + c.idx - 2;
-        let (mark_x, mark_y) = if comfortable { (area.x + c.dur - 3, ry + 1) } else { (idx_right - 3, ry) };
+        let idx_right = (area.x + c.idx).saturating_sub(2);
+        let (mark_x, mark_y) = if comfortable {
+            ((area.x + c.dur).saturating_sub(3), ry + 1)
+        } else {
+            (idx_right.saturating_sub(3), ry)
+        };
         if is_now {
             if playing {
                 widgets::mini_eq(buf, mark_x, mark_y, &spectrum, &app.theme);
@@ -201,7 +211,7 @@ fn track_table(app: &mut App, buf: &mut Buffer, area: Rect, tracks: &[Track], he
                 put(buf, area.x + c.album.0, ry, al, c.album.1, fg(p.faint));
                 markers(app, buf, area.x + c.album.0, ry + 1, c.album.1, tr);
             } else {
-                markers(app, buf, area.x + c.dur - 14, ry + 1, 10, tr);
+                markers(app, buf, (area.x + c.dur).saturating_sub(14), ry + 1, 10, tr);
             }
         } else {
             put(buf, area.x + c.artist.0, ry, &tr.artist_line(), c.artist.1, fg(p.muted));
@@ -239,12 +249,12 @@ fn skeleton(app: &App, buf: &mut Buffer, area: Rect, rows: u16) {
                     cell(buf, area.x + dx, y + dy, '█', app.theme.pal.skeleton);
                 }
             }
-            let cols1 = [c.title, c.album, (c.dur - 4, 4)];
+            let cols1 = [c.title, c.album, (c.dur.saturating_sub(4), 4)];
             let cols2 = [(c.title.0, c.title.1 * 2 / 3)];
             widgets::skeleton_row(buf, area.x, y, area.width, &cols1, r as usize, app.t, &app.theme);
             widgets::skeleton_row(buf, area.x, y + 1, area.width, &cols2, r as usize + 3, app.t, &app.theme);
         } else {
-            let cols = [(1, 2), c.title, c.artist, c.album, (c.dur - 4, 4)];
+            let cols = [(1, 2), c.title, c.artist, c.album, (c.dur.saturating_sub(4), 4)];
             widgets::skeleton_row(buf, area.x, y, area.width, &cols, r as usize, app.t, &app.theme);
         }
     }
@@ -313,7 +323,13 @@ pub fn playlists(app: &mut App, buf: &mut Buffer, main: Rect) {
         let s = sel_strength(&ls, i, app.t);
         if s > 0.02 {
             let k = if focus { s } else { s * 0.45 };
-            widgets::selection(buf, Rect::new(body.x - 1, ry, body.width + 2, 2), k, focus, &app.theme);
+            widgets::selection(
+                buf,
+                Rect::new(body.x.saturating_sub(1), ry, body.width + 2, 2),
+                k,
+                focus,
+                &app.theme,
+            );
         }
         super::thumb(app, buf, Rect::new(body.x, ry, 4, 2), pl.cover_url.as_deref());
         let tx = body.x + 6;
@@ -483,7 +499,7 @@ pub fn lyrics_body(app: &App, buf: &mut Buffer, body: Rect, centered: bool) {
             put_center(buf, body, y, &text::truncate(text_s, body.width as usize), style);
         } else {
             if lyr.synced && cur == Some(i) {
-                cell(buf, body.x - 2, y, '▌', hot);
+                cell(buf, body.x.saturating_sub(2), y, '▌', hot);
             }
             put(buf, body.x, y, text_s, body.width, style);
         }
@@ -493,9 +509,9 @@ pub fn lyrics_body(app: &App, buf: &mut Buffer, body: Rect, centered: bool) {
     {
         let s = format!("// текст: {src}");
         if centered {
-            put_center(buf, body, body.bottom() - 1, &s, fg(p.line.mix(p.faint, 0.6)));
+            put_center(buf, body, body.bottom().saturating_sub(1), &s, fg(p.line.mix(p.faint, 0.6)));
         } else {
-            put(buf, body.x, body.bottom() - 1, &s, body.width, fg(p.line.mix(p.faint, 0.6)));
+            put(buf, body.x, body.bottom().saturating_sub(1), &s, body.width, fg(p.line.mix(p.faint, 0.6)));
         }
     }
 }
@@ -598,7 +614,13 @@ pub fn search(app: &mut App, buf: &mut Buffer, main: Rect) {
         let y = body.y + (yo - off);
         let s = sel_strength(&ls, i, app.t);
         if s > 0.02 && focus {
-            widgets::selection(buf, Rect::new(body.x - 1, y, body.width + 2, rh), s, true, &app.theme);
+            widgets::selection(
+                buf,
+                Rect::new(body.x.saturating_sub(1), y, body.width + 2, rh),
+                s,
+                true,
+                &app.theme,
+            );
         }
         let sel = focus && i == ls.sel;
         let main_st = if sel { bold(p.text) } else { fg(p.text) };

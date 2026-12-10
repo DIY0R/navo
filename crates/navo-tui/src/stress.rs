@@ -9,12 +9,12 @@
 use crate::app::AppEvent;
 use crate::snapshot::{Scene, SnapshotOptions, snapshot_app};
 use navo_core::config::Density;
-use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 use ratatui::layout::Rect;
+use ratatui::{Terminal, TerminalOptions, Viewport};
 
 struct Rng(u64);
 
@@ -85,12 +85,14 @@ fn run(seed: u64, sixel: bool, density: Density, steps: usize) {
     let mut rng = Rng(seed);
     let opts = SnapshotOptions { density, sixel, ..Default::default() };
     let mut app = snapshot_app(Scene::Home, opts);
-    let mut term = match Terminal::new(CrosstermBackend::new(std::io::sink())) {
+    let (mut w, mut h) = (120u16, 36u16);
+    // A fixed viewport: the terminal never asks the (absent) tty for its size,
+    // so the test also runs without a terminal (CI, nohup).
+    let options = TerminalOptions { viewport: Viewport::Fixed(Rect::new(0, 0, w, h)) };
+    let mut term = match Terminal::with_options(CrosstermBackend::new(std::io::sink()), options) {
         Ok(t) => t,
         Err(e) => panic!("terminal: {e}"),
     };
-    let (mut w, mut h) = (120u16, 36u16);
-    let _ = term.resize(Rect::new(0, 0, w, h));
     let mut t = app.t;
     for step in 0..steps {
         if rng.below(25) == 0 {
