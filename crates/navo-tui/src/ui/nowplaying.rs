@@ -42,7 +42,13 @@ fn rain(app: &App, buf: &mut Buffer, area: Rect) {
 pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
     let p = app.theme.pal;
     // rain only behind the content block, never over the visualizer/progress/controls
-    let bottom_zone = 6 + if area.height >= 32 { 6 } else if area.height >= 24 { 4 } else { 0 };
+    let bottom_zone = 6 + if area.height >= 32 {
+        6
+    } else if area.height >= 24 {
+        4
+    } else {
+        0
+    };
     rain(app, buf, Rect::new(area.x, area.y, area.width, area.height.saturating_sub(bottom_zone)));
     let x0 = area.x + 4;
     let right = area.right().saturating_sub(4);
