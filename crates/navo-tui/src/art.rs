@@ -9,7 +9,7 @@ use ratatui::style::Color;
 use ratatui_image::Resize;
 use ratatui_image::picker::{Picker, ProtocolType};
 use ratatui_image::protocol::Protocol;
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -111,10 +111,18 @@ pub struct Pixels {
     pub px: Vec<Rgb>,
 }
 
+/// A cache slot: the entry plus the last frame-tick it was asked for (the
+/// eviction order). A counter instead of a `VecDeque` keeps `want` O(1) —
+/// it is called for every visible thumbnail on every frame.
+struct Slot {
+    entry: Entry,
+    stamp: u64,
+}
+
 #[derive(Default)]
 pub struct CoverStore {
-    entries: HashMap<String, Entry>,
-    lru: VecDeque<String>,
+    entries: HashMap<String, Slot>,
+    clock: u64,
     scaled: HashMap<(String, u16, u16), Arc<Pixels>>,
     sixel: HashMap<(String, u16, u16), Protocol>,
     sixel_pending: std::collections::HashSet<(String, u16, u16)>,
@@ -123,43 +131,41 @@ pub struct CoverStore {
 impl CoverStore {
     pub fn ready(&self, url: &str) -> Option<Arc<Cover>> {
         match self.entries.get(url) {
-            Some(Entry::Ready(c)) => Some(c.clone()),
+            Some(Slot { entry: Entry::Ready(c), .. }) => Some(c.clone()),
             _ => None,
         }
     }
     /// True when the caller should start loading `url`.
     pub fn want(&mut self, url: &str) -> bool {
-        if self.entries.contains_key(url) {
-            self.touch(url);
+        self.clock += 1;
+        let stamp = self.clock;
+        if let Some(slot) = self.entries.get_mut(url) {
+            slot.stamp = stamp;
             return false;
         }
-        self.entries.insert(url.to_string(), Entry::Loading);
+        self.entries.insert(url.to_string(), Slot { entry: Entry::Loading, stamp });
         true
     }
-    fn touch(&mut self, url: &str) {
-        if let Some(i) = self.lru.iter().position(|u| u == url)
-            && let Some(u) = self.lru.remove(i)
-        {
-            self.lru.push_back(u);
-        }
-    }
     pub fn insert(&mut self, url: String, res: Result<Cover, String>) {
+        self.clock += 1;
+        let stamp = self.clock;
         match res {
             Ok(c) => {
-                self.entries.insert(url.clone(), Entry::Ready(Arc::new(c)));
-                self.lru.retain(|u| u != &url);
-                self.lru.push_back(url);
-                while self.lru.len() > LRU_CAP {
-                    if let Some(old) = self.lru.pop_front() {
-                        self.entries.remove(&old);
-                        self.scaled.retain(|k, _| k.0 != old);
-                        self.sixel.retain(|k, _| k.0 != old);
-                    }
+                self.entries.insert(url, Slot { entry: Entry::Ready(Arc::new(c)), stamp });
+                while self.entries.len() > LRU_CAP {
+                    // evict the least recently wanted cover
+                    let Some(old) = self.entries.iter().min_by_key(|(_, s)| s.stamp).map(|(u, _)| u.clone())
+                    else {
+                        break;
+                    };
+                    self.entries.remove(&old);
+                    self.scaled.retain(|k, _| k.0 != old);
+                    self.sixel.retain(|k, _| k.0 != old);
                 }
             }
             Err(e) => {
                 tracing::debug!(%url, error = %e, "cover failed");
-                self.entries.insert(url, Entry::Failed);
+                self.entries.insert(url, Slot { entry: Entry::Failed, stamp });
             }
         }
     }

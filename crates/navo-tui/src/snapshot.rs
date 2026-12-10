@@ -2,7 +2,7 @@
 
 use crate::app::{App, ListKey, ListState, Load, LoginUi, Pane, View};
 use crate::demo::{self, data};
-use navo_core::config::Config;
+use navo_core::config::{Config, Density, UiTheme};
 use navo_core::{
     AuthState, PlayState, PlaybackSource, PlayerControl, PlayerEvent, PlayerSnapshot, Provider, ProviderKind,
     QueueOrigin, StreamInfo, Track,
@@ -25,10 +25,11 @@ pub enum Scene {
     Wave,
     Queue,
     Help,
+    Boot,
 }
 
 impl Scene {
-    pub const ALL: [Scene; 8] = [
+    pub const ALL: [Scene; 9] = [
         Scene::Home,
         Scene::Search,
         Scene::Lyrics,
@@ -37,6 +38,7 @@ impl Scene {
         Scene::Wave,
         Scene::Queue,
         Scene::Help,
+        Scene::Boot,
     ];
     /// CLI id: `home`, `now-playing` …
     pub fn id(self) -> &'static str {
@@ -49,6 +51,7 @@ impl Scene {
             Scene::Wave => "wave",
             Scene::Queue => "queue",
             Scene::Help => "help",
+            Scene::Boot => "boot",
         }
     }
 }
@@ -95,8 +98,29 @@ fn find(tracks: &[Track], id: &str) -> usize {
     tracks.iter().position(|t| t.id == id).unwrap_or(0)
 }
 
+/// Knobs for [`render_snapshot_with`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SnapshotOptions {
+    pub theme: UiTheme,
+    pub density: Density,
+}
+
 /// Render a scene of the demo at a fixed moment. Same input → same buffer.
 pub fn render_snapshot(scene: Scene, width: u16, height: u16) -> Buffer {
+    render_snapshot_with(scene, width, height, SnapshotOptions::default())
+}
+
+/// [`render_snapshot`] with a theme / density choice.
+pub fn render_snapshot_with(scene: Scene, width: u16, height: u16, opts: SnapshotOptions) -> Buffer {
+    let mut buf = Buffer::empty(Rect::new(0, 0, width, height));
+    let mut app = snapshot_app(scene, opts);
+    crate::ui::draw(&mut app, &mut buf);
+    buf
+}
+
+/// The demo [`App`] of a scene, ready to draw (also used by tests that look
+/// at the mouse hit areas).
+pub(crate) fn snapshot_app(scene: Scene, opts: SnapshotOptions) -> App {
     let kinds = [ProviderKind::Yandex, ProviderKind::Spotify];
     let providers: Vec<Arc<dyn Provider>> = vec![
         Arc::new(demo::DemoProvider::new(kinds[0], true)),
@@ -104,6 +128,8 @@ pub fn render_snapshot(scene: Scene, width: u16, height: u16) -> Buffer {
     ];
     let mut config = Config::default();
     config.ui.transparent = true;
+    config.ui.theme = opts.theme;
+    config.ui.density = opts.density;
     let kind = kinds[0];
     let liked = data::liked(kind);
 
@@ -139,12 +165,13 @@ pub fn render_snapshot(scene: Scene, width: u16, height: u16) -> Buffer {
         App::new(providers, player.clone(), Arc::new(navo_core::platform::NoPlatform), config, None, None);
     app.art = crate::app::ArtKind::Blocks;
     app.t = T;
+    app.audio_device = Some("WASAPI · Realtek(R) Audio".into());
 
     // provider state as if everything had loaded
     {
         let p = &mut app.providers[0];
         p.auth = Some(AuthState::LoggedIn(demo::profile()));
-        p.lists.insert(ListKey::Liked, Load::Ready(liked.clone()));
+        p.lists.insert(ListKey::Liked, Load::Ready(std::sync::Arc::new(liked.clone())));
         p.titles.insert(ListKey::Liked, "Любимое".into());
         p.playlists = Load::Ready(data::playlists(kind));
         app.providers[1].auth = Some(AuthState::LoggedOut);
@@ -155,14 +182,22 @@ pub fn render_snapshot(scene: Scene, width: u16, height: u16) -> Buffer {
         if let Some(u) = t.cover_url.clone() {
             app.request_cover(&u);
             if let Some(a) = app.covers.ready(&u).and_then(|c| c.accent) {
-                app.theme = crate::theme::Theme::new(a, true);
+                let pal = app.theme.pal;
+                let a = if pal.is_neon() { crate::theme::neonize(a, pal.bg_assumed) } else { a };
+                app.theme = crate::theme::Theme::with_palette(pal, a, true, app.theme.animations);
             }
         }
-        app.lyrics.insert(t.key(), Load::Ready(data::lyrics(&t.id)));
+        app.lyrics.insert(t.key(), Load::Ready(data::lyrics(&t.id).map(std::sync::Arc::new)));
     }
     app.snap = snap.clone();
     app.pos = snap.position;
     demo::synth_spectrum(12.37, &mut app.spectrum);
+    let mut peaks = app.spectrum.clone();
+    for (i, p) in peaks.iter_mut().enumerate() {
+        *p = (*p + 0.12 + 0.08 * ((i as f32) * 0.7).sin().abs()).min(1.0);
+    }
+    app.peaks = peaks;
+    app.level = 0.6;
     if let Some(Some(idx)) =
         current.as_ref().and_then(|t| data::lyrics(&t.id)).map(|l| l.line_at(snap.position))
     {
@@ -205,7 +240,8 @@ pub fn render_snapshot(scene: Scene, width: u16, height: u16) -> Buffer {
             app.snap = PlayerSnapshot { volume: 0.7, ..Default::default() };
             app.pos = Duration::ZERO;
             app.spectrum.fill(0.0);
-            app.theme = crate::theme::Theme::new(crate::theme::ACCENT_DEFAULT, true);
+            let pal = app.theme.pal;
+            app.theme = crate::theme::Theme::with_palette(pal, pal.accent, true, app.theme.animations);
         }
         Scene::Wave => {
             app.view = View::Wave;
@@ -217,10 +253,140 @@ pub fn render_snapshot(scene: Scene, width: u16, height: u16) -> Buffer {
             app.side = ListState::at(app.side_index(crate::app::SideItem::Queue));
             app.lists.insert(app.list_key(), ListState::at(3));
         }
+        Scene::Boot => {
+            // 0.78 s into the 0.9 s sequence: wordmark revealed, log lines typing
+            app.boot = Some(T - 0.78);
+        }
     }
     app.focus = Pane::Main;
+    app
+}
 
-    let mut buf = Buffer::empty(Rect::new(0, 0, width, height));
-    crate::ui::draw(&mut app, &mut buf);
-    buf
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::Hit;
+
+    /// Mouse hit areas match what is drawn: rows don't overlap, transport
+    /// sprites are two rows tall, everything is inside the screen.
+    #[test]
+    fn hit_areas_match_the_layout() {
+        for density in [Density::Comfortable, Density::Compact] {
+            let mut app = snapshot_app(Scene::Home, SnapshotOptions { theme: UiTheme::Neon, density });
+            let area = Rect::new(0, 0, 120, 36);
+            let mut buf = Buffer::empty(area);
+            crate::ui::draw(&mut app, &mut buf);
+            let rows: Vec<Rect> =
+                app.hits.iter().filter(|(_, h)| matches!(h, Hit::Row(_))).map(|(r, _)| *r).collect();
+            assert!(rows.len() >= 8, "{density:?}: {} rows", rows.len());
+            let rh = if density == Density::Comfortable { 2 } else { 1 };
+            for (i, r) in rows.iter().enumerate() {
+                assert_eq!(r.height, rh, "{density:?} row {i}");
+                assert!(area.union(*r) == area, "row {i} outside the screen: {r:?}");
+                if let Some(next) = rows.get(i + 1) {
+                    assert_eq!(next.y, r.y + rh, "rows are contiguous");
+                }
+                // the row's text really is on that line
+                let line: String = (r.x..r.right()).map(|x| buf[(x, r.y)].symbol().to_string()).collect();
+                assert!(line.trim().len() > 4, "row {i} is empty: {line:?}");
+            }
+            for want in
+                [Hit::Prev, Hit::Toggle, Hit::Next, Hit::Shuffle, Hit::Repeat, Hit::Progress, Hit::Volume]
+            {
+                let (r, _) = app.hits.iter().find(|(_, h)| *h == want).unwrap_or_else(|| panic!("{want:?}"));
+                assert!(area.union(*r) == area);
+                if matches!(want, Hit::Prev | Hit::Toggle | Hit::Next) {
+                    assert_eq!(r.height, 2, "{want:?} is a two-row sprite");
+                    assert!(r.width >= 3);
+                    // a sprite cell is drawn inside the hit rect
+                    let drawn =
+                        (r.x..r.right()).any(|x| (r.y..r.bottom()).any(|y| buf[(x, y)].symbol() != " "));
+                    assert!(drawn, "{want:?} not drawn");
+                }
+            }
+            // provider tabs and the help keycap are clickable
+            assert!(app.hits.iter().any(|(_, h)| *h == Hit::Provider(1)));
+            assert!(app.hits.iter().any(|(_, h)| *h == Hit::Help));
+        }
+    }
+}
+
+/// `cargo test -p navo-tui --lib bench -- --ignored --nocapture`: draw cost
+/// per frame of the busiest scenes (debug build, no terminal output).
+#[cfg(test)]
+mod bench {
+    use super::*;
+    #[test]
+    #[ignore]
+    fn frame_time() {
+        let variants = [
+            ("home comfortable", Scene::Home, SnapshotOptions::default()),
+            (
+                "home compact",
+                Scene::Home,
+                SnapshotOptions { density: Density::Compact, ..Default::default() },
+            ),
+            ("now playing", Scene::NowPlaying, SnapshotOptions::default()),
+            ("queue", Scene::Queue, SnapshotOptions::default()),
+        ];
+        for (label, scene, opts) in variants {
+            let mut app = snapshot_app(scene, opts);
+            let mut buf = Buffer::empty(Rect::new(0, 0, 120, 36));
+            // warm up: the first frame synthesises the demo covers
+            crate::ui::draw(&mut app, &mut buf);
+            let n = 400;
+            let t0 = std::time::Instant::now();
+            // NAVO_PACED=1 sleeps a frame period between draws, like the real
+            // loop does: the core clocks down and caches cool, which makes a
+            // frame several times more expensive than in a tight loop.
+            let paced = std::env::var_os("NAVO_PACED").is_some();
+            let mut busy = std::time::Duration::ZERO;
+            for i in 0..n {
+                if paced {
+                    std::thread::sleep(std::time::Duration::from_millis(33));
+                }
+                app.t = T + i as f64 / 30.0;
+                let t1 = std::time::Instant::now();
+                crate::ui::draw(&mut app, &mut buf);
+                busy += t1.elapsed();
+            }
+            let _ = t0;
+            eprintln!(
+                "{label}: {:.3} ms/frame{}",
+                busy.as_secs_f64() * 1000.0 / n as f64,
+                if paced { " (paced)" } else { "" }
+            );
+        }
+    }
+
+    /// Whole-frame cost as the runtime pays it: tick + draw + diff + escape
+    /// codes into a sink (no pty).
+    #[test]
+    #[ignore]
+    fn frame_time_terminal() {
+        use ratatui::Terminal;
+        use ratatui::backend::CrosstermBackend;
+        for (label, scene) in [("home", Scene::Home), ("now playing", Scene::NowPlaying)] {
+            let mut app = snapshot_app(scene, SnapshotOptions::default());
+            let mut term = Terminal::new(CrosstermBackend::new(std::io::sink())).unwrap();
+            term.resize(Rect::new(0, 0, 120, 36)).unwrap();
+            term.draw(|f| crate::ui::draw(&mut app, f.buffer_mut())).unwrap();
+            let n = 400;
+            let mut tick = 0.0;
+            let mut draw = 0.0;
+            for i in 0..n {
+                let t0 = std::time::Instant::now();
+                app.tick(T + i as f64 / 30.0);
+                tick += t0.elapsed().as_secs_f64();
+                let t0 = std::time::Instant::now();
+                term.draw(|f| crate::ui::draw(&mut app, f.buffer_mut())).unwrap();
+                draw += t0.elapsed().as_secs_f64();
+            }
+            eprintln!(
+                "{label}: tick {:.3} ms, draw+diff {:.3} ms per frame",
+                tick * 1000.0 / n as f64,
+                draw * 1000.0 / n as f64
+            );
+        }
+    }
 }

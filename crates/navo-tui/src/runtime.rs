@@ -20,6 +20,9 @@ use tokio::sync::mpsc;
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 
+/// Frame rate while nothing moves on screen.
+const IDLE_FPS: f64 = 3.0;
+
 /// Put the terminal back. Idempotent; safe to call from the panic hook.
 fn restore() {
     if ACTIVE.swap(false, Ordering::SeqCst) {
@@ -83,10 +86,11 @@ fn make_picker(forced: bool) -> Option<ratatui_image::picker::Picker> {
 
 pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
     let (tx, mut rx) = mpsc::unbounded_channel::<AppEvent>();
-    let AppContext { providers, player, platform, config, http } = ctx;
+    let AppContext { providers, player, platform, config, http, audio_device } = ctx;
     player.set_volume(config.volume);
     let forced_sixel = config.ui.art == navo_core::config::ArtMode::Sixel;
     let mut app = App::new(providers, player.clone(), platform.clone(), config, Some(http), Some(tx.clone()));
+    app.audio_device = audio_device;
 
     let (mut term, guard) = setup()?;
     if app.art == ArtKind::Sixel {
@@ -143,20 +147,19 @@ pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
     });
 
     app.start();
+    // Adaptive frame rate: full `ui.fps` only while something animates
+    // (playing, boot, decrypt, glitch, eased selection, spinners); otherwise a
+    // few frames per second. Events always redraw immediately.
     let fps = app.config.ui.fps.clamp(10, 60) as f64;
-    let mut frame = tokio::time::interval(Duration::from_secs_f64(1.0 / fps));
-    frame.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let start = Instant::now();
+    let mut next = tokio::time::Instant::now();
     let result: anyhow::Result<()> = loop {
         tokio::select! {
-            _ = frame.tick() => {}
+            _ = tokio::time::sleep_until(next) => {}
             Some(ev) = rx.recv() => {
                 app.on_event(ev);
                 while let Ok(ev) = rx.try_recv() {
                     app.on_event(ev);
-                }
-                if !app.quit {
-                    continue;
                 }
             }
         }
@@ -164,6 +167,8 @@ pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
             break Ok(());
         }
         app.tick(start.elapsed().as_secs_f64());
+        let period = if app.animating() { 1.0 / fps } else { 1.0 / IDLE_FPS };
+        next = tokio::time::Instant::now() + Duration::from_secs_f64(period);
         if app.force_redraw {
             app.force_redraw = false;
             // Sixel is erased by overdraw – clear so images are re-sent
