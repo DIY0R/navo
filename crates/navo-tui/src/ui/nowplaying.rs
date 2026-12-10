@@ -11,16 +11,44 @@ use navo_core::{PlayState, RepeatMode, format_duration};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
+/// Minimum number of blank cells between a rain glyph and any content zone.
+/// A rain cell's Chebyshev distance to every zone is at least
+/// `RAIN_CLEARANCE + 1`, so two clear cells always separate the two.
+pub(crate) const RAIN_CLEARANCE: u16 = 2;
+
+/// A rectangle the now-playing screen draws content into, with a name for
+/// test messages. The rain is masked with these every frame.
+pub(crate) type Zone = (&'static str, Rect);
+
+/// Chebyshev distance from cell `(x, y)` to `r` (0 inside, 1 adjacent).
+pub(crate) fn distance(r: Rect, x: u16, y: u16) -> u16 {
+    let axis = |v: u16, lo: u16, hi: u16| {
+        if v < lo {
+            lo - v
+        } else if v >= hi {
+            v - hi + 1
+        } else {
+            0
+        }
+    };
+    axis(x, r.x, r.right()).max(axis(y, r.y, r.bottom()))
+}
+
+/// Whether `(x, y)` is too close to a content zone for a rain glyph.
+pub(crate) fn masked(zones: &[Zone], x: u16, y: u16) -> bool {
+    zones.iter().any(|&(_, r)| r.width > 0 && r.height > 0 && distance(r, x, y) <= RAIN_CLEARANCE)
+}
+
 /// Side margin of the full-screen layout. Wider when the neon effects are on
 /// so the data rain has room in the margins: the content block starts at
-/// `area.x + margin`, the rain stays in columns `1 ..= margin - 3`, i.e. at
-/// least two cells away from anything drawn.
-fn margin(area: Rect, fx: bool) -> u16 {
+/// `area.x + margin`, the rain stays in columns `1 ..= margin - 3`. On top of
+/// that every rain cell is masked against the content zones of the frame.
+pub(crate) fn margin(area: Rect, fx: bool) -> u16 {
     if fx && area.width >= 100 { 8 } else { 4 }
 }
 
 /// The two rain rectangles (left and right margin), empty when there is no room.
-fn rain_rects(area: Rect, margin: u16) -> [Rect; 2] {
+pub(crate) fn rain_rects(area: Rect, margin: u16) -> [Rect; 2] {
     let w = margin.saturating_sub(3);
     let h = area.height.saturating_sub(3); // keep off the status line
     if margin < 8 || w == 0 || h == 0 {
@@ -48,7 +76,10 @@ fn hash32(mut v: u32) -> u32 {
 /// visible at a time. The glyphs of a drop are fixed for its whole fall (they
 /// are hashed by column, row and drop number), so a still frame reads as
 /// vertical streaks, not as flickering noise. Neon + motion + playing only.
-fn rain(app: &App, buf: &mut Buffer, area: Rect) {
+///
+/// Drawn after the content: a cell is only written when it is blank and more
+/// than [`RAIN_CLEARANCE`] cells away from every zone in `mask`.
+pub(crate) fn rain(app: &App, buf: &mut Buffer, area: Rect, mask: &[Zone]) {
     if !app.theme.fx() || !app.is_playing() || area.width == 0 || area.height == 0 {
         return;
     }
@@ -78,21 +109,33 @@ fn rain(app: &App, buf: &mut Buffer, area: Rect) {
             };
             let g = hash32(seed ^ (y as u32).wrapping_mul(0x0101_0101) ^ drop.wrapping_mul(0x5bd1_e995));
             let ch = RAIN_CHARS[g as usize % RAIN_CHARS.len()];
-            cell(buf, area.x + col, area.y + y as u16, ch, c);
+            let (cx, cy) = (area.x + col, area.y + y as u16);
+            if masked(mask, cx, cy) || buf.cell((cx, cy)).is_none_or(|c| c.symbol() != " ") {
+                continue;
+            }
+            cell(buf, cx, cy, ch, c);
         }
     }
 }
 
 pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
-    let p = app.theme.pal;
     let m = margin(area, app.theme.fx());
+    let zones = draw_content(app, buf, area, m);
     for r in rain_rects(area, m) {
-        rain(app, buf, r);
+        rain(app, buf, r, &zones);
     }
+}
+
+/// Draw everything but the rain and return the content zones (cover, title,
+/// artist line, lyrics / up next, spectrum, progress, controls, header).
+pub(crate) fn draw_content(app: &mut App, buf: &mut Buffer, area: Rect, m: u16) -> Vec<Zone> {
+    let p = app.theme.pal;
+    let mut zones: Vec<Zone> = Vec::with_capacity(10);
     let x0 = area.x + m;
     let right = area.right().saturating_sub(m);
     let w = right.saturating_sub(x0);
     let top = area.y + 1;
+    zones.push(("header", Rect::new(x0, top, w, 1)));
     widgets::section(buf, x0, top, 30, "сейчас играет", &app.theme);
     let cx = put_right(buf, right, top, "[esc]", fg(p.faint));
     if let Some(c) = buf.cell_mut((cx + 1, top)) {
@@ -133,6 +176,7 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
         // clear the rain behind the cover so half blocks sit on a clean background
         widgets::fill(buf, Rect::new(cover_x, content_top, cw, ch), app.theme.bg());
         super::cover(app, buf, Rect::new(cover_x, content_top, cw, ch), url.as_deref(), 3.0);
+        zones.push(("cover", Rect::new(cover_x, content_top, cw, ch)));
     } else {
         ch = 0;
     }
@@ -166,6 +210,11 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
                     put(buf, px, y, &shown, pw, bold(hot));
                     y += 1;
                 }
+                zones.push((
+                    "title",
+                    Rect::new(px, content_top, pw, y.saturating_sub(content_top + 1).max(1)),
+                ));
+                zones.push(("artist", Rect::new(px, y, pw, 1)));
                 let mut parts = vec![(artist.as_str(), fg(p.text))];
                 if !album.is_empty() {
                     parts.push(("  ·  ", fg(p.faint)));
@@ -185,6 +234,11 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
                 y += 2;
                 // right panel: lyrics, or what's next
                 let panel = Rect::new(px, y, pw, content_bottom.saturating_sub(y));
+                // the lyrics marker `▌` sits two cells left of the panel
+                zones.push((
+                    "panel",
+                    Rect::new(px.saturating_sub(2), y, pw + 2, content_bottom.saturating_sub(y)),
+                ));
                 let has_lyrics = matches!(app.current_lyrics(), Some(Load::Ready(Some(l))) if !l.lines.is_empty())
                     || matches!(app.current_lyrics(), Some(Load::Loading));
                 if has_lyrics {
@@ -196,6 +250,8 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
                 let ty = content_top + ch + u16::from(ch > 0);
                 let ta = Rect::new(x0, ty, w, 1);
                 widgets::fill(buf, Rect::new(x0, ty, w, 3), app.theme.bg());
+                zones.push(("title", Rect::new(x0, ty, w, 1)));
+                zones.push(("artist", Rect::new(x0, ty + 1, w, 2)));
                 let pr = app.decrypt_progress();
                 let shown =
                     if pr < 1.0 { text::decrypt(&title, pr, (app.t * 30.0) as u32) } else { title.clone() };
@@ -208,14 +264,9 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
         }
         None => {
             let ty = content_top + ch + u16::from(ch > 0);
-            put(
-                buf,
-                if has_right { cover_x + cw + 6 } else { x0 },
-                ty.min(content_bottom),
-                "ничего не играет",
-                30,
-                fg(p.muted),
-            );
+            let tx = if has_right { cover_x + cw + 6 } else { x0 };
+            put(buf, tx, ty.min(content_bottom), "ничего не играет", 30, fg(p.muted));
+            zones.push(("title", Rect::new(tx, ty.min(content_bottom), 30, 1)));
         }
     }
 
@@ -225,11 +276,15 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
         let peaks = app.peaks.clone();
         let style = app.viz;
         widgets::fill(buf, Rect::new(x0, viz_top, w, viz_h), app.theme.bg());
+        zones.push(("spectrum", Rect::new(x0, viz_top, w, viz_h)));
         widgets::visualizer(buf, Rect::new(x0, viz_top, w, viz_h), &bands, &peaks, style, &app.theme, true);
     }
 
     // progress
     widgets::fill(buf, Rect::new(x0 - 2, prog_y, w + 4, h - prog_y), app.theme.bg());
+    zones.push(("progress", Rect::new(x0 - 2, prog_y, w + 4, 1)));
+    // controls: sprites (2 rows) + key hints, tech info on the left, volume on the right
+    zones.push(("controls", Rect::new(x0, ctl_y, w, 3)));
     let dur = app.duration();
     let el = if track.is_some() { format_duration(app.pos) } else { "—".into() };
     let tot = if track.is_some() && !dur.is_zero() { format_duration(dur) } else { "—".into() };
@@ -314,6 +369,7 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
             put(buf, x0, ctl_y, &tech, 30, fg(p.faint));
         }
     }
+    zones
 }
 
 fn up_next(app: &App, buf: &mut Buffer, r: Rect) {
@@ -365,14 +421,14 @@ mod tests {
     fn rain_is_vertical_streams_in_the_margins() {
         for (w, h) in [(120u16, 36u16), (100, 30), (160, 45)] {
             let area = Rect::new(0, 0, w, h);
-            let mut app = snapshot_app(Scene::NowPlaying, SnapshotOptions::default());
+            let app = snapshot_app(Scene::NowPlaying, SnapshotOptions::default());
             assert!(app.theme.fx() && app.is_playing());
             let m = margin(area, true);
             let (x0, right) = (area.x + m, area.right() - m);
             let mut drops: Vec<(u16, u16, f32)> = Vec::new(); // (x, y, luminance)
             for r in rain_rects(area, m) {
                 let mut buf = Buffer::empty(area);
-                rain(&app, &mut buf, r);
+                rain(&app, &mut buf, r, &[]);
                 for y in 0..h {
                     for x in 0..w {
                         let c = &buf[(x, y)];
@@ -408,12 +464,63 @@ mod tests {
                 }
             }
             assert!(long >= 2, "{w}x{h}: streaks are too short");
-            // the full frame draws nothing else into the rain columns' rows except the rain
-            let mut buf = Buffer::empty(area);
-            crate::ui::draw(&mut app, &mut buf);
-            for &(x, y, _) in &drops {
-                assert_ne!(buf[(x, y)].symbol(), " ", "{w}x{h}: rain cell ({x},{y}) overdrawn");
+        }
+    }
+
+    #[test]
+    fn distance_is_chebyshev() {
+        let r = Rect::new(10, 10, 4, 2); // x 10..=13, y 10..=11
+        assert_eq!(distance(r, 11, 11), 0);
+        assert_eq!(distance(r, 9, 10), 1);
+        assert_eq!(distance(r, 14, 12), 1);
+        assert_eq!(distance(r, 8, 8), 2);
+        assert_eq!(distance(r, 16, 11), 3);
+        assert_eq!(distance(r, 0, 0), 10);
+    }
+
+    /// Over many frames, no glyph outside the content zones may sit within
+    /// [`RAIN_CLEARANCE`] cells of a zone (cover, title, artist, lyrics / up
+    /// next, spectrum, progress, controls, header). The status line is chrome
+    /// of its own and is not checked. Also checks the rain is actually drawn.
+    #[test]
+    fn rain_keeps_its_distance_from_content() {
+        for (w, h) in [(120u16, 36u16), (100, 30), (160, 45)] {
+            let area = Rect::new(0, 0, w, h);
+            let mut app = snapshot_app(Scene::NowPlaying, SnapshotOptions::default());
+            let m = margin(area, app.theme.fx());
+            let mut rain_cells = 0usize;
+            for step in 0..240 {
+                app.t = 3.0 + step as f64 * 0.137;
+                let mut buf = Buffer::empty(area);
+                crate::ui::draw(&mut app, &mut buf);
+                let mut scratch = Buffer::empty(area);
+                let zones = draw_content(&mut app, &mut scratch, area, m);
+                for &(name, r) in &zones {
+                    assert!(r.width > 0 && r.height > 0, "{w}x{h}: empty zone {name}");
+                }
+                for y in 0..h - 1 {
+                    for x in 0..w {
+                        let c = &buf[(x, y)];
+                        if c.symbol() == " " || zones.iter().any(|&(_, r)| distance(r, x, y) == 0) {
+                            continue;
+                        }
+                        let sym = c.symbol().chars().next().unwrap_or(' ');
+                        if RAIN_CHARS.contains(&sym) {
+                            rain_cells += 1;
+                        }
+                        for &(name, r) in &zones {
+                            assert!(
+                                distance(r, x, y) > RAIN_CLEARANCE,
+                                "{w}x{h} t={:.2}: {:?} at ({x},{y}) is {} cell(s) from {name} {r:?}",
+                                app.t,
+                                c.symbol(),
+                                distance(r, x, y)
+                            );
+                        }
+                    }
+                }
             }
+            assert!(rain_cells > 100, "{w}x{h}: rain barely visible ({rain_cells} cells)");
         }
     }
 
