@@ -41,7 +41,7 @@
 
 ## Imkoniyatlar
 
-- **Neon köriniş** — havorang va puşti ranglardagi qoronği HUD: burçakli ingiçka ramkalar, `// bölim` yozuvlari, tugma körsatmalari, Unicode bloklaridan çizilgan piksel ikonkalar va Yandex hamda Spotify belgilari. Emoji va bayroqli nomlar endi maketni buzmaydi. 0.1 dagi sokin köriniş ham qoldi, u bir qator bilan yoqiladi: `theme = "calm"`.
+- **Neon köriniş** — havorang va puşti ranglardagi qoronği HUD: burçakli ingiçka ramkalar, `// bölim` yozuvlari, tugma körsatmalari, Unicode bloklaridan çizilgan piksel ikonkalar va Yandex hamda Spotify belgilari. Emoji va bayroqli nomlar endi maketni buzmaydi. 0.1 dagi osoyişta köriniş ham qoldi, u bir qator bilan yoqiladi: `theme = "calm"`.
 - **Harakat** — haqiqiy audio qurilmangiz va akkauntlaringiz bilan qisqa işga tuşiş ekrani, trek almaşganda nomi «şifrdan oçiladi», ijro etilayotgan qatorda jonli mini ekvalayzer, musiqa bilan birga puls uradigan progress çiziği, tuşuvçi çöqqilar bilan spektr. `animations = false` — hammasi harakatsiz.
 - **Yandex Music** — telefondan kod yoki QR orqali kiriş, «Моя волна» (Mening tölqinim), FLAC formatida lossless, sinxron qöşiq matni.
 - **Spotify** — rasmiy Spotify Soloist dvijogi (tovuş navoning özidan çiqadi) yoki Spotify ilovasini masofadan boşqariş rejimi.

@@ -36,7 +36,7 @@
 <main>
 <section class="hero wrap">
   <h1 class="rise">Music in the terminal. <span>Yandex Music and&nbsp;Spotify in&nbsp;one window.</span></h1>
-  <p class="rise" style="animation-delay:60ms">A player for Windows Terminal: album covers right in the terminal, synced lyrics, media keys. One small exe, written in Rust.</p>
+  <p class="rise" style="animation-delay:60ms">A player for Windows Terminal with a dark neon interface: album covers right in the terminal, a live spectrum, synced lyrics, media keys. One small exe, written in Rust.</p>
   <div class="acts rise" style="animation-delay:120ms">
     <a class="btn lg" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Download for Windows</a>
     <a class="btn lg q" href="install.html">Guide</a>
@@ -52,17 +52,19 @@
 </div>
 
 <div class="shots rise" style="animation-delay:220ms">
+  <figure><img src="screenshots/boot.svg" alt="Start-up screen: navo wordmark, version, audio device and accounts" width="1188" height="790" loading="lazy"><figcaption>Start-up</figcaption></figure>
   <figure><img src="screenshots/now-playing.svg" alt="Now playing: cover, synced lyrics and spectrum" width="1188" height="790" loading="lazy"><figcaption>Now playing</figcaption></figure>
   <figure><img src="screenshots/login.svg" alt="Yandex Music sign-in: QR code and a code for ya.ru/device" width="1188" height="790" loading="lazy"><figcaption>Sign in with a QR code</figcaption></figure>
-  <figure><img src="screenshots/lyrics.svg" alt="Synced lyrics next to the library" width="1188" height="790" loading="lazy"><figcaption>Synced lyrics</figcaption></figure>
 </div>
 
 <section class="sec wrap" id="features">
-  <h2 class="sec-h">Two services. <span>One calm interface.</span></h2>
+  <h2 class="sec-h">Two services. <span>One neon interface.</span></h2>
   <div class="facts">
     <div class="fact"><h3>Yandex Music</h3><div><p>Sign in with a code or a QR from your phone. My Wave, lossless FLAC, synced lyrics.</p><p class="f">Full tracks and lossless need a Yandex Plus subscription.</p></div></div>
     <div class="fact"><h3>Spotify</h3><div><p>The official Spotify Soloist engine — sound comes out of navo. Or remote control of the Spotify app.</p><p class="f">Needs Premium and your own app in Spotify for Developers. <a href="spotify.html">Why and how</a></p></div></div>
-    <div class="fact"><h3>Covers in the terminal</h3><div><p>Sixel in Windows Terminal, coloured blocks in other terminals. The accent colour comes from the cover, with a spectrum at the bottom.</p></div></div>
+    <div class="fact"><h3>Neon look</h3><div><p>A dark HUD in cyan and magenta: thin frames with corner brackets, <code>// section</code> labels, keycap hints, pixel-art icons and the Yandex and Spotify marks drawn with Unicode blocks. Names with emoji or flags no longer break the layout.</p><p class="f">The calm look of 0.1 is one setting away: <code>theme = "calm"</code>. <a href="config.html#all">Settings</a></p></div></div>
+    <div class="fact"><h3>Motion</h3><div><p>A short start-up screen with your real audio device and accounts, a track title that “decrypts” when it changes, a live mini equalizer on the playing row, a progress bar that pulses with the music, a spectrum with falling peaks.</p><p class="f">When nothing moves, navo drops to about 0.5&nbsp;% CPU. <code>animations = false</code> keeps everything still.</p></div></div>
+    <div class="fact"><h3>Covers in the terminal</h3><div><p>Sixel in Windows Terminal in the player and the full-screen view, coloured blocks in other terminals, and a small cover in every row of a track list. The accent colour comes from the cover.</p><p class="f">Rows are two lines by default; <kbd>d</kbd> switches to one line.</p></div></div>
     <div class="fact"><h3>Part of Windows</h3><div><p>Media keys and the volume flyout with the track title, a toast on track change, Discord status.</p><p class="f">Tokens are stored in Windows Credential Manager.</p></div></div>
   </div>
 </section>
@@ -86,12 +88,12 @@
         <p>Downloads and installs the latest release. Then open a new terminal window and type <code>navo</code>.</p>
       </div>
       <div id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
-        <div class="code"><pre><code>navo-setup-0.1.0-x64.exe</code></pre></div>
+        <div class="code"><pre><code>navo-setup-0.2.0-x64.exe</code></pre></div>
         <p>A Start menu shortcut, <code>navo</code> on PATH and a “navo” profile in Windows Terminal. With the shortcut, Windows shows the right name for navo in the volume flyout and in toasts.</p>
         <p><a href="https://github.com/DIY0R/navo/releases/latest">Open the latest release</a></p>
       </div>
       <div id="p-zip" role="tabpanel" aria-labelledby="t-zip" hidden>
-        <div class="code"><pre><code>navo-0.1.0-x86_64-pc-windows-msvc.zip</code></pre></div>
+        <div class="code"><pre><code>navo-0.2.0-x86_64-pc-windows-msvc.zip</code></pre></div>
         <p>Unpack anywhere and run <code>navo.exe</code> from Windows Terminal. Nothing is installed. The release also has a Linux tarball and <code>SHA256SUMS.txt</code>.</p>
       </div>
       <div id="p-src" role="tabpanel" aria-labelledby="t-src" hidden>

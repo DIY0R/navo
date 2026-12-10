@@ -48,7 +48,7 @@
 <p>Hozirça dastur interfeysi faqat rus tilida.</p>
 
 <h2 id="installer">Örnatuvçi</h2>
-<p><a href="https://github.com/DIY0R/navo/releases/latest">Reliz sahifasidan</a> <code>navo-setup-0.1.0-x64.exe</code> faylini yuklab oling va işga tuşiring. navo faqat sizning foydalanuvçingiz uçun, <code>%LOCALAPPDATA%\Programs\navo</code> papkasiga örnatiladi; administrator huquqlari kerak emas.</p>
+<p><a href="https://github.com/DIY0R/navo/releases/latest">Reliz sahifasidan</a> <code>navo-setup-0.2.0-x64.exe</code> faylini yuklab oling va işga tuşiring. navo faqat sizning foydalanuvçingiz uçun, <code>%LOCALAPPDATA%\Programs\navo</code> papkasiga örnatiladi; administrator huquqlari kerak emas.</p>
 <p>Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi:</p>
 <ul>
   <li><b>navoni PATHga qöşiş</b> — <code>navo</code> buyruği terminalning har qanday yangi oynasida işlaydi;</li>
@@ -63,7 +63,7 @@
 <p>Buyruq sönggi relizdan Windows uçun ZIPni yuklab oladi, uni <code>SHA256SUMS.txt</code> bilan soliştiradi va örnatuvçi kabi örnatadi: <code>%LOCALAPPDATA%\Programs\navo</code> papkasiga, «Pusk» menyusida yorliq, PATHda <code>navo</code> va Windows Terminal profili bilan. Iş stolida yorliq va «Sozlamalar» → «Ilovalar»da yozuv yaratilmaydi. Işga tuşiriştan oldin <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1">install.ps1</a> ni oçib, u nima qilişini öqib çiqişingiz mumkin.</p>
 
 <h2 id="zip">ZIP arxiv</h2>
-<p>Heç nima örnatgingiz kelmasa: <code>navo-0.1.0-x86_64-pc-windows-msvc.zip</code> ni yuklab oling, arxivdan çiqaring va <code>navo.exe</code> ni Windows Terminaldan işga tuşiring.</p>
+<p>Heç nima örnatgingiz kelmasa: <code>navo-0.2.0-x86_64-pc-windows-msvc.zip</code> ni yuklab oling, arxivdan çiqaring va <code>navo.exe</code> ni Windows Terminaldan işga tuşiring.</p>
 <p>Fayl töliq yuklanganini xuddi şu relizdagi <code>SHA256SUMS.txt</code> orqali tekşiriş mumkin:</p>
 <div class="code"><pre><code>Get-FileHash .\navo-*-x86_64-pc-windows-msvc.zip -Algorithm SHA256</code></pre></div>
 <p>Xeş <code>SHA256SUMS.txt</code> dagi şu fayl qatori bilan mos kelişi kerak.</p>
@@ -75,7 +75,7 @@ cd navo
 cargo build --release -p navo</code></pre></div>
 <p>Tayyor fayl: <code>target\release\navo.exe</code>.</p>
 <h3>Linux</h3>
-<p>Asosiy platforma — Windows, lekin navo Linuxda ham yiğiladi va işlaydi. Relizda tayyor arxiv bor: <code>navo-0.1.0-x86_64-unknown-linux-gnu.tar.gz</code>. Yiğiş uçun ALSA va OpenSSL sarlavha fayllari kerak:</p>
+<p>Asosiy platforma — Windows, lekin navo Linuxda ham yiğiladi va işlaydi. Relizda tayyor arxiv bor: <code>navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz</code>. Yiğiş uçun ALSA va OpenSSL sarlavha fayllari kerak:</p>
 <div class="code"><pre><code><span class="c"># Debian, Ubuntu</span>
 sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pre></div>
 <p>U yerda Windows media tugmalari va bildirişlari yöq; tokenlar 0600 huquqli faylda saqlanadi.</p>
