@@ -200,7 +200,7 @@ async fn main() -> anyhow::Result<()> {
         Some(Command::Screenshot { scene, width, height, out, theme, density }) => {
             let w = width.clamp(20, 400);
             let h = height.clamp(8, 200);
-            let opts = navo_tui::SnapshotOptions { theme, density };
+            let opts = navo_tui::SnapshotOptions { theme, density, ..Default::default() };
             let buf = navo_tui::render_snapshot_with(scene, w, h, opts);
             let svg = navo_tui::buffer_to_svg(&buf, &SvgOptions::default());
             if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {

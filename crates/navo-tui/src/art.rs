@@ -17,6 +17,9 @@ use std::sync::Arc;
 const MAX_SIDE: u32 = 512;
 /// Decoded covers kept in the LRU.
 const LRU_CAP: usize = 48;
+/// Encoded Sixel protocols kept (player cover + full-screen cover + a few
+/// screens of list thumbnails; a thumbnail is a couple of KB).
+const SIXEL_CAP: usize = 160;
 
 /// A decoded cover.
 #[derive(Debug)]
@@ -124,7 +127,8 @@ pub struct CoverStore {
     entries: HashMap<String, Slot>,
     clock: u64,
     scaled: HashMap<(String, u16, u16), Arc<Pixels>>,
-    sixel: HashMap<(String, u16, u16), Protocol>,
+    /// Encoded Sixel protocols with the frame-tick they were last drawn at.
+    sixel: HashMap<(String, u16, u16), (Protocol, u64)>,
     sixel_pending: std::collections::HashSet<(String, u16, u16)>,
 }
 
@@ -188,8 +192,13 @@ impl CoverStore {
     }
 
     /// A ready Sixel protocol for this cover at this cell size, if encoded.
-    pub fn sixel(&self, url: &str, w: u16, h: u16) -> Option<&Protocol> {
-        self.sixel.get(&(url.to_string(), w, h))
+    /// Marks it as recently used.
+    pub fn sixel(&mut self, url: &str, w: u16, h: u16) -> Option<&Protocol> {
+        self.clock += 1;
+        let stamp = self.clock;
+        let (p, s) = self.sixel.get_mut(&(url.to_string(), w, h))?;
+        *s = stamp;
+        Some(p)
     }
     /// Mark a Sixel encode as started; returns false if already pending/done.
     pub fn sixel_begin(&mut self, url: &str, w: u16, h: u16) -> bool {
@@ -203,10 +212,17 @@ impl CoverStore {
         let key = (url, w, h);
         self.sixel_pending.remove(&key);
         if let Some(p) = p {
-            if self.sixel.len() > 16 {
-                self.sixel.clear();
+            self.clock += 1;
+            let stamp = self.clock;
+            self.sixel.insert(key, (p, stamp));
+            // evict the least recently drawn protocols one at a time: clearing
+            // everything would flip every visible image back to half blocks
+            while self.sixel.len() > SIXEL_CAP {
+                let Some(old) = self.sixel.iter().min_by_key(|(_, (_, s))| *s).map(|(k, _)| k.clone()) else {
+                    break;
+                };
+                self.sixel.remove(&old);
             }
-            self.sixel.insert(key, p);
         }
     }
 }

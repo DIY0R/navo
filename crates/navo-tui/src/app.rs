@@ -677,13 +677,21 @@ impl App {
         self.spawn(async move { AppEvent::Cover(u.clone(), art::load(u, http).await) });
     }
 
-    /// Start a Sixel encode for `url` at `w`×`h` cells, if needed.
+    /// Start a Sixel encode for `url` at `w`×`h` cells, if needed. Runs on
+    /// the blocking pool; the result arrives as [`AppEvent::Sixel`] and the
+    /// image is drawn from the next frame on (half blocks until then).
     pub fn request_sixel(&mut self, url: &str, w: u16, h: u16) {
         let (Some(picker), Some(cover)) = (self.picker.clone(), self.covers.ready(url)) else { return };
-        if self.tx.is_none() || !self.covers.sixel_begin(url, w, h) {
+        if !self.covers.sixel_begin(url, w, h) {
             return;
         }
         let u = url.to_string();
+        if self.tx.is_none() {
+            // snapshot / test mode: encode right away
+            let p = art::encode_sixel(&picker, &cover, w, h);
+            self.covers.sixel_done(u, w, h, p);
+            return;
+        }
         self.spawn(async move {
             let p = tokio::task::spawn_blocking(move || art::encode_sixel(&picker, &cover, w, h))
                 .await

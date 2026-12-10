@@ -321,6 +321,29 @@ fn sidebar(app: &mut App, buf: &mut Buffer, r: Rect) {
 
 // ---------------------------------------------------------------- covers
 
+/// Render an encoded Sixel protocol into `area`.
+///
+/// ratatui-image marks the top-left cell with the whole escape sequence as its
+/// symbol (`ForcedWidth(1)`) and every other cell of the image `Skip`. Both
+/// differ from any ordinary cell in `Buffer::diff`, so whenever an image cell
+/// turns into text or background the terminal gets a write for it (Windows
+/// Terminal erases the image pixels under a written cell), and when a
+/// *different* image lands on the same cells the changed anchor re-sends it.
+/// The anchor's style is pinned to the plain background so a moving selection
+/// ramp under a row never re-sends an unchanged thumbnail.
+fn sixel_image(
+    buf: &mut Buffer,
+    area: Rect,
+    proto: &ratatui_image::protocol::Protocol,
+    bg: ratatui::style::Color,
+) {
+    ratatui::widgets::Widget::render(ratatui_image::Image::new(proto), area, buf);
+    if let Some(c) = buf.cell_mut((area.x, area.y)) {
+        c.set_fg(ratatui::style::Color::Reset).set_bg(bg);
+        c.modifier = ratatui::style::Modifier::empty();
+    }
+}
+
 /// Draw a cover into `area` (Sixel when available, else half blocks).
 pub fn cover(app: &mut App, buf: &mut Buffer, area: Rect, url: Option<&str>, radius: f32) {
     if area.width == 0 || area.height == 0 || app.art == ArtKind::Off {
@@ -334,11 +357,12 @@ pub fn cover(app: &mut App, buf: &mut Buffer, area: Rect, url: Option<&str>, rad
     };
     app.request_cover(url);
     if app.art == ArtKind::Sixel && !app.help {
+        // request first: in snapshot mode the encode is synchronous
+        app.request_sixel(url, area.width, area.height);
         if let Some(proto) = app.covers.sixel(url, area.width, area.height) {
-            ratatui::widgets::Widget::render(ratatui_image::Image::new(proto), area, buf);
+            sixel_image(buf, area, proto, bg);
             return;
         }
-        app.request_sixel(url, area.width, area.height);
     }
     match app.covers.pixels(url, area.width, area.height * 2) {
         Some(px) => art::draw_halfblocks(buf, area, &px, radius, bg),
@@ -346,8 +370,14 @@ pub fn cover(app: &mut App, buf: &mut Buffer, area: Rect, url: Option<&str>, rad
     }
 }
 
-/// Small list thumbnail: always half blocks (Sixel pixels would survive
-/// scrolling in Windows Terminal and leave ghosts), only for visible rows.
+/// Small list thumbnail (4×2 cells): the real cover as Sixel when the picker
+/// is active, half blocks otherwise and while the Sixel is still encoding.
+/// Only called for visible rows; encoding is cached per (url, w, h).
+///
+/// With the help overlay open the thumbnails fall back to half blocks, like
+/// the big covers: the overlay's cells get written (erasing image pixels under
+/// them) and closing it goes through `force_redraw`, which re-sends every
+/// image.
 pub fn thumb(app: &mut App, buf: &mut Buffer, area: Rect, url: Option<&str>) {
     if area.width == 0 || area.height == 0 || app.art == ArtKind::Off {
         return;
@@ -359,6 +389,14 @@ pub fn thumb(app: &mut App, buf: &mut Buffer, area: Rect, url: Option<&str>) {
         return;
     };
     app.request_cover(url);
+    if app.art == ArtKind::Sixel && !app.help {
+        // request first: in snapshot mode the encode is synchronous
+        app.request_sixel(url, area.width, area.height);
+        if let Some(proto) = app.covers.sixel(url, area.width, area.height) {
+            sixel_image(buf, area, proto, bg);
+            return;
+        }
+    }
     match app.covers.pixels(url, area.width, area.height * 2) {
         Some(px) => art::draw_halfblocks(buf, area, &px, 0.0, bg),
         None => art::draw_placeholder(buf, area, 0.0, bg, skel),

@@ -138,9 +138,9 @@ fn safe_char(c: char) -> bool {
 #[test]
 fn every_scene_uses_only_text_font_symbols() {
     let variants = [
-        SnapshotOptions { theme: UiTheme::Neon, density: Density::Comfortable },
-        SnapshotOptions { theme: UiTheme::Neon, density: Density::Compact },
-        SnapshotOptions { theme: UiTheme::Calm, density: Density::Comfortable },
+        SnapshotOptions { theme: UiTheme::Neon, density: Density::Comfortable, ..Default::default() },
+        SnapshotOptions { theme: UiTheme::Neon, density: Density::Compact, ..Default::default() },
+        SnapshotOptions { theme: UiTheme::Calm, density: Density::Comfortable, ..Default::default() },
     ];
     for (scene, opts) in Scene::ALL.iter().flat_map(|s| variants.iter().map(move |o| (*s, *o))) {
         for (w, h) in [(120, 36), (100, 30), (80, 24), (60, 18)] {

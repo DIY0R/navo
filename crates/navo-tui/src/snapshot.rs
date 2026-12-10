@@ -103,6 +103,9 @@ fn find(tracks: &[Track], id: &str) -> usize {
 pub struct SnapshotOptions {
     pub theme: UiTheme,
     pub density: Density,
+    /// Encode covers as Sixel (assuming a 10×20 px font) instead of half blocks.
+    /// Only for tests: the SVG renderer cannot draw escape sequences.
+    pub sixel: bool,
 }
 
 /// Render a scene of the demo at a fixed moment. Same input → same buffer.
@@ -164,6 +167,14 @@ pub(crate) fn snapshot_app(scene: Scene, opts: SnapshotOptions) -> App {
     let mut app =
         App::new(providers, player.clone(), Arc::new(navo_core::platform::NoPlatform), config, None, None);
     app.art = crate::app::ArtKind::Blocks;
+    if opts.sixel {
+        use ratatui_image::picker::{Picker, ProtocolType};
+        // `halfblocks()` assumes a 10×20 px font; a 4×2-cell thumbnail is 40×40 px
+        let mut picker = Picker::halfblocks();
+        picker.set_protocol_type(ProtocolType::Sixel);
+        app.picker = Some(picker);
+        app.art = crate::app::ArtKind::Sixel;
+    }
     app.t = T;
     app.audio_device = Some("WASAPI · Realtek(R) Audio".into());
 
@@ -265,14 +276,167 @@ pub(crate) fn snapshot_app(scene: Scene, opts: SnapshotOptions) -> App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::Hit;
+    use crate::app::{AppEvent, Hit};
+    use ratatui::buffer::CellDiffOption;
+    use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
+    use std::collections::BTreeSet;
+
+    fn key(app: &mut App, code: KeyCode) {
+        app.on_event(AppEvent::Term(Event::Key(KeyEvent::new(code, KeyModifiers::NONE))));
+    }
+
+    /// One frame the way the runtime produces it: a fresh (reset) buffer,
+    /// the clock a second later so every easing has settled.
+    fn frame(app: &mut App, area: Rect) -> Buffer {
+        let mut buf = Buffer::empty(area);
+        app.t += 1.0;
+        crate::ui::draw(app, &mut buf);
+        buf
+    }
+
+    /// Cells that belong to a Sixel image: the anchor (`ForcedWidth`) and the
+    /// covered cells (`Skip`).
+    fn image_cells(buf: &Buffer) -> BTreeSet<(u16, u16)> {
+        let mut out = BTreeSet::new();
+        for y in buf.area.top()..buf.area.bottom() {
+            for x in buf.area.left()..buf.area.right() {
+                if buf[(x, y)].diff_option != CellDiffOption::None {
+                    out.insert((x, y));
+                }
+            }
+        }
+        out
+    }
+
+    fn anchors(buf: &Buffer) -> Vec<(u16, u16)> {
+        image_cells(buf)
+            .into_iter()
+            .filter(|&(x, y)| matches!(buf[(x, y)].diff_option, CellDiffOption::ForcedWidth(_)))
+            .collect()
+    }
+
+    /// The rectangles the images in `buf` cover: from each anchor, the run of
+    /// skipped cells to the right and the run of skipped anchor-column cells
+    /// below (a thumbnail directly under another starts with its own anchor,
+    /// so the run stops there).
+    fn image_rects(buf: &Buffer) -> Vec<Rect> {
+        let is_skip =
+            |x: u16, y: u16| buf.cell((x, y)).is_some_and(|c| matches!(c.diff_option, CellDiffOption::Skip));
+        anchors(&buf)
+            .into_iter()
+            .map(|(ax, ay)| {
+                let w = 1 + (ax + 1..buf.area.right()).take_while(|&x| is_skip(x, ay)).count() as u16;
+                let h = 1 + (ay + 1..buf.area.bottom()).take_while(|&y| is_skip(ax, y)).count() as u16;
+                Rect::new(ax, ay, w, h)
+            })
+            .collect()
+    }
+
+    /// Sixel thumbnails never leave stale pixels: every cell that was part
+    /// of an image in frame N and is not in frame N+1 is in the diff the
+    /// terminal receives (so Windows Terminal erases the pixels), an image
+    /// that stays put is not re-sent, and a different image on the same
+    /// cells is.
+    #[test]
+    fn sixel_cells_are_written_when_they_stop_being_images() {
+        let area = Rect::new(0, 0, 120, 36);
+        let opts = SnapshotOptions { sixel: true, ..Default::default() };
+        let mut app = snapshot_app(Scene::Home, opts);
+        let mut prev = frame(&mut app, area);
+        let anchors0 = anchors(&prev);
+        // player-bar cover + a screen of thumbnails, all as Sixel
+        assert!(anchors0.len() >= 9, "{} images in the first frame", anchors0.len());
+        let steps: Vec<(&str, Vec<KeyCode>)> = vec![
+            ("down", vec![KeyCode::Char('j')]),
+            ("down x3", vec![KeyCode::Char('j'); 3]),
+            ("up", vec![KeyCode::Up]),
+            ("page down", vec![KeyCode::PageDown]),
+            ("end", vec![KeyCode::Char('G')]),
+            ("home", vec![KeyCode::Char('g')]),
+            ("page down x2", vec![KeyCode::PageDown; 2]),
+            ("help open", vec![KeyCode::Char('?')]),
+            ("help close", vec![KeyCode::Esc]),
+            ("compact", vec![KeyCode::Char('d')]),
+            ("comfortable", vec![KeyCode::Char('d')]),
+            ("playlists", vec![KeyCode::Char('3')]),
+            ("playlists down", vec![KeyCode::Char('j')]),
+            ("queue", vec![KeyCode::Char('4')]),
+            ("lyrics", vec![KeyCode::Char('5')]),
+            ("liked", vec![KeyCode::Char('2')]),
+            ("fullscreen", vec![KeyCode::Char('f')]),
+            ("back", vec![KeyCode::Esc]),
+            ("covers off", vec![KeyCode::Char('a'), KeyCode::Char('a')]),
+            ("covers sixel", vec![KeyCode::Char('a')]),
+        ];
+        let mut resent_same = 0;
+        let mut resent_changed = 0;
+        let mut erased = 0;
+        for (label, keys) in steps {
+            for k in keys {
+                key(&mut app, k);
+            }
+            app.force_redraw = false;
+            let next = frame(&mut app, area);
+            let diff: BTreeSet<(u16, u16)> = prev.diff(&next).into_iter().map(|(x, y, _)| (x, y)).collect();
+            let (was, now) = (image_cells(&prev), image_cells(&next));
+            for &(x, y) in was.difference(&now) {
+                erased += 1;
+                assert!(
+                    diff.contains(&(x, y)),
+                    "{label}: cell ({x},{y}) was an image cell and is now {:?} but is not written",
+                    next[(x, y)]
+                );
+            }
+            // skipped cells are never written: they must be covered by an
+            // image whose anchor is sent (or already on screen)
+            let rects = image_rects(&next);
+            for &(x, y) in &now {
+                if matches!(next[(x, y)].diff_option, CellDiffOption::Skip) {
+                    let covered = rects.iter().any(|r| r.contains((x, y).into()));
+                    assert!(covered, "{label}: orphan skip cell ({x},{y})");
+                }
+            }
+            for r in &rects {
+                assert!(r.width >= 4 && r.height >= 2, "{label}: image {r:?} is too small");
+            }
+            for &(x, y) in &anchors(&next) {
+                let same = prev[(x, y)] == next[(x, y)];
+                match (same, diff.contains(&(x, y))) {
+                    (true, false) => resent_same += 1,
+                    (false, true) => resent_changed += 1,
+                    (true, true) => panic!("{label}: unchanged image at ({x},{y}) re-sent"),
+                    (false, false) => panic!("{label}: changed image at ({x},{y}) not sent"),
+                }
+            }
+            if label == "help open" {
+                assert!(now.is_empty(), "no Sixel under the help overlay");
+            }
+            if label == "compact" || label == "lyrics" || label == "covers off" {
+                // only the player-bar cover may remain
+                assert!(anchors(&next).len() <= 1, "{label}: {} images", anchors(&next).len());
+            }
+            prev = next;
+        }
+        eprintln!("erased {erased} image cells, re-sent {resent_changed} images, kept {resent_same}");
+        assert!(erased > 100, "image cells were released during the walk");
+        assert!(resent_same > 0, "some images stayed in place without a re-send");
+        assert!(resent_changed > 0, "scrolling re-sent changed images");
+    }
+
+    /// Half blocks are the fallback: no picker → no image cells at all.
+    #[test]
+    fn blocks_mode_has_no_image_cells() {
+        let b = render_snapshot(Scene::Home, 120, 36);
+        assert!(image_cells(&b).is_empty());
+    }
 
     /// Mouse hit areas match what is drawn: rows don't overlap, transport
     /// sprites are two rows tall, everything is inside the screen.
     #[test]
     fn hit_areas_match_the_layout() {
         for density in [Density::Comfortable, Density::Compact] {
-            let mut app = snapshot_app(Scene::Home, SnapshotOptions { theme: UiTheme::Neon, density });
+            let mut app =
+                snapshot_app(Scene::Home, SnapshotOptions { theme: UiTheme::Neon, density, sixel: false });
             let area = Rect::new(0, 0, 120, 36);
             let mut buf = Buffer::empty(area);
             crate::ui::draw(&mut app, &mut buf);
