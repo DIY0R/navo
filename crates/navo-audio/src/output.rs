@@ -383,11 +383,7 @@ pub fn start_cpal(volume: f32) -> Result<(Arc<OutputShared>, OutputHandle, Share
     }
 }
 
-fn cpal_thread(
-    volume: f32,
-    stop: Arc<AtomicBool>,
-    ready: std::sync::mpsc::Sender<Ready>,
-) {
+fn cpal_thread(volume: f32, stop: Arc<AtomicBool>, ready: std::sync::mpsc::Sender<Ready>) {
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
     let host = cpal::default_host();
     tracing::info!(host = ?host.id(), "opening audio output");
