@@ -322,7 +322,7 @@ mod tests {
     fn image_rects(buf: &Buffer) -> Vec<Rect> {
         let is_skip =
             |x: u16, y: u16| buf.cell((x, y)).is_some_and(|c| matches!(c.diff_option, CellDiffOption::Skip));
-        anchors(&buf)
+        anchors(buf)
             .into_iter()
             .map(|(ax, ay)| {
                 let w = 1 + (ax + 1..buf.area.right()).take_while(|&x| is_skip(x, ay)).count() as u16;

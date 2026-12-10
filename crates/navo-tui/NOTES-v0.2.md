@@ -43,14 +43,17 @@ ui / art / theme / svg / snapshot); this file covers the redesign.
   (`bigfont.rs` now has Cyrillic and a sextant 3-row variant for long titles,
   plain bold text as the last fallback), synced lyrics with the current line in
   cyan and a `▌` marker, neighbours dimmer, sprite controls with key hints,
-  very dim "data rain" in the margins (neon + motion only).
+  sparse "data rain" streams in the side margins (neon + motion + playing
+  only, see below).
 - **Login**: large brand mark above `// вход в …`, the device code in cyan,
   keycap hints.
 
 ### Track lists (`ui/views.rs`)
 
-- `ui.density = "comfortable"` (default): two lines per track, a 4×2
-  half-block thumbnail where the index was, artist under the title, album
+- `ui.density = "comfortable"` (default): two lines per track, a 4×2-cell
+  thumbnail where the index was — the real cover as a Sixel image when the
+  Sixel picker is active (≈ 40×40 px), a half-block mosaic otherwise and
+  while the Sixel for that cover is still encoding — artist under the title, album
   column, `♥`/`E`/`недоступен` markers on the second line, the index
   right-aligned on the second line, the playing row shows a live 3-bar
   equaliser there (`■` when paused). `d` toggles density at runtime (saved).
@@ -91,9 +94,11 @@ showing a spinner/skeleton or while peak caps are still falling; then the loop
 runs at `ui.fps`. Otherwise it drops to 3 fps. Every event (key, mouse, player,
 network) redraws immediately, so idle input latency is unchanged.
 
-Sixel protocols are still encoded once per (url, w, h) on the blocking pool
-and cached; they are never re-encoded per frame. List thumbnails are half
-blocks (see below), so no Sixel data is sent for rows.
+Sixel protocols are encoded once per (url, w, h) on the blocking pool and
+kept in an LRU of 160 protocols (`CoverStore::sixel`, evicted one at a time
+by last-drawn stamp — a clear-all would flip every visible image back to
+half blocks for a frame). Thumbnails are requested only for visible rows and
+never re-encoded per frame; a 4×2 thumbnail is a couple of KB of Sixel.
 
 CPU of `navo --demo` in a tmux pty 120×36 (debug build, `ui.fps = 30`,
 12-second windows, one core):
@@ -162,14 +167,78 @@ ratio to v0.1 should hold, the absolute numbers will be several times lower.
 
 ## Decisions
 
-- **Sixel in lists: not done, on purpose.** Windows Terminal keeps Sixel
-  pixels until the cells are overwritten; the only robust invalidation while
-  scrolling is `term.clear()` on every offset change, which re-sends every
-  image (player cover + up to 11 thumbnails) per key press and, outside DEC
-  2026 terminals, flickers. A 4×2-cell Sixel thumbnail (≈ 40×40 px) gains
-  little over 4×4 half-block pixels. So: thumbnails are half blocks everywhere
-  (`ui::thumb`), the player-bar and full-screen covers stay Sixel. The
-  existing `force_redraw` + protocol cache handle those as before.
+- **Sixel thumbnails in lists** (`ui::thumb`, `ui::sixel_image`). 4×2 cells,
+  not 6×3: three-line rows would show seven tracks at 120×36 instead of
+  eleven, and 4×2 ≈ 40×40 px is already a recognisable cover. Fallbacks: no
+  picker, `ui.art = "blocks"`, compact density (no thumbnails at all), help
+  overlay open, or Sixel not yet encoded → half-block mosaic.
+
+  *How invalidation works.* Windows Terminal keeps Sixel pixels per cell and
+  erases them when the cell is written; ratatui only writes cells whose
+  content changed. ratatui-image marks the top-left cell of an image with the
+  whole escape sequence as its symbol and `CellDiffOption::ForcedWidth(1)`,
+  and every other covered cell `CellDiffOption::Skip`. `Cell::eq` compares
+  `diff_option`, so:
+  - image → text/background: `Skip`/`ForcedWidth` ≠ `None` → every cell is in
+    the diff → the terminal gets a write (space or text) → pixels erased.
+    This covers end of list, view switch, density toggle, `a` (covers off),
+    rows scrolling off screen. No `term.clear()` needed.
+  - same image, same place: the anchor cell is identical → nothing sent,
+    image stays. The anchor's fg/bg/modifier are pinned to the plain
+    background after rendering, otherwise the selection ramp under the row
+    would make the anchor differ and re-send the thumbnail on every eased
+    frame.
+  - different image, same place (scroll): the anchor's symbol differs → the
+    Sixel is re-sent; it starts with `ESC[4X` per row (ratatui-image's
+    `clear_area`), so any text that was there is erased before the new
+    opaque pixels land. Two rows with the same cover URL produce the same
+    escape → not re-sent, which is correct (same picture).
+  - something drawn *over* an image (help overlay): the overlay's cells are
+    written → pixels under them erased; the rest of the thumbnails fall back
+    to mosaics while `app.help` is set so no `Skip` cell survives under the
+    overlay; closing it goes through `force_redraw` → `term.clear()` →
+    everything re-sent. Same for fullscreen toggle, art mode toggle, resize.
+  The dangerous case — a cell that is blank on screen and blank in the new
+  buffer but still holds image pixels — cannot occur: a cell holds pixels
+  only if the previous frame marked it `Skip`/`ForcedWidth`, and that always
+  differs from a blank cell.
+
+  *What the test covers* (`snapshot::tests::sixel_cells_are_written_when_they_stop_being_images`):
+  `SnapshotOptions { sixel: true }` gives the demo app a Sixel picker
+  (`Picker::halfblocks()` font 10×20, protocol forced to Sixel; in snapshot
+  mode `request_sixel` encodes synchronously). The test renders the Home
+  scene, then drives the real key handler through j, j×3, ↑, PageDown, G, g,
+  PageDown×2, `?` open/close, `d` twice, `3` playlists (+j), `4` queue, `5`
+  lyrics, `2` liked, `f` and Esc, `a`×2 (off) and `a` (Sixel). Each frame is
+  a fresh buffer; for every consecutive pair it takes `prev.diff(&next)` and
+  asserts: every cell that was an image cell and is not one any more is in
+  the diff; an unchanged anchor is not in the diff; a changed anchor is; no
+  `Skip` cell lies outside an image rectangle (rects reconstructed from the
+  anchors); no image cells under the help overlay; at most the player cover
+  survives in compact / lyrics / covers-off. Over the walk ~1 360 image cells
+  are released, ~130 images re-sent, ~40 kept.
+
+  *Not verified here*: Windows Terminal itself (no Windows box). What the
+  lead should see: scrolling re-sends only the rows whose cover changed,
+  rows with the same album cover do not flicker, nothing is left behind at
+  the end of a list or after `d`, and the help overlay leaves no pixels.
+  If WT turns out *not* to erase pixels on `ESC[4X`, the symptom would be
+  old text under a new thumbnail after `d` compact → comfortable; the fix
+  would be to also set `force_redraw` on `d`.
+- **Data rain** (`ui/nowplaying.rs`): the full-screen layout reserves an
+  8-cell side margin when `theme.fx()` (neon + animations) and the width is
+  ≥ 100; the rain lives only in columns `1..=5` of each margin (so ≥ 2 cells
+  from the cover, title, lyrics, spectrum and controls, which all sit inside
+  `x0..right`), rows `1..height-3` (off the status line). One stream per odd
+  column: speed 2.5–6.5 cells/s, tail 4–8 cells fading quadratically from a
+  bright head (`line → primary` 0.85) to the hairline colour, then a 14–43
+  row gap before the next drop, so two or three streams per side are visible
+  at a time. Glyphs (`0–9 : |`) are hashed by column, row and drop number,
+  so they stay put while a drop falls. Off when paused, when
+  `ui.animations = false`, in calm, and below 100 columns (margins too thin).
+  `nowplaying::tests::rain_is_vertical_streams_in_the_margins` checks
+  placement, contiguity and head brightness at 120×36, 100×30 and 160×45;
+  `nowplaying::tests::dump` (ignored) prints the three frames as text.
 - The binary (`crates/navo/src/main.rs`) got two small edits: it fills
   `AppContext.audio_device` and the screenshot command has `--theme` /
   `--density`. Nothing else outside `navo-tui` and `config.rs` was touched.
@@ -178,8 +247,16 @@ ratio to v0.1 should hold, the absolute numbers will be several times lower.
 
 ## Known gaps and risks
 
-- Sixel covers were again only verified by reasoning (no Windows box here).
-  The large covers use the same code path as v0.1.
+- Sixel thumbnails were verified with ratatui's own `Buffer::diff` (see the
+  test), not in Windows Terminal; the large covers use the same code path as
+  v0.1 and were confirmed by the lead to work there.
+- After a scroll the rows whose cover is not encoded yet show the mosaic for
+  one frame (the encode is ~1 ms on the blocking pool and its event redraws
+  immediately). Covers that are already in the 160-entry protocol LRU appear
+  at once.
+- The rain needs 8-cell margins, so with effects on the full-screen content
+  block is 8 cells narrower on each side than in calm (cover height is
+  unchanged at 120×36).
 - The header glitch and the boot sequence run on the terminal's own text
   colours; on a light terminal background the neon palette is not designed to
   work (neither was calm).
