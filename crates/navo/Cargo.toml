@@ -14,3 +14,9 @@ path = "src/main.rs"
 
 [dependencies]
 navo-core.workspace = true
+navo-tui.workspace = true
+anyhow = "1.0.105"
+clap = { version = "4.5", features = ["derive"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
