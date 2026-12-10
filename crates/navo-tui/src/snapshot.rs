@@ -471,7 +471,74 @@ mod tests {
             // provider tabs and the help keycap are clickable
             assert!(app.hits.iter().any(|(_, h)| *h == Hit::Provider(1)));
             assert!(app.hits.iter().any(|(_, h)| *h == Hit::Help));
+            check_sidebar_hits(&app, &buf, &rows, density);
         }
+    }
+
+    /// Sidebar hits: one per item in order, one row tall, with text on the
+    /// line, left of the track rows.
+    fn check_sidebar_hits(app: &App, buf: &Buffer, rows: &[Rect], label: impl std::fmt::Debug) {
+        let side: Vec<(Rect, usize)> = app
+            .hits
+            .iter()
+            .filter_map(|(r, h)| match h {
+                Hit::Side(i) => Some((*r, *i)),
+                _ => None,
+            })
+            .collect();
+        let n = app.sidebar_items().len();
+        assert_eq!(side.len(), n, "{label:?}: every sidebar item is clickable");
+        for (k, (r, i)) in side.iter().enumerate() {
+            assert_eq!(*i, k, "{label:?}: sidebar hits are in item order");
+            assert_eq!(r.height, 1);
+            assert!(buf.area.union(*r) == buf.area, "{label:?}: sidebar hit {i} outside the screen");
+            if let Some(first) = rows.first() {
+                assert!(r.right() < first.x, "{label:?}: sidebar hit {i} overlaps the list: {r:?}");
+            }
+            let line: String = (r.x..r.right()).map(|x| buf[(x, r.y)].symbol().to_string()).collect();
+            assert!(line.trim().chars().count() > 2, "{label:?}: sidebar item {i} is empty: {line:?}");
+            if let Some((next, _)) = side.get(k + 1) {
+                assert!(next.y > r.y, "{label:?}: sidebar rows are top to bottom");
+            }
+        }
+    }
+
+    /// The sidebar keeps its hit areas in the narrow layout, grows a
+    /// clickable scrollbar when the tree does not fit, and is gone below
+    /// 80 columns.
+    #[test]
+    fn sidebar_hits_at_small_sizes() {
+        for (w, h, scroll) in [(100u16, 30u16, false), (80, 24, false), (120, 20, true), (90, 18, true)] {
+            let mut app = snapshot_app(Scene::Home, SnapshotOptions::default());
+            app.focus = Pane::Sidebar;
+            let area = Rect::new(0, 0, w, h);
+            let mut buf = Buffer::empty(area);
+            crate::ui::draw(&mut app, &mut buf);
+            let rows: Vec<Rect> =
+                app.hits.iter().filter(|(_, h)| matches!(h, Hit::Row(_))).map(|(r, _)| *r).collect();
+            assert!(!rows.is_empty(), "{w}x{h}: the list is still there");
+            if scroll {
+                // only the visible items get hits
+                let side = app.hits.iter().filter(|(_, h)| matches!(h, Hit::Side(_))).count();
+                assert!(side >= 3 && side < app.sidebar_items().len(), "{w}x{h}: {side} visible items");
+                let (r, _) = app
+                    .hits
+                    .iter()
+                    .find(|(_, h)| *h == Hit::SideScroll)
+                    .unwrap_or_else(|| panic!("{w}x{h}: scrollbar hit"));
+                assert_eq!(r.width, 1);
+                assert!(r.height >= 3);
+                let thumb = (r.y..r.bottom()).filter(|y| buf[(r.x, *y)].symbol() == "┃").count();
+                assert!(thumb >= 1 && thumb < r.height as usize, "{w}x{h}: thumb {thumb} of {}", r.height);
+            } else {
+                check_sidebar_hits(&app, &buf, &rows, (w, h));
+                assert!(!app.hits.iter().any(|(_, h)| *h == Hit::SideScroll), "{w}x{h}: no scrollbar");
+            }
+        }
+        let mut app = snapshot_app(Scene::Home, SnapshotOptions::default());
+        let mut buf = Buffer::empty(Rect::new(0, 0, 70, 20));
+        crate::ui::draw(&mut app, &mut buf);
+        assert!(!app.hits.iter().any(|(_, h)| matches!(h, Hit::Side(_) | Hit::SideScroll)));
     }
 }
 
