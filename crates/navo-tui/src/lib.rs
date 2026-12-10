@@ -7,6 +7,7 @@
 mod app;
 mod art;
 pub mod demo;
+pub mod glyphs;
 mod icons;
 mod runtime;
 mod snapshot;
