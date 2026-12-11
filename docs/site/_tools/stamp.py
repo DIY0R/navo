@@ -124,6 +124,10 @@ def head(lang: str, page: str, title: str, desc: str) -> str:
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:locale" content="{LOCALE[lang]}">
+<meta property="og:image" content="{BASE_URL}assets/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{url(lang, page)}">
 {alts}
 <link rel="alternate" hreflang="x-default" href="{url('en', page)}">
