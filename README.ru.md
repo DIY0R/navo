@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.svg" alt="Главный экран navo: список треков, обложка, прогресс и спектр" width="960">
+  <img src="docs/screenshots/demo.gif" alt="navo в работе: экран запуска, список треков с обложками, синхронный текст, полноэкранный плеер" width="960">
 </p>
 
 <p align="center"><sub>Демо-режим: треки, исполнители и обложки вымышленные.</sub></p>

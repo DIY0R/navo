@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.svg" alt="navo main screen: track list, cover, progress and spectrum" width="960">
+  <img src="docs/screenshots/demo.gif" alt="navo in action: start-up screen, track list with covers, synced lyrics, full-screen player" width="960">
 </p>
 
 <p align="center"><sub>Demo mode: tracks, artists and covers are fictional.</sub></p>

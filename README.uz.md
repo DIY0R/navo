@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.svg" alt="navo asosiy ekrani: treklar röyxati, muqova, progress va spektr" width="960">
+  <img src="docs/screenshots/demo.gif" alt="navo işlayotgan payti: işga tuşiş ekrani, muqovali treklar röyxati, sinxron matn, töliq ekranli pleyer" width="960">
 </p>
 
 <p align="center"><sub>Demo rejim: treklar, ijroçilar va muqovalar töqima.</sub></p>
