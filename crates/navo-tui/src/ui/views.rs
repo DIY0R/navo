@@ -475,10 +475,14 @@ pub fn lyrics_body(app: &App, buf: &mut Buffer, body: Rect, centered: bool) {
     let scroll = if lyr.synced { app.lyric_scroll } else { app.lyric_scroll.min(lyr.lines.len() as f32) };
     let base = if lyr.synced { anchor as f32 } else { body.y as f32 };
     let hot = if p.is_neon() { p.primary } else { p.text };
+    // The source credit owns the bottom row (plus a blank row above it), so
+    // scrolled lyrics never run underneath it.
+    let credit = lyr.source.as_ref().filter(|_| body.height > 6);
+    let text_bottom = if credit.is_some() { body.bottom().saturating_sub(2) } else { body.bottom() };
     for (i, line) in lyr.lines.iter().enumerate() {
         let yf = base + (i as f32 - scroll);
         let y = yf.round() as i32;
-        if y < body.y as i32 || y >= body.bottom() as i32 {
+        if y < body.y as i32 || y >= text_bottom as i32 {
             continue;
         }
         let y = y as u16;
@@ -504,9 +508,7 @@ pub fn lyrics_body(app: &App, buf: &mut Buffer, body: Rect, centered: bool) {
             put(buf, body.x, y, text_s, body.width, style);
         }
     }
-    if let Some(src) = &lyr.source
-        && body.height > 6
-    {
+    if let Some(src) = credit {
         let s = format!("// текст: {src}");
         if centered {
             put_center(buf, body, body.bottom().saturating_sub(1), &s, fg(p.line.mix(p.faint, 0.6)));
