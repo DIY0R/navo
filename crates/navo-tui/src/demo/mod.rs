@@ -63,9 +63,9 @@ pub fn profile() -> UserProfile {
 /// Device-code flow values used by the demo (and the login screenshot).
 pub fn demo_device_flow() -> LoginFlow {
     LoginFlow::DeviceCode {
-        user_code: "K7QM-4XWD".into(),
+        user_code: "k7qmx4wd".into(),
         verification_url: "ya.ru/device".into(),
-        qr_url: "https://ya.ru/device?code=K7QM4XWD".into(),
+        qr_url: "https://ya.ru/device".into(),
         expires_in: Duration::from_secs(300),
         poll_interval: Duration::from_secs(5),
     }

@@ -90,6 +90,40 @@ fn glyph(c: char) -> Option<[&'static str; 7]> {
     })
 }
 
+/// Lowercase Latin glyphs, used where case matters (the login code: Yandex
+/// device codes are lowercase and the sign-in page is case-sensitive).
+fn lower(c: char) -> Option<[&'static str; 7]> {
+    Some(match c {
+        'a' => [".....", ".....", ".###.", "....#", ".####", "#...#", ".####"],
+        'b' => ["#....", "#....", "####.", "#...#", "#...#", "#...#", "####."],
+        'c' => [".....", ".....", ".###.", "#....", "#....", "#...#", ".###."],
+        'd' => ["....#", "....#", ".####", "#...#", "#...#", "#...#", ".####"],
+        'e' => [".....", ".....", ".###.", "#...#", "#####", "#....", ".###."],
+        'f' => ["..##.", ".#..#", ".#...", "###..", ".#...", ".#...", ".#..."],
+        'g' => [".....", ".....", ".####", "#...#", ".####", "....#", ".###."],
+        'h' => ["#....", "#....", "####.", "#...#", "#...#", "#...#", "#...#"],
+        'i' => ["..#..", ".....", ".##..", "..#..", "..#..", "..#..", ".###."],
+        'j' => ["...#.", ".....", "..##.", "...#.", "...#.", "#..#.", ".##.."],
+        'k' => ["#....", "#....", "#..#.", "#.#..", "##...", "#.#..", "#..#."],
+        'l' => ["##...", ".#...", ".#...", ".#...", ".#...", ".#...", "..##."],
+        'm' => [".....", ".....", "##.#.", "#.#.#", "#.#.#", "#.#.#", "#.#.#"],
+        'n' => [".....", ".....", "####.", "#...#", "#...#", "#...#", "#...#"],
+        'o' => [".....", ".....", ".###.", "#...#", "#...#", "#...#", ".###."],
+        'p' => [".....", "####.", "#...#", "#...#", "####.", "#....", "#...."],
+        'q' => [".....", ".....", ".####", "#...#", ".####", "....#", "....#"],
+        'r' => [".....", ".....", "#.##.", "##..#", "#....", "#....", "#...."],
+        's' => [".....", ".....", ".####", "#....", ".###.", "....#", "####."],
+        't' => [".#...", ".#...", "###..", ".#...", ".#...", ".#..#", "..##."],
+        'u' => [".....", ".....", "#...#", "#...#", "#...#", "#..##", ".##.#"],
+        'v' => [".....", ".....", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+        'w' => [".....", ".....", "#...#", "#...#", "#.#.#", "#.#.#", ".#.#."],
+        'x' => [".....", ".....", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
+        'y' => [".....", "#...#", "#...#", "#...#", ".####", "....#", ".###."],
+        'z' => [".....", ".....", "#####", "...#.", "..#..", ".#...", "#####"],
+        _ => return None,
+    })
+}
+
 /// Can every character of `s` be drawn?
 pub fn supported(s: &str) -> bool {
     s.chars().all(|c| c == ' ' || glyph(c).is_some())
@@ -119,7 +153,7 @@ pub fn width_small(s: &str) -> u16 {
 }
 
 /// Rasterise `s` into a 7-row pixel grid.
-fn raster(s: &str) -> (usize, Vec<bool>) {
+fn raster(s: &str, exact: bool) -> (usize, Vec<bool>) {
     let w = px_width(s).max(1);
     let mut px = vec![false; w * 7];
     let mut x = 0usize;
@@ -131,7 +165,8 @@ fn raster(s: &str) -> (usize, Vec<bool>) {
             x += SPACE;
             continue;
         }
-        if let Some(g) = glyph(c) {
+        let g = if exact && c.is_ascii_lowercase() { lower(c) } else { glyph(c) };
+        if let Some(g) = g {
             for (row, line) in g.iter().enumerate() {
                 for (col, b) in line.bytes().enumerate() {
                     if b == b'#' && x + col < w {
@@ -146,8 +181,19 @@ fn raster(s: &str) -> (usize, Vec<bool>) {
 }
 
 /// Draw `s` with half blocks, top-left at (x, y). Uses [`ROWS`] rows.
+/// Letters are drawn as capitals.
 pub fn draw(buf: &mut Buffer, x: u16, y: u16, s: &str, color: Color) {
-    let (w, px) = raster(s);
+    draw_half(buf, x, y, s, color, false);
+}
+
+/// Like [`draw`], but keeps the case of Latin letters, for text the user has
+/// to type exactly (a sign-in code).
+pub fn draw_exact(buf: &mut Buffer, x: u16, y: u16, s: &str, color: Color) {
+    draw_half(buf, x, y, s, color, true);
+}
+
+fn draw_half(buf: &mut Buffer, x: u16, y: u16, s: &str, color: Color, exact: bool) {
+    let (w, px) = raster(s, exact);
     let at = |cx: usize, cy: usize| cy < 7 && cx < w && px[cy * w + cx];
     for row in 0..ROWS as usize {
         for col in 0..w {
@@ -180,7 +226,7 @@ fn sextant(mask: u8) -> Option<char> {
 /// Draw `s` with sextants (2×3 pixels per cell), top-left at (x, y). Uses
 /// [`ROWS_SMALL`] rows and [`width_small`] columns.
 pub fn draw_small(buf: &mut Buffer, x: u16, y: u16, s: &str, color: Color) {
-    let (w, px) = raster(s);
+    let (w, px) = raster(s, false);
     let at = |cx: usize, cy: usize| cy < 7 && cx < w && px[cy * w + cx];
     for row in 0..ROWS_SMALL as usize {
         for col in 0..w.div_ceil(2) {
@@ -201,6 +247,30 @@ pub fn draw_small(buf: &mut Buffer, x: u16, y: u16, s: &str, color: Color) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn exact_keeps_lowercase_and_default_draws_capitals() {
+        use ratatui::layout::Rect;
+        let render = |exact: bool, s: &str| {
+            let mut b = Buffer::empty(Rect::new(0, 0, 60, ROWS));
+            if exact {
+                draw_exact(&mut b, 0, 0, s, Color::White);
+            } else {
+                draw(&mut b, 0, 0, s, Color::White);
+            }
+            b
+        };
+        // a real Yandex device code is lowercase; it must not look like capitals
+        assert_ne!(render(true, "d2x2xhho"), render(true, "D2X2XHHO"));
+        assert_eq!(render(false, "d2x2xhho"), render(false, "D2X2XHHO"));
+        // q and g must not look like the digit 9
+        assert_ne!(render(true, "q"), render(true, "9"));
+        assert_ne!(render(true, "g"), render(true, "9"));
+        for c in 'a'..='z' {
+            assert!(lower(c).is_some(), "missing lowercase glyph {c}");
+            assert_ne!(lower(c), glyph(c), "lowercase {c} equals its capital");
+        }
+    }
+
     use super::*;
     use ratatui::layout::Rect;
 

@@ -175,7 +175,11 @@ fn device_code(
         tx + block_w,
         &[(instr[0], fg(p.muted)), (instr[1], fg(th.accent)), (instr[2], fg(p.muted))],
     );
-    bigfont::draw(buf, tx, y + 4, code, if p.is_neon() { p.primary.color() } else { p.text.color() });
+    // Exact case: Yandex codes are lowercase and ya.ru/device rejects capitals.
+    bigfont::draw_exact(buf, tx, y + 4, code, if p.is_neon() { p.primary.color() } else { p.text.color() });
+    if code.chars().any(|c| c.is_ascii_lowercase()) {
+        spans(buf, tx, y + 8, tx + block_w, &[("вводите маленькими буквами, как на экране", fg(p.muted))]);
+    }
     let countdown = if left > 0.0 {
         format!(" ждём подтверждения · код действует {}", format_duration(Duration::from_secs_f64(left)))
     } else {
