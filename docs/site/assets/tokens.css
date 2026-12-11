@@ -1,106 +1,34 @@
-/* OpenFin look: colour, radius and shadow tokens for both themes. Plain CSS, no framework needed. */
+/* navo "neon" tokens — the Windows Terminal scheme navo installs (crates/navo/src/wt.rs) and the
+   TUI palette (crates/navo-tui/src/theme.rs). Dark only: the app has no light HUD, nor does the site.
+   Colour is for data, state and interactive elements; frames and panels stay neutral. */
 :root {
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
-}
+  color-scheme: dark;
 
-/*
- * Light: clean white with graphite ink. Dark: near-black blue, never pure black.
- * One accent — neon cyan, the colour of the navo TUI (v0.2 "neon"). Dark mode uses the app's
- * #00E5FF; light mode a deeper cyan that keeps 5:1 on white. Magenta #FF2BD6 is a rare
- * second accent (dark text selection only).
- */
-:root {
-  --radius: 0.75rem;
+  --bg: #07070d;        /* terminal background */
+  --bg-1: #0b0d16;      /* panel */
+  --bg-2: #0f1322;      /* raised: keycaps, inline code */
+  --bg-3: #141a2b;      /* skeleton / hover */
+  --fg: #e8f0ff;
+  --muted: #8a96b8;     /* 6.6:1 on --bg */
+  --faint: #7383b0;     /* 4.6:1 on --bg — the quietest text allowed */
+  --line: #1b2236;
+  --line-2: #2a3350;    /* keycap edges, hover frames */
 
-  --plane: #f5f6f8;
-  --background: #fcfcfd;
-  --foreground: #0b0d12;
-  --card: #ffffff;
-  --card-foreground: var(--foreground);
-  --popover: #ffffff;
-  --popover-foreground: var(--foreground);
-  --primary: #0b0d12;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f2f5;
-  --secondary-foreground: var(--foreground);
-  --muted: #f1f2f5;
-  --muted-foreground: #5c6272;
-  --faint: #8c919d;
-  --accent: #f1f2f5;
-  --accent-foreground: var(--foreground);
-  --destructive: #d6334a;
-  --border: #e4e6eb;
-  --hairline: #eceef2;
-  --input: #e1e4ea;
-  --ring: #00788c;
+  --cyan: #00e5ff;
+  --magenta: #ff2bd6;
+  --lime: #b6ff3b;
+  --yellow: #ffd23f;
+  --red: #ff3b6b;
+  --blue: #4d7cff;
+  --sel: #123a4a;       /* selection block */
+  --cyan-12: rgb(0 229 255 / 0.12);
+  --cyan-30: rgb(0 229 255 / 0.3);
 
-  --brand: #00788c;
-  --brand-ink: #006f83;
-  --brand-soft: #e6f7fa;
-  --brand-2: #b3128f;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+  --text: "Fixel Text", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 
-  /* categorical, validated (CVD + normal vision); order is the safety mechanism */
-  --s1: #00788c;
-  --s2: #0e9aa7;
-  --s3: #8b5cf6;
-  --s4: #d4507f;
-  --s-other: #cfd3dc;
-
-  --map-base: #eceef3;
-  --map-stroke: #ffffff;
-
-  --shadow-pop: 0 1px 2px rgb(11 13 18 / 0.05), 0 12px 32px -8px rgb(11 13 18 / 0.14);
-  --shadow-frame: 0 0 0 1px rgb(11 13 18 / 0.06), 0 2px 4px rgb(11 13 18 / 0.04), 0 24px 64px -16px rgb(10 40 60 / 0.22);
-}
-
-.dark {
-  --plane: #0b0d12;
-  --background: #08090d;
-  --foreground: #edeef2;
-  --card: #101219;
-  --card-foreground: var(--foreground);
-  --popover: #14161e;
-  --popover-foreground: var(--foreground);
-  --primary: #edeef2;
-  --primary-foreground: #0b0d12;
-  --secondary: #171a23;
-  --secondary-foreground: var(--foreground);
-  --muted: #161922;
-  --muted-foreground: #9ba1ae;
-  --faint: #6b7180;
-  --accent: #191c26;
-  --accent-foreground: var(--foreground);
-  --destructive: #f0657a;
-  --border: rgb(255 255 255 / 0.08);
-  --hairline: rgb(255 255 255 / 0.055);
-  --input: rgb(255 255 255 / 0.12);
-  --ring: #00e5ff;
-
-  --brand: #00e5ff;
-  --brand-ink: #00e5ff;
-  --brand-soft: rgb(0 229 255 / 0.12);
-  --brand-2: #ff2bd6;
-
-  --s1: #00e5ff;
-  --s2: #179fab;
-  --s3: #9474f5;
-  --s4: #e0628f;
-  --s-other: #3a3f4c;
-
-  --map-base: #161922;
-  --map-stroke: #08090d;
-
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
-  --shadow-frame: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 80px -12px rgb(0 0 0 / 0.7), 0 0 120px -40px rgb(0 229 255 / 0.22);
-}
-
-/* skeleton bars */
-:root {
-  --load: var(--muted);
-  --load-light: color-mix(in srgb, var(--muted) 50%, var(--card));
-}
-.dark {
-  --load: #1c202b;
-  --load-light: #2a2f3d;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --glow-cyan: 0 0 18px rgb(0 229 255 / 0.35);
+  --glow-lime: 0 0 14px rgb(182 255 59 / 0.45);
 }

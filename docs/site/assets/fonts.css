@@ -1,7 +1,9 @@
-/* Fixel by MacPaw, OFL (fonts/OFL.txt). For plain HTML; in Next.js use next/font/local instead. */
+/* Self-hosted, both OFL (fonts/OFL-JetBrainsMono.txt, fonts/OFL-Fixel.txt).
+   JetBrains Mono: display, UI, keycaps, code. Fixel Text: long body copy on the guide pages.
+   Both cover Cyrillic and Uzbek Latin (ş ç ö ğ ʼ). */
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Fixel Text"; src: url("fonts/FixelText-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Fixel Text"; src: url("fonts/FixelText-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Fixel Text"; src: url("fonts/FixelText-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Fixel Display"; src: url("fonts/FixelDisplay-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Fixel Display"; src: url("fonts/FixelDisplay-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Fixel Display"; src: url("fonts/FixelDisplay-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
