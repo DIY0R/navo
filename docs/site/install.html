@@ -29,7 +29,7 @@
 </head>
 <body class="guide-page">
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"><span class="glitch" data-t="navo">navo</span><span class="ver">v0.2.0</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a>
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"><span class="glitch" data-t="navo">navo</span><span class="ver">v0.2.1</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a>
   <nav class="nav" aria-label="Sections"><a href="index.html">Overview</a><a href="install.html" aria-current="page">Guide</a><a href="https://github.com/DIY0R/navo/releases">Releases</a></nav>
   <div class="tools">
     <nav class="lang" aria-label="Language"><a href="install.html" hreflang="en" lang="en" title="English" aria-label="English" aria-current="true">EN</a><a href="ru/install.html" hreflang="ru" lang="ru" title="Русский" aria-label="Русский">RU</a><a href="uz/install.html" hreflang="uz" lang="uz" title="Özbekça" aria-label="Özbekça">UZ</a></nav>
@@ -52,7 +52,7 @@
 <p>The interface is in Russian for now.</p>
 
 <h2 id="installer">Installer</h2>
-<p>Download <code>navo-setup-0.2.0-x64.exe</code> from the <a href="https://github.com/DIY0R/navo/releases/latest">latest release</a> and run it. It installs navo for your user only, into <code>%LOCALAPPDATA%\Programs\navo</code>; no admin rights needed.</p>
+<p>Download <code>navo-setup-0.2.1-x64.exe</code> from the <a href="https://github.com/DIY0R/navo/releases/latest">latest release</a> and run it. It installs navo for your user only, into <code>%LOCALAPPDATA%\Programs\navo</code>; no admin rights needed.</p>
 <p>The installer adds a Start menu shortcut and offers three options:</p>
 <ul>
   <li><b>Add navo to PATH</b> — the <code>navo</code> command works in any new terminal window;</li>
@@ -67,7 +67,7 @@
 <p>The command downloads the Windows ZIP from the latest release, checks it against <code>SHA256SUMS.txt</code> and installs it like the installer does: into <code>%LOCALAPPDATA%\Programs\navo</code>, with a Start menu shortcut, <code>navo</code> on PATH and the Windows Terminal profile. It doesn’t create a desktop shortcut or an entry in Settings → Apps. You can open <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1">install.ps1</a> first and read what it does.</p>
 
 <h2 id="zip">ZIP archive</h2>
-<p>If you don’t want to install anything: download <code>navo-0.2.0-x86_64-pc-windows-msvc.zip</code>, unpack it and run <code>navo.exe</code> from Windows Terminal.</p>
+<p>If you don’t want to install anything: download <code>navo-0.2.1-x86_64-pc-windows-msvc.zip</code>, unpack it and run <code>navo.exe</code> from Windows Terminal.</p>
 <p>To check that the file downloaded completely, use <code>SHA256SUMS.txt</code> from the same release:</p>
 <div class="code"><pre><code>Get-FileHash .\navo-*-x86_64-pc-windows-msvc.zip -Algorithm SHA256</code></pre></div>
 <p>The hash must match the line for this file in <code>SHA256SUMS.txt</code>.</p>
@@ -79,7 +79,7 @@ cd navo
 cargo build --release -p navo</code></pre></div>
 <p>The result: <code>target\release\navo.exe</code>.</p>
 <h3>Linux</h3>
-<p>Windows is the main platform, but navo also builds and runs on Linux. The release has a ready tarball, <code>navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz</code>. To build, you need the ALSA and OpenSSL headers:</p>
+<p>Windows is the main platform, but navo also builds and runs on Linux. The release has a ready tarball, <code>navo-0.2.1-x86_64-unknown-linux-gnu.tar.gz</code>. To build, you need the ALSA and OpenSSL headers:</p>
 <div class="code"><pre><code><span class="c"># Debian, Ubuntu</span>
 sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pre></div>
 <p>There are no Windows media keys or toasts there; tokens are kept in a file with 0600 permissions.</p>
@@ -118,7 +118,7 @@ navo</code></pre></div>
   <div>
     <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">Unofficial client, not affiliated with Yandex or Spotify. For personal use with your own subscriptions. MIT, © 2026 DIY0R.</p>
-    <p class="sys">navo v0.2.0 · windows x64 · rust · <b>ok</b></p>
+    <p class="sys">navo v0.2.1 · windows x64 · rust · <b>ok</b></p>
   </div>
   <div><h4>Guide</h4><ul><li><a href="install.html">Install</a></li><li><a href="yandex.html">Yandex Music</a></li><li><a href="spotify.html">Spotify</a></li><li><a href="keys.html">Keys</a></li></ul></div>
   <div><h4>Project</h4><ul><li><a href="https://github.com/DIY0R/navo">GitHub</a></li><li><a href="https://github.com/DIY0R/navo/releases">Releases</a></li><li><a href="https://github.com/DIY0R/navo/issues">Report a problem</a></li><li><a href="https://github.com/DIY0R/navo/blob/main/LICENSE">MIT license</a></li></ul></div>

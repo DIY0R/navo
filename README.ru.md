@@ -56,7 +56,7 @@
 
 Нужны Windows 10 или 11 (x64) и [Windows Terminal](https://aka.ms/terminal) 1.22 или новее — в нём обложки рисуются по-настоящему.
 
-**Установщик.** Скачайте `navo-setup-0.2.0-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). navo ставится только для вашего пользователя, в `%LOCALAPPDATA%\Programs\navo`, — права администратора не нужны. Установщик добавит ярлык в меню «Пуск» и предложит три пункта: `navo` в PATH, профиль «navo» в Windows Terminal и ярлык на рабочем столе (по умолчанию выключен).
+**Установщик.** Скачайте `navo-setup-0.2.1-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). navo ставится только для вашего пользователя, в `%LOCALAPPDATA%\Programs\navo`, — права администратора не нужны. Установщик добавит ярлык в меню «Пуск» и предложит три пункта: `navo` в PATH, профиль «navo» в Windows Terminal и ярлык на рабочем столе (по умолчанию выключен).
 
 **Одной командой** в PowerShell:
 
@@ -66,7 +66,7 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 Команда скачает ZIP из последнего релиза, сверит его с `SHA256SUMS.txt` и поставит в ту же папку, с ярлыком в меню «Пуск», `navo` в PATH и профилем Windows Terminal.
 
-**ZIP.** `navo-0.2.0-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`. Для Linux — `navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz`.
+**ZIP.** `navo-0.2.1-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`. Для Linux — `navo-0.2.1-x86_64-unknown-linux-gnu.tar.gz`.
 
 **Из исходников** — нужен Rust 1.85 или новее:
 

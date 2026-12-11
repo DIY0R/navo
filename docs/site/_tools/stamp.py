@@ -26,7 +26,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent
 BASE_URL = "https://diy0r.github.io/navo/"
 REPO = "https://github.com/DIY0R/navo"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 PAGES = ["index", "install", "yandex", "spotify", "keys", "config", "faq"]
 GUIDE = PAGES[1:]

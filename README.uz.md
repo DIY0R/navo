@@ -56,7 +56,7 @@ Interfeys hozirça faqat rus tilida.
 
 Windows 10 yoki 11 (x64) va [Windows Terminal](https://aka.ms/terminal) 1.22 yoki yangiroği kerak — unda muqovalar haqiqiy rasm sifatida çiziladi.
 
-**Örnatuvçi.** [Sönggi relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-0.2.0-x64.exe` ni yuklab oling. navo faqat sizning foydalanuvçingiz uçun, `%LOCALAPPDATA%\Programs\navo` papkasiga örnatiladi — administrator huquqlari kerak emas. Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi: PATHga `navo`, Windows Terminalga «navo» profili va iş stolida yorliq (odatda öçiq).
+**Örnatuvçi.** [Sönggi relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-0.2.1-x64.exe` ni yuklab oling. navo faqat sizning foydalanuvçingiz uçun, `%LOCALAPPDATA%\Programs\navo` papkasiga örnatiladi — administrator huquqlari kerak emas. Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi: PATHga `navo`, Windows Terminalga «navo» profili va iş stolida yorliq (odatda öçiq).
 
 **Bitta buyruq bilan** PowerShellda:
 
@@ -66,7 +66,7 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 Buyruq sönggi relizdan ZIPni yuklab oladi, uni `SHA256SUMS.txt` bilan soliştiradi va xuddi şu papkaga örnatadi: «Pusk» menyusida yorliq, PATHda `navo` va Windows Terminal profili bilan.
 
-**ZIP.** `navo-0.2.0-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`. Linux uçun — `navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz`.
+**ZIP.** `navo-0.2.1-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`. Linux uçun — `navo-0.2.1-x86_64-unknown-linux-gnu.tar.gz`.
 
 **Manba koddan** — Rust 1.85 yoki yangiroği kerak:
 

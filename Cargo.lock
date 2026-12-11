@@ -1885,7 +1885,7 @@ dependencies = [
 
 [[package]]
 name = "navo"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -1906,7 +1906,7 @@ dependencies = [
 
 [[package]]
 name = "navo-audio"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "audioadapter-buffers",
  "cpal",
@@ -1922,7 +1922,7 @@ dependencies = [
 
 [[package]]
 name = "navo-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "directories",
@@ -1936,7 +1936,7 @@ dependencies = [
 
 [[package]]
 name = "navo-platform"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "discord-rich-presence",
  "navo-core",
@@ -1948,7 +1948,7 @@ dependencies = [
 
 [[package]]
 name = "navo-spotify"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1967,7 +1967,7 @@ dependencies = [
 
 [[package]]
 name = "navo-tui"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -1985,7 +1985,7 @@ dependencies = [
 
 [[package]]
 name = "navo-yandex"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "aes",
  "async-trait",

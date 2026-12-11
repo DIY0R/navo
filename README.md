@@ -56,7 +56,7 @@ The interface is in Russian for now.
 
 You need Windows 10 or 11 (x64) and [Windows Terminal](https://aka.ms/terminal) 1.22 or newer, which draws real covers.
 
-**Installer.** Download `navo-setup-0.2.0-x64.exe` from the [latest release](https://github.com/DIY0R/navo/releases/latest). It installs navo for your user only, into `%LOCALAPPDATA%\Programs\navo` — no admin rights needed. It adds a Start-menu shortcut and offers three options: add `navo` to PATH, add a "navo" profile to Windows Terminal and a desktop shortcut (off by default).
+**Installer.** Download `navo-setup-0.2.1-x64.exe` from the [latest release](https://github.com/DIY0R/navo/releases/latest). It installs navo for your user only, into `%LOCALAPPDATA%\Programs\navo` — no admin rights needed. It adds a Start-menu shortcut and offers three options: add `navo` to PATH, add a "navo" profile to Windows Terminal and a desktop shortcut (off by default).
 
 **One line** in PowerShell:
 
@@ -66,7 +66,7 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 It downloads the zip from the latest release, checks it against `SHA256SUMS.txt` and installs it into the same folder, with a Start-menu shortcut, `navo` on PATH and the Windows Terminal profile.
 
-**Zip.** `navo-0.2.0-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`. For Linux there is `navo-0.2.0-x86_64-unknown-linux-gnu.tar.gz`.
+**Zip.** `navo-0.2.1-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`. For Linux there is `navo-0.2.1-x86_64-unknown-linux-gnu.tar.gz`.
 
 **From source** — Rust 1.85 or newer:
 
