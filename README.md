@@ -98,7 +98,7 @@ If `~/.local/bin` is not on PATH, add this line to `~/.zprofile` (zsh, the defau
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Terminals: iTerm2, Ghostty, WezTerm or kitty show covers as pictures; Terminal.app works with block covers.
+Terminals: iTerm2, WezTerm, kitty and Ghostty show covers as pictures. Terminal.app and Alacritty draw covers with blocks. Before macOS 26, Terminal.app has only 256 colours, and navo maps the theme to them.
 
 `navo update` updates navo in place on macOS too.
 
@@ -159,10 +159,11 @@ Spotify's limits for such apps: search returns up to 10 results per type, tracks
 | <kbd>Space</kbd> | Play / pause |
 | <kbd>n</kbd> / <kbd>p</kbd> | Next / previous track |
 | <kbd>←</kbd> <kbd>→</kbd> | Seek 5 s, 30 s with <kbd>Shift</kbd> |
+| <kbd>[</kbd> <kbd>]</kbd> | Seek 30 s |
 | <kbd>+</kbd> <kbd>-</kbd> | Volume |
 | <kbd>j</kbd> <kbd>k</kbd> or <kbd>↓</kbd> <kbd>↑</kbd> | Move in the list |
 | <kbd>g</kbd> / <kbd>G</kbd> | Top / bottom, also <kbd>Home</kbd> / <kbd>End</kbd> |
-| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | A page down / up |
+| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | A page down / up, also <kbd>ctrl+d</kbd> / <kbd>ctrl+u</kbd> |
 | <kbd>Enter</kbd> | Play or open |
 | <kbd>/</kbd> | Search |
 | <kbd>Tab</kbd> | Sidebar or list |

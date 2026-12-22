@@ -98,7 +98,7 @@ xattr -d com.apple.quarantine ~/.local/bin/navo
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Терминалы: iTerm2, Ghostty, WezTerm и kitty показывают обложки картинками; Terminal.app работает с блочными обложками.
+Терминалы: iTerm2, WezTerm, kitty и Ghostty показывают обложки картинками. Terminal.app и Alacritty рисуют обложки блоками. В Terminal.app до macOS 26 только 256 цветов, и navo переводит тему в них.
 
 `navo update` обновляет navo на месте и на macOS.
 
@@ -159,10 +159,11 @@ cargo build --release -p navo   # готовый файл: target\release\navo.e
 | <kbd>Space</kbd> | Пауза и продолжение |
 | <kbd>n</kbd> / <kbd>p</kbd> | Следующий / предыдущий трек |
 | <kbd>←</kbd> <kbd>→</kbd> | Перемотка на 5 с, с <kbd>Shift</kbd> — на 30 с |
+| <kbd>[</kbd> <kbd>]</kbd> | Перемотка на 30 с |
 | <kbd>+</kbd> <kbd>-</kbd> | Громкость |
 | <kbd>j</kbd> <kbd>k</kbd> или <kbd>↓</kbd> <kbd>↑</kbd> | По списку |
 | <kbd>g</kbd> / <kbd>G</kbd> | В начало / в конец списка, так же <kbd>Home</kbd> / <kbd>End</kbd> |
-| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | На страницу вниз / вверх |
+| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | На страницу вниз / вверх, также <kbd>ctrl+d</kbd> / <kbd>ctrl+u</kbd> |
 | <kbd>Enter</kbd> | Играть или открыть |
 | <kbd>/</kbd> | Поиск |
 | <kbd>Tab</kbd> | Боковое меню или список |

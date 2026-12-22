@@ -98,7 +98,7 @@ Oxirgi qator muhim: brauzerda yuklab olingan fayl karantinga tuşadi va Gatekeep
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Terminallar: iTerm2, Ghostty, WezTerm va kitty muqovalarni rasm sifatida körsatadi; Terminal.app blokli muqovalar bilan işlaydi.
+Terminallar: iTerm2, WezTerm, kitty va Ghostty muqovalarni rasm sifatida körsatadi. Terminal.app va Alacritty muqovalarni bloklar bilan çizadi. macOS 26 gaça Terminal.appda faqat 256 rang bor, navo mavzuni ularga ötkazadi.
 
 `navo update` macOSda ham navo ni öz joyida yangilaydi.
 
@@ -159,10 +159,11 @@ Bunday ilovalar uçun Spotify çeklovlari: qidiruv har bir tur böyiça köpi bi
 | <kbd>Space</kbd> | Ijro / pauza |
 | <kbd>n</kbd> / <kbd>p</kbd> | Keyingi / oldingi trek |
 | <kbd>←</kbd> <kbd>→</kbd> | 5 soniyaga siljitiş, <kbd>Shift</kbd> bilan 30 soniya |
+| <kbd>[</kbd> <kbd>]</kbd> | 30 soniyaga siljitiş |
 | <kbd>+</kbd> <kbd>-</kbd> | Ovoz balandligi |
 | <kbd>j</kbd> <kbd>k</kbd> yoki <kbd>↓</kbd> <kbd>↑</kbd> | Röyxat böyiça harakat |
 | <kbd>g</kbd> / <kbd>G</kbd> | Boşiga / oxiriga, <kbd>Home</kbd> / <kbd>End</kbd> ham |
-| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | Bir sahifa pastga / yuqoriga |
+| <kbd>PgDn</kbd> / <kbd>PgUp</kbd> | Bir sahifa pastga / yuqoriga, <kbd>ctrl+d</kbd> / <kbd>ctrl+u</kbd> ham |
 | <kbd>Enter</kbd> | Ijro etiş yoki oçiş |
 | <kbd>/</kbd> | Qidiruv |
 | <kbd>Tab</kbd> | Yon menyu yoki röyxat |
