@@ -32,8 +32,6 @@ mod imp {
     use objc2::MainThreadMarker;
     use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
     use objc2_core_foundation::{CFRunLoop, kCFRunLoopDefaultMode};
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::mpsc;
     use std::time::Duration;
 
@@ -52,13 +50,9 @@ mod imp {
             // not the main thread (tests): nothing to pump, run inline
             return f();
         };
-        let done = Arc::new(AtomicBool::new(false));
         let (tx, rx) = mpsc::channel::<T>();
-        let worker_done = done.clone();
         let spawned = std::thread::Builder::new().name("navo-app".into()).spawn(move || {
-            let out = f();
-            let _ = tx.send(out);
-            worker_done.store(true, Ordering::Release);
+            let _ = tx.send(f());
         });
         let handle = match spawned {
             Ok(h) => h,
@@ -76,11 +70,12 @@ mod imp {
         tracing::debug!("AppKit run loop started on the main thread");
 
         // Pump the main run loop (which also drains the main dispatch queue)
-        // in short slices until the app thread is done. `run_in_mode` returns
+        // in short slices until the app thread has ended, normally or by a
+        // panic. `run_in_mode` returns
         // early when the mode has no sources yet, hence the small sleep.
         // SAFETY: reading a CoreFoundation constant.
         let mode = unsafe { kCFRunLoopDefaultMode };
-        while !done.load(Ordering::Acquire) {
+        while !handle.is_finished() {
             let res = CFRunLoop::run_in_mode(mode, 0.25, false);
             // kCFRunLoopRunFinished = 1: no sources or timers in this mode
             if res.0 == 1 {
