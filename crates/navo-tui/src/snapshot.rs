@@ -540,6 +540,77 @@ mod tests {
         crate::ui::draw(&mut app, &mut buf);
         assert!(!app.hits.iter().any(|(_, h)| matches!(h, Hit::Side(_) | Hit::SideScroll)));
     }
+
+    /// `l` keeps «Любимое» in step: a new like goes on top, an unlike takes
+    /// the track out (struck out in place while the list is on screen), a
+    /// refused request undoes it, and a background re-read keeps the cursor.
+    #[test]
+    fn likes_update_the_liked_list() {
+        use ratatui::style::Modifier;
+        let mut app = snapshot_app(Scene::Home, SnapshotOptions::default());
+        let liked = |app: &App| app.providers[0].lists[&ListKey::Liked].ready().unwrap().clone();
+        let sel_key = format!("{}/liked", ProviderKind::Yandex.id());
+        let sel = |app: &App| app.lists[&sel_key].sel;
+        let n0 = liked(&app).len();
+
+        // like the playing track from another view: it goes on top, highlighted
+        let mut fresh = liked(&app)[0].clone();
+        fresh.id = "fresh-1".into();
+        fresh.liked = Some(false);
+        app.now = Some(fresh.clone());
+        app.view = View::Lyrics;
+        key(&mut app, KeyCode::Char('l'));
+        let l = liked(&app);
+        assert_eq!((l.len(), l[0].id.as_str(), l[0].liked), (n0 + 1, "fresh-1", Some(true)));
+        assert_eq!(sel(&app), 0);
+        assert_eq!(app.providers[0].likes_pending, 1);
+        app.on_event(AppEvent::Liked(0, fresh.clone(), true, Ok(())));
+        assert_eq!(app.providers[0].likes_pending, 0);
+
+        // unlike it away from the list: it leaves; the service refuses: it is back
+        key(&mut app, KeyCode::Char('l'));
+        assert_eq!(liked(&app).len(), n0);
+        app.on_event(AppEvent::Liked(0, fresh.clone(), false, Err("нет сети".into())));
+        assert_eq!(liked(&app)[0].id, "fresh-1");
+        assert_eq!(app.now.as_ref().unwrap().liked, Some(true));
+
+        // unlike inside «Любимое»: the row stays, struck out; `l` again undoes it
+        let area = Rect::new(0, 0, 120, 36);
+        app.view = View::Tracks(ListKey::Liked);
+        app.lists.insert(sel_key.clone(), ListState::at(3));
+        let struck = |buf: &Buffer| buf.content.iter().any(|c| c.modifier.contains(Modifier::CROSSED_OUT));
+        assert!(!struck(&frame(&mut app, area)));
+        let (third, fourth) = (liked(&app)[3].id.clone(), liked(&app)[4].id.clone());
+        key(&mut app, KeyCode::Char('l'));
+        let l = liked(&app);
+        assert_eq!((l.len(), l[3].id.clone(), l[3].liked), (n0 + 1, third.clone(), Some(false)));
+        assert!(struck(&frame(&mut app, area)));
+        key(&mut app, KeyCode::Char('l'));
+        assert_eq!(liked(&app)[3].liked, Some(true));
+        assert!(!struck(&frame(&mut app, area)));
+        key(&mut app, KeyCode::Char('l'));
+        // opening the list again drops it; the cursor is on the next track
+        key(&mut app, KeyCode::Char('2'));
+        let l = liked(&app);
+        assert_eq!(l.len(), n0);
+        assert!(l.iter().all(|t| t.id != third));
+        assert_eq!(l[sel(&app)].id, fourth);
+
+        // a re-read that started before a toggle is dropped; a current one is
+        // swapped in with the highlight still on the same track
+        app.providers[0].likes_pending = 0;
+        let rev = app.providers[0].liked_rev;
+        let mut re = (*liked(&app)).clone();
+        let mut phone = re[0].clone();
+        phone.id = "phone-1".into();
+        re.insert(0, phone);
+        app.on_event(AppEvent::LikedSync(0, rev - 1, Ok(re.clone())));
+        assert_eq!(liked(&app).len(), n0);
+        app.on_event(AppEvent::LikedSync(0, rev, Ok(re)));
+        let l = liked(&app);
+        assert_eq!((l.len(), l[0].id.as_str()), (n0 + 1, "phone-1"));
+        assert_eq!(l[sel(&app)].id, fourth);
+    }
 }
 
 /// `cargo test -p navo-tui --lib bench -- --ignored --nocapture`: draw cost

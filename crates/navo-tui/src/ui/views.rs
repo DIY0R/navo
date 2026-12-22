@@ -12,7 +12,7 @@ use crate::theme::Rgb;
 use navo_core::{Track, format_duration};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::style::Style;
+use ratatui::style::{Modifier, Style};
 
 /// Inner content rectangle of the main pane (side padding, one row of air on top).
 fn inner(r: Rect) -> Rect {
@@ -117,6 +117,9 @@ fn markers(app: &App, buf: &mut Buffer, x: u16, y: u16, max: u16, t: &Track) -> 
             fg(p.secondary.mix(p.muted, 0.4)),
         ) + 1;
     }
+    if in_liked && t.liked == Some(false) && cx + 7 <= x + max {
+        cx = put(buf, cx, y, "убрано", 6, fg(p.faint)) + 1;
+    }
     if t.explicit && cx + 2 <= x + max {
         cx = put(buf, cx, y, "E", 1, fg(p.faint)) + 2;
     }
@@ -145,6 +148,7 @@ fn track_table(app: &mut App, buf: &mut Buffer, area: Rect, tracks: &[Track], he
     let playing = app.is_playing();
     let spectrum = app.spectrum.clone();
     let t = app.t;
+    let in_liked = matches!(app.view, crate::app::View::Tracks(ListKey::Liked));
     for (row, (i, tr)) in tracks.iter().enumerate().skip(ls.offset).take(height).enumerate() {
         let ry = y + row as u16 * rh;
         let s = sel_strength(&ls, i, t);
@@ -160,15 +164,21 @@ fn track_table(app: &mut App, buf: &mut Buffer, area: Rect, tracks: &[Track], he
         }
         let is_now = now_id.as_ref().is_some_and(|(p, id)| *p == tr.provider && *id == tr.id);
         let selected = i == ls.sel && focus;
-        let title_st = if is_now {
+        // unliked while «Любимое» is open: the row stays, struck out, until
+        // the list is opened again (a second `l` brings the like back)
+        let unliked = in_liked && tr.liked == Some(false);
+        let mut title_st = if is_now {
             bold(app.theme.accent)
         } else if selected {
             bold(p.text)
-        } else if !tr.available {
+        } else if !tr.available || unliked {
             fg(p.faint)
         } else {
             fg(p.text)
         };
+        if unliked {
+            title_st = title_st.add_modifier(Modifier::CROSSED_OUT);
+        }
         if comfortable {
             super::thumb(app, buf, Rect::new(area.x, ry, 4, 2), tr.cover_url.as_deref());
         }
@@ -219,7 +229,6 @@ fn track_table(app: &mut App, buf: &mut Buffer, area: Rect, tracks: &[Track], he
                 let al = tr.album.as_ref().map_or("—", |a| a.title.as_str());
                 put(buf, area.x + c.album.0, ry, al, c.album.1, fg(p.faint));
             }
-            let in_liked = matches!(app.view, crate::app::View::Tracks(ListKey::Liked));
             if tr.liked == Some(true) && !in_liked {
                 put(
                     buf,

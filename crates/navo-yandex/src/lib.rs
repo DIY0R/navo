@@ -59,6 +59,9 @@ pub struct YandexProvider {
     wave: tokio::sync::Mutex<Option<wave::WaveSession>>,
     /// Ids of liked tracks, once known.
     likes: Mutex<Option<HashSet<String>>>,
+    /// Liked tracks already fetched, by track id: re-reading the likes only
+    /// fetches the new ones.
+    liked_cache: Mutex<HashMap<String, Track>>,
 }
 
 impl YandexProvider {
@@ -108,6 +111,7 @@ impl YandexProvider {
             login: Mutex::new(None),
             wave: tokio::sync::Mutex::new(None),
             likes: Mutex::new(None),
+            liked_cache: Mutex::new(HashMap::new()),
         }))
     }
 
@@ -175,6 +179,7 @@ impl YandexProvider {
     fn clear_session(&self) {
         *lock(&self.account) = None;
         *lock(&self.likes) = None;
+        lock(&self.liked_cache).clear();
         *lock(&self.login) = None;
     }
 
@@ -382,12 +387,19 @@ impl Provider for YandexProvider {
                 })
             })
             .collect();
-        *lock(&self.likes) = Some(ids.iter().map(|i| i.split(':').next().unwrap_or(i).to_string()).collect());
-        let mut tracks = self.fetch_tracks(&ids).await?;
-        for t in &mut tracks {
+        let bare = |i: &String| i.split(':').next().unwrap_or(i).to_string();
+        *lock(&self.likes) = Some(ids.iter().map(bare).collect());
+        let missing: Vec<String> = {
+            let cache = lock(&self.liked_cache);
+            ids.iter().filter(|i| !cache.contains_key(&bare(i))).cloned().collect()
+        };
+        let fetched = self.fetch_tracks(&missing).await?;
+        let mut cache = lock(&self.liked_cache);
+        for mut t in fetched {
             t.liked = Some(true);
+            cache.insert(t.id.clone(), t);
         }
-        Ok(tracks)
+        Ok(ids.iter().filter_map(|i| cache.get(&bare(i)).cloned()).collect())
     }
 
     async fn playlists(&self) -> Result<Vec<Playlist>> {

@@ -45,7 +45,10 @@ pub enum AppEvent {
     LoginPoll(usize, Result<LoginPoll, String>),
     Setup(usize, Result<(), String>),
     LoggedOut(usize, Result<(), String>),
-    Liked(String, bool, Result<(), String>),
+    /// A like toggle reached the service (provider, track, new state, result).
+    Liked(usize, Track, bool, Result<(), String>),
+    /// Background re-read of «Любимое» (provider, `liked_rev` at the start).
+    LikedSync(usize, u64, Result<Vec<Track>, String>),
     Cover(String, Result<art::Cover, String>),
     Sixel(String, u16, u16, Option<ratatui_image::protocol::Protocol>),
 }
@@ -169,7 +172,27 @@ impl ListState {
         }
         self.offset = self.offset.min(len.saturating_sub(height));
     }
+    /// The selected item moved to index `n` because the list changed under
+    /// it: follow it without animating or scrolling the view.
+    fn follow(&mut self, n: usize) {
+        let d = n as f32 - self.sel as f32;
+        self.from += d;
+        self.offset = (self.offset as f32 + d).max(0.0) as usize;
+        self.sel = n;
+    }
+    /// Row `at` left a list that is now `len` long.
+    fn row_removed(&mut self, at: usize, len: usize) {
+        if at < self.sel {
+            self.follow(self.sel - 1);
+        }
+        self.sel = self.sel.min(len.saturating_sub(1));
+        self.from = self.from.min(self.sel as f32);
+    }
 }
+
+/// How old the shown «Любимое» may get before opening it re-reads it from
+/// the service (likes made in the phone app or on the web).
+const LIKED_FRESH: f64 = 120.0;
 
 pub enum LoginUi {
     None,
@@ -209,6 +232,13 @@ pub struct Prov {
     pub playlists: Load<Vec<Playlist>>,
     pub search: SearchState,
     pub login: LoginUi,
+    /// Bumped on every like toggle: a background re-read of «Любимое» that
+    /// started before a toggle is stale and gets dropped.
+    pub liked_rev: u64,
+    /// Like toggles sent but not answered yet.
+    pub likes_pending: usize,
+    /// When «Любимое» was last read from the service (app time).
+    pub liked_at: Option<f64>,
 }
 
 impl Prov {
@@ -223,6 +253,9 @@ impl Prov {
             playlists: Load::Idle,
             search: SearchState::default(),
             login: LoginUi::None,
+            liked_rev: 0,
+            likes_pending: 0,
+            liked_at: None,
         }
     }
     pub fn profile(&self) -> Option<&UserProfile> {
@@ -891,13 +924,17 @@ impl App {
         }
         let new = !track.liked.unwrap_or(false);
         self.set_liked_local(&track.key(), new);
-        let p = self.providers[i].p.clone();
+        self.sync_liked(i, &track, new);
+        let prov = &mut self.providers[i];
+        prov.liked_rev += 1;
+        prov.likes_pending += 1;
+        let p = prov.p.clone();
         if new && self.queue.is_wave() {
             self.feedback(p.clone(), WaveFeedback::Liked { track: track.clone() });
         }
-        let key = track.key();
         self.spawn(async move {
-            AppEvent::Liked(key, new, p.set_liked(&track, new).await.map_err(|e| e.to_string()))
+            let r = p.set_liked(&track, new).await.map_err(|e| e.to_string());
+            AppEvent::Liked(i, track, new, r)
         });
         self.info(if new {
             "Добавлено в «Любимое»"
@@ -926,6 +963,96 @@ impl App {
         if let Some(t) = &mut self.now {
             fix(t);
         }
+    }
+
+    /// Selection key of provider `i`'s «Любимое» (see [`App::list_key`]).
+    fn liked_sel_key(&self, i: usize) -> String {
+        format!("{}/liked", self.providers[i].kind.id())
+    }
+
+    fn liked_on_screen(&self, i: usize) -> bool {
+        i == self.active && self.view == View::Tracks(ListKey::Liked)
+    }
+
+    /// Keep provider `i`'s «Любимое» in step with a like toggle. A new like
+    /// goes on top, newest first as the services list them, and gets the
+    /// highlight. An unlike takes the track out, except while that list is
+    /// on screen: there the row stays (struck out) so the cursor does not
+    /// jump and a second `l` undoes it; [`App::prune_liked`] drops it later.
+    fn sync_liked(&mut self, i: usize, track: &Track, liked: bool) {
+        let key = track.key();
+        let on_screen = self.liked_on_screen(i);
+        let sel_key = self.liked_sel_key(i);
+        let Some(Load::Ready(v)) = self.providers[i].lists.get_mut(&ListKey::Liked) else { return };
+        match (liked, v.iter().position(|t| t.key() == key)) {
+            (true, None) => {
+                let mut t = track.clone();
+                t.liked = Some(true);
+                Arc::make_mut(v).insert(0, t);
+                self.lists.insert(sel_key, ListState::at(0));
+            }
+            (false, Some(n)) if !on_screen => {
+                let list = Arc::make_mut(v);
+                list.remove(n);
+                let len = list.len();
+                if let Some(ls) = self.lists.get_mut(&sel_key) {
+                    ls.row_removed(n, len);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Drop the rows unliked while «Любимое» was on screen.
+    fn prune_liked(&mut self, i: usize) {
+        let sel_key = self.liked_sel_key(i);
+        let Some(Load::Ready(v)) = self.providers[i].lists.get_mut(&ListKey::Liked) else { return };
+        if v.iter().all(|t| t.liked != Some(false)) {
+            return;
+        }
+        let list = Arc::make_mut(v);
+        let ls = self.lists.entry(sel_key).or_default();
+        for n in (0..list.len()).rev() {
+            if list[n].liked == Some(false) {
+                list.remove(n);
+                ls.row_removed(n, list.len());
+            }
+        }
+    }
+
+    /// Re-read «Любимое» in the background when the shown copy is older than
+    /// [`LIKED_FRESH`], keeping it on screen meanwhile, so likes made in the
+    /// phone app or on the web show up without a restart.
+    fn refresh_liked(&mut self, i: usize) {
+        let t = self.t;
+        let prov = &mut self.providers[i];
+        let fresh = prov.liked_at.is_some_and(|at| t - at < LIKED_FRESH);
+        if fresh || prov.likes_pending > 0 || !matches!(prov.lists.get(&ListKey::Liked), Some(Load::Ready(_)))
+        {
+            return;
+        }
+        prov.liked_at = Some(t);
+        let rev = prov.liked_rev;
+        let p = prov.p.clone();
+        self.spawn(
+            async move { AppEvent::LikedSync(i, rev, p.liked_tracks().await.map_err(|e| e.to_string())) },
+        );
+    }
+
+    /// Swap in a re-read «Любимое», keeping the highlight on the same track.
+    fn replace_liked(&mut self, i: usize, fresh: Vec<Track>) {
+        let sel_key = self.liked_sel_key(i);
+        let prov = &mut self.providers[i];
+        if let (Some(Load::Ready(old)), Some(ls)) =
+            (prov.lists.get(&ListKey::Liked), self.lists.get_mut(&sel_key))
+        {
+            let cur = old.get(ls.sel).map(Track::key);
+            match cur.and_then(|k| fresh.iter().position(|t| t.key() == k)) {
+                Some(n) => ls.follow(n),
+                None => ls.row_removed(usize::MAX, fresh.len()),
+            }
+        }
+        prov.lists.insert(ListKey::Liked, Load::Ready(Arc::new(fresh)));
     }
 
     pub fn start_wave(&mut self) {
@@ -1061,7 +1188,9 @@ impl App {
             SideItem::Wave => self.view = View::Wave,
             SideItem::Liked => {
                 self.providers[i].titles.insert(ListKey::Liked, "Любимое".into());
+                self.prune_liked(i);
                 self.request_list(i, ListKey::Liked, false);
+                self.refresh_liked(i);
                 self.view = View::Tracks(ListKey::Liked);
             }
             SideItem::Playlists => {
@@ -1223,6 +1352,9 @@ impl App {
                 }
             }
             AppEvent::List(i, key, r) => {
+                if key == ListKey::Liked && r.is_ok() {
+                    self.providers[i].liked_at = Some(self.t);
+                }
                 let v = match r {
                     Ok(t) => Load::Ready(Arc::new(t)),
                     Err(e) => {
@@ -1349,6 +1481,7 @@ impl App {
                     let prov = &mut self.providers[i];
                     prov.auth = Some(AuthState::LoggedOut);
                     prov.lists.clear();
+                    prov.liked_at = None;
                     prov.playlists = Load::Idle;
                     prov.search = SearchState::default();
                     if i == self.active {
@@ -1358,10 +1491,26 @@ impl App {
                 }
                 Err(e) => self.error(e),
             },
-            AppEvent::Liked(key, liked, r) => {
+            AppEvent::Liked(i, track, liked, r) => {
+                let prov = &mut self.providers[i];
+                prov.likes_pending = prov.likes_pending.saturating_sub(1);
                 if let Err(e) = r {
-                    self.set_liked_local(&key, !liked);
+                    self.set_liked_local(&track.key(), !liked);
+                    self.sync_liked(i, &track, !liked);
                     self.error(e);
+                }
+            }
+            AppEvent::LikedSync(i, rev, r) => {
+                let prov = &self.providers[i];
+                match r {
+                    // a like toggled meanwhile: the copy on screen is newer
+                    Ok(fresh) if prov.liked_rev == rev && prov.likes_pending == 0 => {
+                        if matches!(prov.lists.get(&ListKey::Liked), Some(Load::Ready(_))) {
+                            self.replace_liked(i, fresh);
+                        }
+                    }
+                    Ok(_) => {}
+                    Err(e) => tracing::debug!("liked refresh failed: {e}"),
                 }
             }
             AppEvent::Cover(url, r) => {
