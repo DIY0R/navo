@@ -42,6 +42,20 @@ impl Default for SvgOptions {
     }
 }
 
+impl SvgOptions {
+    /// Window chrome that fits a pack: the original dark window for `neon`
+    /// and `calm` (their screenshots stay byte-identical), the pack's own
+    /// background for every other pack, so light packs get a light window.
+    pub fn for_theme(kind: navo_core::config::UiTheme) -> Self {
+        use navo_core::config::UiTheme;
+        let pal = crate::theme::Palette::for_theme(kind);
+        match kind {
+            UiTheme::Neon | UiTheme::Calm => Self::default(),
+            _ => Self { background: pal.bg_assumed, foreground: pal.text, ..Self::default() },
+        }
+    }
+}
+
 fn hex(c: Rgb) -> String {
     format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2)
 }
@@ -378,26 +392,31 @@ pub fn buffer_to_svg(buf: &Buffer, opts: &SvgOptions) -> String {
         hex(opts.background)
     );
     if opts.title_bar {
-        let bar = opts.background.mix(Rgb(255, 255, 255), 0.025);
+        // the bar is a shade off the window: lighter on a dark window, darker on a light one
+        let light = crate::theme::luminance(opts.background) > 0.5;
+        let toward = if light { Rgb(0, 0, 0) } else { Rgb(255, 255, 255) };
+        let bar = opts.background.mix(toward, 0.025);
         let _ = write!(out, r#"<rect width="{w:.2}" height="{title_h:.2}" fill="{}"/>"#, hex(bar));
         let _ = write!(
             out,
             r#"<rect y="{:.2}" width="{w:.2}" height="1" fill="{}"/>"#,
             title_h - 1.0,
-            hex(opts.background.mix(Rgb(255, 255, 255), 0.06))
+            hex(opts.background.mix(toward, 0.06))
         );
+        let dots = if light { "#c9ccd4" } else { "#3a3e48" };
         for i in 0..3 {
             let _ = write!(
                 out,
-                r##"<circle cx="{:.1}" cy="{:.1}" r="6" fill="#3a3e48"/>"##,
+                r##"<circle cx="{:.1}" cy="{:.1}" r="6" fill="{dots}"/>"##,
                 22.0 + i as f32 * 20.0,
                 title_h / 2.0
             );
         }
         if let Some(t) = &opts.title {
+            let title_fg = if light { "#8a8f99" } else { "#6b7180" };
             let _ = write!(
                 out,
-                r##"<text x="{:.2}" y="{:.2}" fill="#6b7180" font-family='{}' font-size="13" text-anchor="middle">{}</text>"##,
+                r##"<text x="{:.2}" y="{:.2}" fill="{title_fg}" font-family='{}' font-size="13" text-anchor="middle">{}</text>"##,
                 w / 2.0,
                 title_h / 2.0 + 4.5,
                 opts.font_family,

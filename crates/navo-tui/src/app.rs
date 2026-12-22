@@ -53,6 +53,8 @@ pub enum AppEvent {
     UpdateAvailable(String),
     Cover(String, Result<art::Cover, String>),
     Sixel(String, u16, u16, Option<ratatui_image::protocol::Protocol>),
+    /// `config.toml` was written (or not) after a change on the settings screen.
+    ConfigSaved(Result<(), String>),
 }
 
 /// Loadable value.
@@ -91,6 +93,64 @@ pub enum View {
     Lyrics,
     Search,
     Login,
+    Settings,
+}
+
+/// A row of the settings screen, in navigation order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Setting {
+    Theme,
+    DynamicTheme,
+    Transparent,
+    Animations,
+    Boot,
+    Density,
+    Visualizer,
+    Art,
+    Icons,
+}
+
+impl Setting {
+    pub const ALL: [Setting; 9] = [
+        Setting::Theme,
+        Setting::DynamicTheme,
+        Setting::Transparent,
+        Setting::Animations,
+        Setting::Boot,
+        Setting::Density,
+        Setting::Visualizer,
+        Setting::Art,
+        Setting::Icons,
+    ];
+    /// Row label.
+    pub fn label(self) -> &'static str {
+        match self {
+            Setting::Theme => "тема",
+            Setting::DynamicTheme => "акцент из обложки",
+            Setting::Transparent => "прозрачный фон",
+            Setting::Animations => "анимации",
+            Setting::Boot => "заставка при запуске",
+            Setting::Density => "плотность",
+            Setting::Visualizer => "визуализатор",
+            Setting::Art => "обложки",
+            Setting::Icons => "иконки",
+        }
+    }
+    /// The `// section` the row belongs to (rows are listed in this order).
+    pub fn group(self) -> &'static str {
+        match self {
+            Setting::Theme
+            | Setting::DynamicTheme
+            | Setting::Transparent
+            | Setting::Animations
+            | Setting::Boot => "оформление",
+            Setting::Density | Setting::Visualizer | Setting::Art | Setting::Icons => "списки и плеер",
+        }
+    }
+}
+
+fn on_off(v: bool) -> &'static str {
+    if v { "вкл" } else { "выкл" }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,6 +167,7 @@ pub enum SideItem {
     Playlist(usize),
     Queue,
     Lyrics,
+    Settings,
 }
 
 /// Clickable regions recorded while drawing.
@@ -127,6 +188,8 @@ pub enum Hit {
     Close,
     /// Scrollbar of the sidebar.
     SideScroll,
+    /// A pack in the gallery of the settings screen.
+    Pack(usize),
 }
 
 /// Selection + scroll of one list, with the eased highlight position.
@@ -295,6 +358,8 @@ pub struct App {
     pub tx: Option<UnboundedSender<AppEvent>>,
 
     pub view: View,
+    /// Where `o` / Esc return to from the settings screen.
+    settings_back: View,
     pub focus: Pane,
     pub side: ListState,
     pub lists: HashMap<String, ListState>,
@@ -374,7 +439,7 @@ impl App {
         let pal = Palette::for_theme(config.ui.theme);
         let accent = config.ui.accent.as_deref().and_then(Rgb::parse).unwrap_or(pal.accent);
         let theme = Theme::with_palette(pal, accent, config.ui.transparent, config.ui.animations);
-        let boot_pending = config.ui.boot && config.ui.theme == UiTheme::Neon && config.ui.animations;
+        let boot_pending = config.ui.boot && pal.is_neon() && config.ui.animations;
         let art = match config.ui.art {
             ArtMode::Off => ArtKind::Off,
             ArtMode::Blocks => ArtKind::Blocks,
@@ -401,6 +466,7 @@ impl App {
             http,
             tx,
             view: View::Tracks(ListKey::Liked),
+            settings_back: View::Tracks(ListKey::Liked),
             focus: Pane::Main,
             side: ListState { sel: 1, from: 1.0, ..Default::default() },
             lists: HashMap::new(),
@@ -490,6 +556,7 @@ impl App {
             View::Lyrics => "lyrics".into(),
             View::Search => format!("{p}/search"),
             View::Login => "login".into(),
+            View::Settings => "settings".into(),
         }
     }
     pub fn list_state(&self) -> ListState {
@@ -531,6 +598,7 @@ impl App {
         }
         v.push(SideItem::Queue);
         v.push(SideItem::Lyrics);
+        v.push(SideItem::Settings);
         v
     }
 
@@ -542,6 +610,7 @@ impl App {
             View::Queue => self.queue.len(),
             View::Search => self.search_rows().len(),
             View::Wave => self.queue_if_wave().map_or(0, |q| q.len()),
+            View::Settings => Setting::ALL.len(),
             View::Lyrics | View::Login => 0,
         }
     }
@@ -808,7 +877,7 @@ impl App {
         if let Some(c) = self.covers.ready(url) {
             match c.accent {
                 Some(a) => {
-                    let a = if self.theme.pal.is_neon() { theme::neonize(a, self.theme.bg_rgb()) } else { a };
+                    let a = self.theme.pal.adapt_accent(a);
                     self.theme.set_accent(a, self.t)
                 }
                 None => self.reset_accent(),
@@ -1121,6 +1190,7 @@ impl App {
                 }
             }
             View::Search => self.activate_search(sel),
+            View::Settings => self.change_setting(1),
             View::Lyrics => {}
             View::Login => self.begin_login(),
         }
@@ -1185,7 +1255,9 @@ impl App {
         let i = self.active;
         let idx = self.side_index(item);
         self.side.select(idx, self.t);
-        if !self.providers[i].logged_in() && !matches!(item, SideItem::Queue | SideItem::Lyrics) {
+        if !self.providers[i].logged_in()
+            && !matches!(item, SideItem::Queue | SideItem::Lyrics | SideItem::Settings)
+        {
             self.view = View::Login;
             return;
         }
@@ -1218,7 +1290,273 @@ impl App {
                 }
             }
             SideItem::Lyrics => self.view = View::Lyrics,
+            SideItem::Settings => self.open_settings(),
         }
+    }
+
+    // ------------------------------------------------------------ settings
+
+    /// Show the settings screen (`o`, the sidebar entry).
+    pub fn open_settings(&mut self) {
+        if self.view != View::Settings {
+            self.settings_back = self.view.clone();
+            self.view = View::Settings;
+        }
+        self.fullscreen = false;
+        self.side.select(self.side_index(SideItem::Settings), self.t);
+    }
+
+    /// Leave the settings screen for the view it was opened from.
+    pub fn close_settings(&mut self) {
+        if self.view != View::Settings {
+            return;
+        }
+        let back = std::mem::replace(&mut self.settings_back, View::Tracks(ListKey::Liked));
+        let logged = self.prov().logged_in();
+        self.view = match back {
+            View::Settings => View::Tracks(ListKey::Liked),
+            View::Login if logged => View::Tracks(ListKey::Liked),
+            v if !logged && !matches!(v, View::Queue | View::Lyrics) => View::Login,
+            v => v,
+        };
+        let item = match &self.view {
+            View::Wave => Some(SideItem::Wave),
+            View::Tracks(ListKey::Liked) | View::Login => Some(SideItem::Liked),
+            View::Playlists => Some(SideItem::Playlists),
+            View::Queue => Some(SideItem::Queue),
+            View::Lyrics => Some(SideItem::Lyrics),
+            _ => None,
+        };
+        if let Some(it) = item {
+            self.side.select(self.side_index(it), self.t);
+        }
+    }
+
+    /// The row the cursor is on.
+    pub fn current_setting(&self) -> Setting {
+        Setting::ALL[self.list_state().sel.min(Setting::ALL.len() - 1)]
+    }
+
+    /// The value of a row as the settings screen shows it, plus a note when
+    /// the row does not apply in the current pack.
+    pub fn setting_value(&self, s: Setting) -> (String, Option<&'static str>) {
+        let ui = &self.config.ui;
+        let pal = self.theme.pal;
+        match s {
+            Setting::Theme => (pal.name.to_string(), None),
+            Setting::DynamicTheme => (on_off(ui.dynamic_theme).into(), None),
+            Setting::Transparent if pal.light => ("—".into(), Some("на светлой теме фон всегда сплошной")),
+            Setting::Transparent => (on_off(ui.transparent).into(), None),
+            Setting::Animations => (on_off(ui.animations).into(), None),
+            Setting::Boot if !pal.is_neon() => ("—".into(), Some("только в тёмных HUD-темах")),
+            Setting::Boot => (on_off(ui.boot).into(), None),
+            Setting::Density => (
+                match self.density {
+                    Density::Comfortable => "с обложками",
+                    Density::Compact => "компактный",
+                }
+                .into(),
+                None,
+            ),
+            Setting::Visualizer => (
+                match self.viz {
+                    VisualizerStyle::Bars => "столбцы",
+                    VisualizerStyle::Mirror => "зеркало",
+                    VisualizerStyle::Wave => "волна",
+                    VisualizerStyle::Off => "выключен",
+                }
+                .into(),
+                None,
+            ),
+            Setting::Art => {
+                let (v, want_sixel) = match ui.art {
+                    ArtMode::Auto => ("авто", true),
+                    ArtMode::Sixel => ("sixel", true),
+                    ArtMode::Blocks => ("блоки", false),
+                    ArtMode::Off => ("выключены", false),
+                };
+                let note = (want_sixel && self.art == ArtKind::Blocks && self.tx.is_some())
+                    .then_some("sixel после перезапуска в Windows Terminal");
+                (v.into(), note)
+            }
+            Setting::Icons => (
+                match ui.icons {
+                    IconSet::Unicode => "unicode",
+                    IconSet::Nerd => "nerd font",
+                    IconSet::Ascii => "ascii",
+                }
+                .into(),
+                None,
+            ),
+        }
+    }
+
+    /// Is the row editable in the current pack?
+    pub fn setting_enabled(&self, s: Setting) -> bool {
+        let pal = self.theme.pal;
+        match s {
+            Setting::Transparent => !pal.light,
+            Setting::Boot => pal.is_neon(),
+            _ => true,
+        }
+    }
+
+    /// Step the row under the cursor by `dir` (+1 / −1) and save.
+    pub fn change_setting(&mut self, dir: i32) {
+        let s = self.current_setting();
+        if !self.setting_enabled(s) {
+            return;
+        }
+        let ui = &self.config.ui;
+        match s {
+            Setting::Theme => {
+                let n = UiTheme::ALL.len() as i32;
+                let i = UiTheme::ALL.iter().position(|t| *t == ui.theme).unwrap_or(0) as i32;
+                self.set_theme(UiTheme::ALL[((i + dir).rem_euclid(n)) as usize]);
+            }
+            Setting::DynamicTheme => self.set_dynamic_theme(!ui.dynamic_theme),
+            Setting::Transparent => self.set_transparent(!ui.transparent),
+            Setting::Animations => self.set_animations(!ui.animations),
+            Setting::Boot => {
+                self.config.ui.boot = !ui.boot;
+                self.info(if self.config.ui.boot {
+                    "Заставка при запуске включена"
+                } else {
+                    "Заставка при запуске выключена"
+                });
+            }
+            Setting::Density => self.toggle_density(),
+            Setting::Visualizer => self.cycle_visualizer(dir),
+            Setting::Art => {
+                const MODES: [ArtMode; 4] = [ArtMode::Auto, ArtMode::Sixel, ArtMode::Blocks, ArtMode::Off];
+                let i = MODES.iter().position(|m| *m == ui.art).unwrap_or(0) as i32;
+                self.set_art_mode(MODES[((i + dir).rem_euclid(4)) as usize]);
+            }
+            Setting::Icons => {
+                const SETS: [IconSet; 3] = [IconSet::Unicode, IconSet::Nerd, IconSet::Ascii];
+                let i = SETS.iter().position(|m| *m == ui.icons).unwrap_or(0) as i32;
+                let set = SETS[((i + dir).rem_euclid(3)) as usize];
+                self.config.ui.icons = set;
+                self.icons = Icons::for_set(set);
+                self.force_redraw = true;
+                self.info(match set {
+                    IconSet::Unicode => "Иконки: Unicode",
+                    IconSet::Nerd => "Иконки: Nerd Font",
+                    IconSet::Ascii => "Иконки: ASCII",
+                });
+            }
+        }
+        self.save_prefs();
+    }
+
+    /// Switch the colour pack: the whole UI takes the new palette at once,
+    /// the cover accent is re-derived for it.
+    pub fn set_theme(&mut self, kind: UiTheme) {
+        let pal = Palette::for_theme(kind);
+        self.config.ui.theme = kind;
+        let base = self.config.ui.accent.as_deref().and_then(Rgb::parse).unwrap_or(pal.accent);
+        self.theme = Theme::with_palette(pal, base, self.config.ui.transparent, self.config.ui.animations);
+        self.theme.tick(self.t);
+        if let Some(u) = self.now.as_ref().and_then(|t| t.cover_url.clone()) {
+            self.apply_cover_accent(&u);
+        }
+        self.force_redraw = true;
+        self.info(format!("Тема: {}", pal.name));
+    }
+
+    pub fn set_dynamic_theme(&mut self, on: bool) {
+        self.config.ui.dynamic_theme = on;
+        match self.now.as_ref().and_then(|t| t.cover_url.clone()) {
+            Some(u) if on => self.apply_cover_accent(&u),
+            _ => self.reset_accent(),
+        }
+        self.info(if on { "Акцент из обложки" } else { "Акцент темы" });
+    }
+
+    pub fn set_transparent(&mut self, on: bool) {
+        self.config.ui.transparent = on;
+        self.theme.transparent = on && !self.theme.pal.light;
+        self.force_redraw = true;
+        self.info(if on { "Фон терминала виден" } else { "Сплошной фон" });
+    }
+
+    pub fn set_animations(&mut self, on: bool) {
+        self.config.ui.animations = on;
+        self.theme.animations = on;
+        self.info(if on {
+            "Анимации включены"
+        } else {
+            "Анимации выключены"
+        });
+    }
+
+    fn toggle_density(&mut self) {
+        self.density = match self.density {
+            Density::Comfortable => Density::Compact,
+            Density::Compact => Density::Comfortable,
+        };
+        self.config.ui.density = self.density;
+        self.info(match self.density {
+            Density::Comfortable => "Список: с обложками",
+            Density::Compact => "Список: компактный",
+        });
+    }
+
+    fn cycle_visualizer(&mut self, dir: i32) {
+        const STYLES: [VisualizerStyle; 4] =
+            [VisualizerStyle::Bars, VisualizerStyle::Mirror, VisualizerStyle::Wave, VisualizerStyle::Off];
+        let i = STYLES.iter().position(|s| *s == self.viz).unwrap_or(0) as i32;
+        self.viz = STYLES[((i + dir).rem_euclid(4)) as usize];
+        self.config.ui.visualizer = self.viz;
+        self.info(match self.viz {
+            VisualizerStyle::Bars => "Визуализатор: столбцы",
+            VisualizerStyle::Mirror => "Визуализатор: зеркало",
+            VisualizerStyle::Wave => "Визуализатор: волна",
+            VisualizerStyle::Off => "Визуализатор выключен",
+        });
+    }
+
+    /// Cover mode from the settings screen: `config.ui.art` plus what can
+    /// actually be drawn now (Sixel needs the picker made at start-up).
+    fn set_art_mode(&mut self, mode: ArtMode) {
+        self.config.ui.art = mode;
+        self.art = match mode {
+            ArtMode::Off => ArtKind::Off,
+            ArtMode::Blocks => ArtKind::Blocks,
+            ArtMode::Auto | ArtMode::Sixel => {
+                if self.picker.is_some() {
+                    ArtKind::Sixel
+                } else {
+                    ArtKind::Blocks
+                }
+            }
+        };
+        self.force_redraw = true;
+        self.info(match mode {
+            ArtMode::Auto => "Обложки: авто",
+            ArtMode::Sixel => "Обложки: Sixel",
+            ArtMode::Blocks => "Обложки: блоки",
+            ArtMode::Off => "Обложки скрыты",
+        });
+    }
+
+    /// Write the preferences to `config.toml` off the UI thread. A failure
+    /// comes back as [`AppEvent::ConfigSaved`] and lands in the status line.
+    /// Snapshots and tests have no event channel and never touch the file.
+    pub fn save_prefs(&mut self) {
+        self.config.default_provider = Some(self.prov().kind);
+        self.config.volume = self.snap.volume.clamp(0.0, 1.0);
+        self.config.ui.visualizer = self.viz;
+        self.config.ui.density = self.density;
+        let cfg = self.config.clone();
+        self.spawn(async move {
+            let r = match tokio::task::spawn_blocking(move || cfg.save()).await {
+                Ok(Ok(())) => Ok(()),
+                Ok(Err(e)) => Err(e.to_string()),
+                Err(e) => Err(e.to_string()),
+            };
+            AppEvent::ConfigSaved(r)
+        });
     }
 
     fn switch_provider(&mut self, to: usize) {
@@ -1352,7 +1690,9 @@ impl App {
                 self.providers[i].auth = Some(state);
                 if logged {
                     self.after_login(i);
-                } else if i == self.active && !matches!(self.view, View::Queue | View::Lyrics) {
+                } else if i == self.active
+                    && !matches!(self.view, View::Queue | View::Lyrics | View::Settings)
+                {
                     self.view = View::Login;
                 }
             }
@@ -1542,6 +1882,11 @@ impl App {
             AppEvent::Sixel(url, w, h, p) => {
                 self.covers.sixel_done(url, w, h, p);
             }
+            AppEvent::ConfigSaved(r) => {
+                if let Err(e) = r {
+                    self.error(format!("не удалось сохранить настройки: {e}"));
+                }
+            }
         }
     }
 
@@ -1610,8 +1955,20 @@ impl App {
             return;
         }
         let shift = k.modifiers.contains(KeyModifiers::SHIFT);
+        let in_settings = self.view == View::Settings && self.focus == Pane::Main && !self.fullscreen;
         match k.code {
             KeyCode::Char('q') => self.quit = true,
+            KeyCode::Left if in_settings => self.change_setting(-1),
+            KeyCode::Right if in_settings => self.change_setting(1),
+            KeyCode::Esc if in_settings => self.close_settings(),
+            KeyCode::Char('o') => {
+                if self.view == View::Settings {
+                    self.close_settings();
+                } else {
+                    self.open_settings();
+                    self.focus = Pane::Main;
+                }
+            }
             KeyCode::Esc => {
                 if self.fullscreen {
                     self.fullscreen = false;
@@ -1688,47 +2045,32 @@ impl App {
                 });
             }
             KeyCode::Char('v') => {
-                self.viz = match self.viz {
-                    VisualizerStyle::Bars => VisualizerStyle::Mirror,
-                    VisualizerStyle::Mirror => VisualizerStyle::Wave,
-                    VisualizerStyle::Wave => VisualizerStyle::Off,
-                    VisualizerStyle::Off => VisualizerStyle::Bars,
-                };
-                self.config.ui.visualizer = self.viz;
+                self.cycle_visualizer(1);
+                self.save_prefs();
             }
             KeyCode::Char('a') => {
-                self.art = match self.art {
-                    ArtKind::Sixel => ArtKind::Blocks,
-                    ArtKind::Blocks => ArtKind::Off,
+                // the same cycle as before, now also written to `ui.art`
+                let mode = match self.art {
+                    ArtKind::Sixel => ArtMode::Blocks,
+                    ArtKind::Blocks => ArtMode::Off,
                     ArtKind::Off => {
                         if self.picker.is_some() {
-                            ArtKind::Sixel
+                            ArtMode::Sixel
                         } else {
-                            ArtKind::Blocks
+                            ArtMode::Blocks
                         }
                     }
                 };
-                self.force_redraw = true;
-                self.info(match self.art {
-                    ArtKind::Sixel => "Обложки: Sixel",
-                    ArtKind::Blocks => "Обложки: блоки",
-                    ArtKind::Off => "Обложки скрыты",
-                });
+                self.set_art_mode(mode);
+                self.save_prefs();
             }
             KeyCode::Char('f') => {
                 self.fullscreen = !self.fullscreen;
                 self.force_redraw = true;
             }
             KeyCode::Char('d') => {
-                self.density = match self.density {
-                    Density::Comfortable => Density::Compact,
-                    Density::Compact => Density::Comfortable,
-                };
-                self.config.ui.density = self.density;
-                self.info(match self.density {
-                    Density::Comfortable => "Список: с обложками",
-                    Density::Compact => "Список: компактный",
-                });
+                self.toggle_density();
+                self.save_prefs();
             }
             KeyCode::Char('t') => {
                 self.fullscreen = false;
@@ -1908,6 +2250,14 @@ impl App {
                     Hit::Close => {
                         self.fullscreen = false;
                         self.force_redraw = true;
+                    }
+                    Hit::Pack(i) => {
+                        if let Some(kind) = UiTheme::ALL.get(i).copied()
+                            && kind != self.config.ui.theme
+                        {
+                            self.set_theme(kind);
+                            self.save_prefs();
+                        }
                     }
                 }
             }

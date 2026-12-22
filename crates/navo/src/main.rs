@@ -63,7 +63,7 @@ enum Command {
     },
     /// Сохранить снимок экрана демо в SVG
     Screenshot {
-        /// Сцена: home, search, lyrics, now-playing, login, wave, queue, help
+        /// Сцена: home, search, lyrics, now-playing, login, wave, queue, help, boot, settings
         #[arg(long, value_parser = parse_scene)]
         scene: Scene,
         /// Ширина в символах
@@ -75,7 +75,7 @@ enum Command {
         /// Куда сохранить файл .svg
         #[arg(long, short)]
         out: PathBuf,
-        /// Тема: neon или calm
+        /// Тема: neon, calm, phosphor, amber, synthwave, paper, day или pastel
         #[arg(long, default_value = "neon", value_parser = parse_theme)]
         theme: navo_core::config::UiTheme,
         /// Плотность списка: comfortable или compact
@@ -110,11 +110,7 @@ fn parse_scene(s: &str) -> Result<Scene, String> {
 }
 
 fn parse_theme(s: &str) -> Result<navo_core::config::UiTheme, String> {
-    match s.trim().to_ascii_lowercase().as_str() {
-        "neon" => Ok(navo_core::config::UiTheme::Neon),
-        "calm" => Ok(navo_core::config::UiTheme::Calm),
-        other => Err(format!("неизвестная тема: {other}")),
-    }
+    s.parse()
 }
 
 fn parse_density(s: &str) -> Result<navo_core::config::Density, String> {
@@ -214,7 +210,7 @@ async fn main() -> anyhow::Result<()> {
             let h = height.clamp(8, 200);
             let opts = navo_tui::SnapshotOptions { theme, density, ..Default::default() };
             let buf = navo_tui::render_snapshot_with(scene, w, h, opts);
-            let svg = navo_tui::buffer_to_svg(&buf, &SvgOptions::default());
+            let svg = navo_tui::buffer_to_svg(&buf, &SvgOptions::for_theme(theme));
             if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
                 std::fs::create_dir_all(dir)?;
             }

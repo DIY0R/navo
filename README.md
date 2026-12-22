@@ -41,7 +41,7 @@
 
 ## Features
 
-- **Neon look** — a dark HUD in cyan and magenta: thin frames with corner brackets, `// section` labels, keycap hints, pixel-art icons and the Yandex and Spotify marks drawn with Unicode blocks. Names with emoji or flags no longer break the layout. The calm look of 0.1 is one setting away: `theme = "calm"`.
+- **Neon look** — a dark HUD in cyan and magenta: thin frames with corner brackets, `// section` labels, keycap hints, pixel-art icons and the Yandex and Spotify marks drawn with Unicode blocks. Names with emoji or flags no longer break the layout. Eight colour packs, three of them light (paper, day, pastel), switch with <kbd>o</kbd> right in the app; the calm look of 0.1 is one of them: `theme = "calm"`.
 - **Motion** — a short start-up screen with your real audio device and accounts, the track title "decrypts" when it changes, a live mini equalizer on the playing row, a progress bar that pulses with the music, a spectrum with falling peaks. `animations = false` keeps everything still.
 - **Yandex Music** — sign in with a code or a QR from your phone, My Wave, lossless FLAC, synced lyrics.
 - **Spotify** — the official Spotify Soloist engine (sound comes out of navo) or remote control of the Spotify app.
@@ -136,6 +136,7 @@ Spotify's limits for such apps: search returns up to 10 results per type, tracks
 | <kbd>t</kbd> | Lyrics |
 | <kbd>v</kbd> / <kbd>a</kbd> | Visualizer style / cover mode |
 | <kbd>d</kbd> | List density: two-line rows with covers or one line |
+| <kbd>o</kbd> | Settings: theme pack, cover accent, density, visualizer, covers, animations, transparency, icons, start-up screen. Saved at once |
 | <kbd>P</kbd> | Switch service |
 | <kbd>L</kbd> | Sign in or out |
 | <kbd>?</kbd> | All keys |
@@ -182,13 +183,14 @@ dynamic_theme = true       # accent colour from the cover
 # accent = "#6E83FF"       # fixed accent colour
 visualizer = "bars"        # "bars", "mirror", "wave" or "off"
 show_lyrics = true
-transparent = true         # keep the terminal background
+transparent = true         # keep the terminal background (dark packs only)
 icons = "unicode"          # "unicode", "nerd" (needs a Nerd Font) or "ascii"
 fps = 30
-theme = "neon"             # "neon" or "calm" (the look of 0.1)
+theme = "neon"             # colour pack: "neon", "calm", "phosphor", "amber", "synthwave" (dark),
+                           # "paper", "day", "pastel" (light, always a solid light background); key o
 density = "comfortable"    # "comfortable" (two-line rows with covers) or "compact"; key d
 animations = true          # false: no decrypt, equalizer, glitch or pulse
-boot = true                # start-up screen (neon only; any key skips it)
+boot = true                # start-up screen (dark HUD packs only; any key skips it)
 
 [integrations]
 media_keys = true          # media keys and the Windows volume flyout

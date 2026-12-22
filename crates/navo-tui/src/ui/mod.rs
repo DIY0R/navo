@@ -18,6 +18,7 @@ mod help;
 mod login;
 mod nowplaying;
 pub mod qr;
+mod settings;
 mod sidebar;
 pub use sidebar::SWEEP_SECS as SIDE_SWEEP_SECS;
 mod views;
@@ -84,7 +85,7 @@ fn header(app: &mut App, buf: &mut Buffer, r: Rect) {
         cell(buf, x, y, '▌', p.primary);
     }
     x += 1;
-    let logo_st = bold(if neon { p.primary } else { p.text });
+    let logo_st = bold(p.ink);
     match app.glitch_phase() {
         Some(ph) => widgets::glitch_text(buf, x, y, "navo", logo_st, ph, &app.theme),
         None => {
@@ -103,7 +104,7 @@ fn header(app: &mut App, buf: &mut Buffer, r: Rect) {
             let b = kind.brand_rgb();
             x = put(buf, x, y, app.icons.dot, 1, fg(Rgb(b[0], b[1], b[2]))) + 1;
         } else {
-            let sp = glyphs::brand(kind, Size::Small);
+            let sp = glyphs::brand_on(kind, Size::Small, p.light);
             x = widgets::sprite(buf, x, y, sp, p.text) + 1;
         }
         let st = if active { bold(p.text) } else { fg(p.faint) };
@@ -153,7 +154,7 @@ fn header(app: &mut App, buf: &mut Buffer, r: Rect) {
 fn frame(app: &mut App, buf: &mut Buffer, body: Rect) {
     let p = app.theme.pal;
     let line = p.line;
-    let corner = if p.is_neon() { p.line.mix(p.primary, 0.55) } else { p.line.mix(p.faint, 0.5) };
+    let corner = if p.is_neon() || p.light { p.line.mix(p.ink, 0.55) } else { p.line.mix(p.faint, 0.5) };
     let top = body.y - 1;
     let bot = body.bottom();
     let (l, r) = (body.x, body.right() - 1);
@@ -229,6 +230,7 @@ fn body_area(app: &mut App, buf: &mut Buffer, body: Rect) {
         View::Queue => views::queue(app, buf, main),
         View::Lyrics => views::lyrics(app, buf, main),
         View::Search => views::search(app, buf, main),
+        View::Settings => settings::draw(app, buf, main),
     }
 }
 
@@ -461,7 +463,7 @@ fn player_bar(app: &mut App, buf: &mut Buffer, r: Rect) {
     let playing = app.snap.state == PlayState::Playing;
     let shuf = app.queue.shuffle();
     let rep = app.queue.repeat();
-    let main_ink = if p.is_neon() { p.primary } else { p.text };
+    let main_ink = p.ink;
     let mut x = tx;
     if app.text_icons() || !tall {
         // one-row text controls
@@ -605,7 +607,7 @@ fn compact(app: &mut App, buf: &mut Buffer, area: Rect) {
         return;
     }
     let inner = Rect::new(area.x + 2, area.y, area.width.saturating_sub(4), area.height);
-    put(buf, inner.x, area.y, "navo", 4, bold(if p.is_neon() { p.primary } else { p.text }));
+    put(buf, inner.x, area.y, "navo", 4, bold(p.ink));
     let pr = &app.providers[app.active];
     let brand = pr.kind.brand_rgb();
     let short = pr.kind.short();

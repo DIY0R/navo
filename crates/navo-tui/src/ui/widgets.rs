@@ -152,7 +152,7 @@ pub fn card(buf: &mut Buffer, area: Rect, th: &Theme) {
     fill(buf, area, bg.color());
     let (l, r, t, b) = (area.left(), area.right() - 1, area.top(), area.bottom() - 1);
     let line = p.line.mix(p.faint, 0.45);
-    let corner = if p.is_neon() { p.primary } else { p.faint };
+    let corner = p.corner();
     for x in l..=r {
         cell(buf, x, t, '─', line);
         cell(buf, x, b, '─', line);
@@ -191,7 +191,7 @@ pub fn selection(buf: &mut Buffer, area: Rect, strength: f32, edge: bool, th: &T
         let bg = th.selection_ramp(strength, k as f32 / steps as f32);
         buf.set_style(Rect::new(x0, area.y, x1 - x0, area.height), Style::new().bg(bg.color()));
     }
-    if edge && th.pal.is_neon() {
+    if edge && th.pal.selection_edge() {
         let c = th.dim(th.accent, 0.35 + 0.65 * strength.clamp(0.0, 1.0));
         for y in area.top()..area.bottom() {
             cell(buf, area.x, y, '▌', c);

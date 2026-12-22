@@ -61,13 +61,15 @@ pub struct UiConfig {
     pub icons: IconSet,
     /// Target frames per second for animations / visualizer.
     pub fps: u16,
-    /// Colour theme: `neon` (default, dark HUD) or `calm` (the v0.1 look).
+    /// Colour pack: `neon` (default, dark HUD), `calm` (the v0.1 look), or
+    /// one of the other packs in [`UiTheme::ALL`]. Light packs always paint
+    /// a solid background, whatever `transparent` says.
     pub theme: UiTheme,
     /// Track rows: `comfortable` (two lines with a thumbnail) or `compact` (one line).
     pub density: Density,
     /// Motion: glitches, decrypt effect, data rain. `false` = reduce motion.
     pub animations: bool,
-    /// Short boot sequence at start-up (neon theme only).
+    /// Short boot sequence at start-up (HUD-style dark packs only).
     pub boot: bool,
 }
 
@@ -90,8 +92,10 @@ impl Default for UiConfig {
     }
 }
 
-/// Visual theme of the UI.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+/// Visual theme of the UI: a named colour pack. The palette, the display
+/// name and whether the pack is light live in `navo-tui`; this is the id in
+/// `config.toml` (`theme = "paper"`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum UiTheme {
     /// Dark HUD with cyan / magenta accents and purposeful motion.
@@ -99,6 +103,59 @@ pub enum UiTheme {
     Neon,
     /// Neutral greys with one accent; no glitch, rain or boot sequence.
     Calm,
+    /// Dark: green phosphor CRT.
+    Phosphor,
+    /// Dark: amber CRT.
+    Amber,
+    /// Dark: synthwave sunset, deep violet with pink and orange.
+    Synthwave,
+    /// Light: warm paper, ink and one strong accent.
+    Paper,
+    /// Light: cool daylight white with blue.
+    Day,
+    /// Light: soft pastel lilac with rose.
+    Pastel,
+}
+
+impl UiTheme {
+    /// Every pack, in the order the settings screen lists them: dark first.
+    pub const ALL: [UiTheme; 8] = [
+        UiTheme::Neon,
+        UiTheme::Calm,
+        UiTheme::Phosphor,
+        UiTheme::Amber,
+        UiTheme::Synthwave,
+        UiTheme::Paper,
+        UiTheme::Day,
+        UiTheme::Pastel,
+    ];
+
+    /// The id used in `config.toml` and on the command line.
+    pub fn id(self) -> &'static str {
+        match self {
+            UiTheme::Neon => "neon",
+            UiTheme::Calm => "calm",
+            UiTheme::Phosphor => "phosphor",
+            UiTheme::Amber => "amber",
+            UiTheme::Synthwave => "synthwave",
+            UiTheme::Paper => "paper",
+            UiTheme::Day => "day",
+            UiTheme::Pastel => "pastel",
+        }
+    }
+
+    /// Is this a light pack (solid light background, dark text)?
+    pub fn is_light(self) -> bool {
+        matches!(self, UiTheme::Paper | UiTheme::Day | UiTheme::Pastel)
+    }
+}
+
+impl std::str::FromStr for UiTheme {
+    type Err = String;
+    fn from_str(s: &str) -> std::result::Result<Self, Self::Err> {
+        let s = s.trim().to_ascii_lowercase();
+        UiTheme::ALL.into_iter().find(|t| t.id() == s).ok_or_else(|| format!("неизвестная тема: {s}"))
+    }
 }
 
 /// Row density of track lists.
@@ -257,6 +314,22 @@ mod tests {
         assert_eq!(c.ui.density, Density::Compact);
         assert!(!c.ui.animations);
         assert!(!c.ui.boot);
+    }
+
+    #[test]
+    fn theme_ids_roundtrip() {
+        for t in UiTheme::ALL {
+            assert_eq!(t.id().parse::<UiTheme>(), Ok(t));
+            let toml_s = format!("[ui]\ntheme = \"{}\"\n", t.id());
+            let c: Config = toml::from_str(&toml_s).unwrap();
+            assert_eq!(c.ui.theme, t);
+            let back = toml::to_string(&c).unwrap();
+            assert!(back.contains(&format!("theme = \"{}\"", t.id())), "{back}");
+        }
+        assert!("nope".parse::<UiTheme>().is_err());
+        assert!(UiTheme::Paper.is_light() && !UiTheme::Neon.is_light());
+        // an unknown pack in an old or hand-edited file is an error, not a crash
+        assert!(toml::from_str::<Config>("[ui]\ntheme = \"plasma\"\n").is_err());
     }
 
     #[test]

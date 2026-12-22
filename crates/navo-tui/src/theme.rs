@@ -1,7 +1,12 @@
 //! Colours, OKLab/OKLCH maths, accent extraction from covers and easing.
 //!
 //! Design rule: everything neutral, one accent. Only the accent changes with
-//! the cover; neutrals are constants.
+//! the cover; neutrals are constants of the pack.
+//!
+//! A *pack* ([`Palette`]) is a named set of colour roles plus two traits:
+//! `light` (solid light background, dark ink; never transparent) and `hud`
+//! (the neon grammar: `primary → secondary` ramps, primary ink for the logo
+//! and transport, glitch, data rain and the boot sequence).
 
 use navo_core::config::UiTheme;
 use ratatui::style::Color;
@@ -76,10 +81,24 @@ pub const ERROR: Rgb = Rgb::hex(0xF2777A);
 /// Cross-fade length of the accent.
 pub const ACCENT_FADE_SECS: f64 = 0.4;
 
-/// Colour roles of a theme. Two presets: [`Palette::neon`] and [`Palette::calm`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Colour roles of a pack. [`Palette::for_theme`] gives the pack of a
+/// [`UiTheme`]; [`Palette::neon`] and [`Palette::calm`] are the originals.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Palette {
     pub kind: UiTheme,
+    /// Display name (Russian, as the settings screen shows it).
+    pub name: &'static str,
+    /// Light pack: solid light background, dark ink, never transparent.
+    pub light: bool,
+    /// HUD grammar: ramps, primary ink, glitch, rain, boot.
+    pub hud: bool,
+    /// Chrome ink: the logo, frame corners, the play button, the hot lyric
+    /// line and the big sign-in code. `primary` on HUD and light packs,
+    /// `text` on calm.
+    pub ink: Rgb,
+    /// How far a cover accent is pulled toward the pack's own hue
+    /// (0 = free, 1 = monochrome). CRT packs stay one colour.
+    pub hue_lock: f32,
     /// Primary text.
     pub text: Rgb,
     /// Secondary text.
@@ -111,6 +130,11 @@ impl Palette {
     pub const fn neon() -> Self {
         Self {
             kind: UiTheme::Neon,
+            name: "Неон",
+            ink: Rgb::hex(0x00E5FF),
+            hue_lock: 0.0,
+            light: false,
+            hud: true,
             text: Rgb::hex(0xE8F0FF),
             muted: Rgb::hex(0x8A96B8),
             faint: Rgb::hex(0x56628A),
@@ -130,6 +154,11 @@ impl Palette {
     pub const fn calm() -> Self {
         Self {
             kind: UiTheme::Calm,
+            name: "Спокойная",
+            ink: FG,
+            hue_lock: 0.0,
+            light: false,
+            hud: false,
             text: FG,
             muted: MUTED,
             faint: FAINT,
@@ -145,15 +174,207 @@ impl Palette {
             error: ERROR,
         }
     }
+    /// Dark: green phosphor CRT (P1). HUD grammar in two greens.
+    pub const fn phosphor() -> Self {
+        Self {
+            kind: UiTheme::Phosphor,
+            name: "Фосфор",
+            ink: Rgb::hex(0x3DFF6F),
+            hue_lock: 0.8,
+            light: false,
+            hud: true,
+            text: Rgb::hex(0xD6F5CF),
+            muted: Rgb::hex(0x7FBF86),
+            faint: Rgb::hex(0x4A8A58),
+            line: Rgb::hex(0x10271A),
+            skeleton: Rgb::hex(0x0C1D13),
+            bg_solid: Rgb::hex(0x040906),
+            bg_assumed: Rgb::hex(0x060B08),
+            accent: Rgb::hex(0x3DFF6F),
+            primary: Rgb::hex(0x3DFF6F),
+            secondary: Rgb::hex(0xC8FF5A),
+            ok: Rgb::hex(0x6CFFA6),
+            warn: Rgb::hex(0xFFD54A),
+            error: Rgb::hex(0xFF6B6B),
+        }
+    }
+    /// Dark: amber CRT (P3). HUD grammar, amber running into orange.
+    pub const fn amber() -> Self {
+        Self {
+            kind: UiTheme::Amber,
+            name: "Янтарь",
+            ink: Rgb::hex(0xFFB000),
+            hue_lock: 0.8,
+            light: false,
+            hud: true,
+            text: Rgb::hex(0xFFE8C4),
+            muted: Rgb::hex(0xD2A05A),
+            faint: Rgb::hex(0x8F6A3A),
+            line: Rgb::hex(0x2B1D0C),
+            skeleton: Rgb::hex(0x1F150A),
+            bg_solid: Rgb::hex(0x0A0603),
+            bg_assumed: Rgb::hex(0x0C0804),
+            accent: Rgb::hex(0xFFB000),
+            primary: Rgb::hex(0xFFB000),
+            secondary: Rgb::hex(0xFF7A2A),
+            ok: Rgb::hex(0xA6E36A),
+            warn: Rgb::hex(0xFFD54A),
+            error: Rgb::hex(0xFF6464),
+        }
+    }
+    /// Dark: synthwave sunset, deep violet with hot pink and orange.
+    pub const fn synthwave() -> Self {
+        Self {
+            kind: UiTheme::Synthwave,
+            name: "Синтвейв",
+            ink: Rgb::hex(0xFF5CAD),
+            hue_lock: 0.0,
+            light: false,
+            hud: true,
+            text: Rgb::hex(0xF6ECFF),
+            muted: Rgb::hex(0xB69BDA),
+            faint: Rgb::hex(0x7C67A4),
+            line: Rgb::hex(0x27193E),
+            skeleton: Rgb::hex(0x1E1332),
+            bg_solid: Rgb::hex(0x0D0716),
+            bg_assumed: Rgb::hex(0x100A1C),
+            accent: Rgb::hex(0xFF5CAD),
+            primary: Rgb::hex(0xFF5CAD),
+            secondary: Rgb::hex(0xFFA552),
+            ok: Rgb::hex(0x62F0C8),
+            warn: Rgb::hex(0xFFD166),
+            error: Rgb::hex(0xFF6B86),
+        }
+    }
+    /// Light: warm paper, ink and sealing-wax red.
+    pub const fn paper() -> Self {
+        Self {
+            kind: UiTheme::Paper,
+            name: "Бумага",
+            ink: Rgb::hex(0xA6341B),
+            hue_lock: 0.0,
+            light: true,
+            hud: false,
+            text: Rgb::hex(0x2A241C),
+            muted: Rgb::hex(0x6A5F50),
+            faint: Rgb::hex(0x8A7E6E),
+            line: Rgb::hex(0xDDD3C2),
+            skeleton: Rgb::hex(0xE7DECE),
+            bg_solid: Rgb::hex(0xF4EEE2),
+            bg_assumed: Rgb::hex(0xF4EEE2),
+            accent: Rgb::hex(0xA6341B),
+            primary: Rgb::hex(0xA6341B),
+            secondary: Rgb::hex(0x9A5A12),
+            ok: Rgb::hex(0x24704A),
+            warn: Rgb::hex(0x8F6400),
+            error: Rgb::hex(0xB3261E),
+        }
+    }
+    /// Light: cool daylight white with cobalt blue.
+    pub const fn day() -> Self {
+        Self {
+            kind: UiTheme::Day,
+            name: "День",
+            ink: Rgb::hex(0x1E54E6),
+            hue_lock: 0.0,
+            light: true,
+            hud: false,
+            text: Rgb::hex(0x121A26),
+            muted: Rgb::hex(0x4F5B6E),
+            faint: Rgb::hex(0x74808F),
+            line: Rgb::hex(0xDDE3EC),
+            skeleton: Rgb::hex(0xE7ECF3),
+            bg_solid: Rgb::hex(0xF7F9FC),
+            bg_assumed: Rgb::hex(0xF7F9FC),
+            accent: Rgb::hex(0x1E54E6),
+            primary: Rgb::hex(0x1E54E6),
+            secondary: Rgb::hex(0x7A3EE8),
+            ok: Rgb::hex(0x1B7F4E),
+            warn: Rgb::hex(0x8A5A00),
+            error: Rgb::hex(0xC62828),
+        }
+    }
+    /// Light: soft pastel lilac with rose and sage.
+    pub const fn pastel() -> Self {
+        Self {
+            kind: UiTheme::Pastel,
+            name: "Пастель",
+            ink: Rgb::hex(0xB0467A),
+            hue_lock: 0.0,
+            light: true,
+            hud: false,
+            text: Rgb::hex(0x3A2F45),
+            muted: Rgb::hex(0x6E5F7A),
+            faint: Rgb::hex(0x8E8199),
+            line: Rgb::hex(0xE2D6E8),
+            skeleton: Rgb::hex(0xEBE2EF),
+            bg_solid: Rgb::hex(0xF5EEF8),
+            bg_assumed: Rgb::hex(0xF5EEF8),
+            accent: Rgb::hex(0xB0467A),
+            primary: Rgb::hex(0xB0467A),
+            secondary: Rgb::hex(0x46785A),
+            ok: Rgb::hex(0x347254),
+            warn: Rgb::hex(0x8C5E12),
+            error: Rgb::hex(0xC0392B),
+        }
+    }
     pub const fn for_theme(kind: UiTheme) -> Self {
         match kind {
             UiTheme::Neon => Self::neon(),
             UiTheme::Calm => Self::calm(),
+            UiTheme::Phosphor => Self::phosphor(),
+            UiTheme::Amber => Self::amber(),
+            UiTheme::Synthwave => Self::synthwave(),
+            UiTheme::Paper => Self::paper(),
+            UiTheme::Day => Self::day(),
+            UiTheme::Pastel => Self::pastel(),
         }
     }
-    pub fn is_neon(&self) -> bool {
-        self.kind == UiTheme::Neon
+    /// Every pack, dark ones first (the order of the settings screen).
+    pub fn all() -> impl Iterator<Item = Palette> {
+        UiTheme::ALL.into_iter().map(Self::for_theme)
     }
+    /// HUD grammar: ramps, primary ink, glitch, rain and the boot sequence.
+    pub fn is_neon(&self) -> bool {
+        self.hud
+    }
+    /// A cover accent made readable for this pack: lifted to neon on HUD
+    /// packs, darkened to ink on light packs, lifted to ≥ 4.5:1 otherwise.
+    pub fn adapt_accent(&self, c: Rgb) -> Rgb {
+        let c = if self.hue_lock > 0.0 { pull_hue(c, self.primary, self.hue_lock) } else { c };
+        if self.light {
+            inkify(c, self.bg_assumed)
+        } else if self.hud {
+            neonize(c, self.bg_assumed)
+        } else {
+            ensure_contrast(c, self.bg_assumed, 4.5)
+        }
+    }
+    /// Colour of frame corners and card brackets: the chrome ink on HUD and
+    /// light packs, the faint grey on calm.
+    pub fn corner(&self) -> Rgb {
+        if self.hud || self.light { self.ink } else { self.faint }
+    }
+    /// Does the selected row get a `▌` edge in the accent?
+    pub fn selection_edge(&self) -> bool {
+        self.hud || self.light
+    }
+}
+
+/// Rotate the hue of `c` toward the hue of `target` by `k` (0..=1) along
+/// the shorter arc, keeping its lightness and chroma.
+pub fn pull_hue(c: Rgb, target: Rgb, k: f32) -> Rgb {
+    let lab = Oklab::from_rgb(c);
+    let th = Oklab::from_rgb(target).hue();
+    let mut d = th - lab.hue();
+    while d > std::f32::consts::PI {
+        d -= std::f32::consts::TAU;
+    }
+    while d < -std::f32::consts::PI {
+        d += std::f32::consts::TAU;
+    }
+    let h = lab.hue() + d * k.clamp(0.0, 1.0);
+    lch_to_rgb_clipped(lab.l, lab.chroma(), h)
 }
 
 /// Push a colour to neon: high lightness and chroma in OKLCH, clipped to sRGB,
@@ -163,6 +384,15 @@ pub fn neonize(c: Rgb, bg: Rgb) -> Rgb {
     let l = lab.l.clamp(0.78, 0.9);
     let chroma = lab.chroma().max(0.19);
     ensure_contrast(lch_to_rgb_clipped(l, chroma, lab.hue()), bg, 4.5)
+}
+
+/// Pull a colour toward ink for a light background: lightness capped so it
+/// reads as a printed colour, a little chroma kept, then ≥ 4.5:1 on `bg`.
+pub fn inkify(c: Rgb, bg: Rgb) -> Rgb {
+    let lab = Oklab::from_rgb(c);
+    let l = lab.l.min(0.55);
+    let chroma = lab.chroma().clamp(0.08, 0.17);
+    ensure_contrast_dark(lch_to_rgb_clipped(l, chroma, lab.hue()), bg, 4.5)
 }
 
 /// The live theme: a palette + an animated accent.
@@ -189,6 +419,8 @@ impl Theme {
         Self::with_palette(Palette::calm(), accent, transparent, true)
     }
     pub fn with_palette(pal: Palette, accent: Rgb, transparent: bool, animations: bool) -> Self {
+        // the terminal behind navo is dark: a light pack paints its own background
+        let transparent = transparent && !pal.light;
         let mut ramp = [pal.primary; RAMP_STEPS];
         for (i, c) in ramp.iter_mut().enumerate() {
             *c = pal.primary.mix_oklab(pal.secondary, i as f32 / (RAMP_STEPS - 1) as f32);
@@ -227,7 +459,7 @@ impl Theme {
         self.accent = if p >= 1.0 { self.to } else { self.from.mix_oklab(self.to, e) };
         p < 1.0
     }
-    /// Background for full areas: `Reset` when transparent.
+    /// Background for full areas: `Reset` when transparent (never on a light pack).
     pub fn bg(&self) -> Color {
         if self.transparent { Color::Reset } else { self.pal.bg_solid.color() }
     }
@@ -407,6 +639,20 @@ pub fn ensure_contrast(c: Rgb, bg: Rgb, ratio: f32) -> Rgb {
     out
 }
 
+/// Lower OKLCH lightness until `c` has at least `ratio` contrast on `bg`
+/// (the light-background counterpart of [`ensure_contrast`]).
+pub fn ensure_contrast_dark(c: Rgb, bg: Rgb, ratio: f32) -> Rgb {
+    let lab = Oklab::from_rgb(c);
+    let (ch, h) = (lab.chroma(), lab.hue());
+    let mut l = lab.l;
+    let mut out = c;
+    while contrast(out, bg) < ratio && l > 0.01 {
+        l -= 0.01;
+        out = lch_to_rgb_clipped(l, ch, h);
+    }
+    out
+}
+
 /// Pick a calm, vivid accent from a cover image (RGB pixels, any size).
 ///
 /// k-means in OKLab, choose the cluster with the best mix of chroma and
@@ -548,6 +794,116 @@ mod tests {
         let n = neonize(Rgb(90, 60, 120), p.bg_assumed);
         assert!(Oklab::from_rgb(n).l >= 0.75, "neon accents are bright: {n:?}");
         assert!(contrast(n, p.bg_assumed) >= 4.5);
+    }
+
+    /// Every pack is readable on its own background: text ≥ 7:1, muted
+    /// ≥ 4.5:1, faint ≥ 3:1, accent / primary / secondary / ok / warn /
+    /// error ≥ 4.5:1 (they carry text), hairlines visibly different from
+    /// the background. A cover accent adapted by the pack stays ≥ 4.5:1.
+    #[test]
+    fn every_pack_is_readable() {
+        let mut failures = Vec::new();
+        for p in Palette::all() {
+            for bg in [p.bg_solid, p.bg_assumed] {
+                let mut check = |role: &str, c: Rgb, min: f32| {
+                    let r = contrast(c, bg);
+                    if r < min {
+                        failures.push(format!(
+                            "{}: {role} {} on {} = {r:.2} < {min}",
+                            p.kind.id(),
+                            c.to_hex(),
+                            bg.to_hex()
+                        ));
+                    }
+                };
+                check("text", p.text, 7.0);
+                check("muted", p.muted, 4.5);
+                check("faint", p.faint, 3.0);
+                check("accent", p.accent, 4.5);
+                check("primary", p.primary, 4.5);
+                check("secondary", p.secondary, 4.5);
+                check("ok", p.ok, 4.5);
+                check("warn", p.warn, 4.5);
+                check("error", p.error, 4.5);
+                check("ink", p.ink, 4.5);
+                check("line", p.line, 1.15);
+                check("skeleton", p.skeleton, 1.08);
+            }
+            assert_eq!(p.light, p.kind.is_light(), "{}", p.kind.id());
+            assert_eq!(p.light, luminance(p.bg_solid) > 0.5, "{}: light packs have a light bg", p.kind.id());
+            assert!(!p.name.is_empty());
+            // cover accents of every hue and lightness end up readable
+            for i in 0..24 {
+                let h = i as f32 / 24.0 * std::f32::consts::TAU;
+                for l in [0.3f32, 0.5, 0.7, 0.85] {
+                    let c = lch_to_rgb_clipped(l, 0.13, h);
+                    let a = p.adapt_accent(c);
+                    let r = contrast(a, p.bg_assumed);
+                    assert!(
+                        r >= 4.5,
+                        "{}: adapted accent {} → {} = {r:.2}",
+                        p.kind.id(),
+                        c.to_hex(),
+                        a.to_hex()
+                    );
+                    if p.light {
+                        assert!(
+                            Oklab::from_rgb(a).l <= 0.6,
+                            "{}: light accents are ink: {}",
+                            p.kind.id(),
+                            a.to_hex()
+                        );
+                    }
+                }
+            }
+        }
+        assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+    }
+
+    /// CRT packs stay monochrome: a pink cover accent lands within ~35° of
+    /// the phosphor hue; a free pack keeps the cover's hue.
+    #[test]
+    fn crt_packs_lock_the_hue() {
+        let pink = Rgb::hex(0xE0409A);
+        for p in [Palette::phosphor(), Palette::amber()] {
+            let a = p.adapt_accent(pink);
+            let (ha, hp) = (Oklab::from_rgb(a).hue(), Oklab::from_rgb(p.primary).hue());
+            let mut d = (ha - hp).abs();
+            if d > std::f32::consts::PI {
+                d = std::f32::consts::TAU - d;
+            }
+            assert!(d < 0.65, "{}: {} is {d:.2} rad from {}", p.kind.id(), a.to_hex(), p.primary.to_hex());
+        }
+        let free = Palette::synthwave().adapt_accent(pink);
+        let d = (Oklab::from_rgb(free).hue() - Oklab::from_rgb(pink).hue()).abs();
+        assert!(d < 0.2, "synthwave keeps the hue: {}", free.to_hex());
+        assert_eq!(Palette::neon().ink, Palette::neon().primary);
+        assert_eq!(Palette::calm().ink, Palette::calm().text);
+    }
+
+    #[test]
+    fn neon_and_calm_are_unchanged() {
+        // the two original packs: same roles as v0.2
+        let n = Palette::neon();
+        assert_eq!(
+            (n.text, n.accent, n.secondary, n.bg_solid),
+            (Rgb::hex(0xE8F0FF), Rgb::hex(0x00E5FF), Rgb::hex(0xFF2BD6), Rgb::hex(0x07070D))
+        );
+        assert!(n.is_neon() && !n.light);
+        let c = Palette::calm();
+        assert_eq!((c.text, c.accent, c.bg_solid), (FG, ACCENT_DEFAULT, BG_SOLID));
+        assert!(!c.is_neon() && !c.light);
+        assert_eq!(Palette::all().count(), UiTheme::ALL.len());
+    }
+
+    #[test]
+    fn light_packs_are_never_transparent() {
+        let t = Theme::with_palette(Palette::paper(), Palette::paper().accent, true, true);
+        assert!(!t.transparent);
+        assert_eq!(t.bg(), Palette::paper().bg_solid.color());
+        let t = Theme::with_palette(Palette::neon(), Palette::neon().accent, true, true);
+        assert!(t.transparent);
+        assert_eq!(t.bg(), Color::Reset);
     }
 
     #[test]

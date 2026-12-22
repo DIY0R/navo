@@ -31,6 +31,7 @@ const VIEW: &[(&str, &str)] = &[
     ("v", "стиль визуализатора"),
     ("a", "режим обложек"),
     ("d", "плотность списка"),
+    ("o", "настройки"),
 ];
 const ACCOUNT: &[(&str, &str)] = &[("P", "сменить сервис"), ("L", "войти или выйти"), ("q", "выход")];
 
@@ -60,7 +61,7 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect) {
                     break;
                 }
                 let kx = put(buf, gx, y, "[", 1, fg(p.faint));
-                let kx = put(buf, kx, y, k, key_w, fg(if p.is_neon() { p.primary } else { p.text }));
+                let kx = put(buf, kx, y, k, key_w, fg(p.ink));
                 put(buf, kx, y, "]", 1, fg(p.faint));
                 put(buf, gx + key_w + 3, y, l, col_w.saturating_sub(key_w + 3), fg(p.muted));
                 y += 1;

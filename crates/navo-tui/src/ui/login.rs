@@ -27,7 +27,7 @@ fn centered_lines(buf: &mut Buffer, r: Rect, lines: &[Vec<(&str, Style)>]) -> u1
 
 /// Large brand mark centred above `y`, when there is room. Returns the rows used.
 fn brand_mark(buf: &mut Buffer, r: Rect, y: u16, kind: ProviderKind, th: &Theme) -> u16 {
-    let sp = glyphs::brand(kind, Size::Large);
+    let sp = glyphs::brand_on(kind, Size::Large, th.pal.light);
     if y < r.y + sp.h() + 1 {
         return 0;
     }
@@ -146,7 +146,7 @@ fn device_code(
 ) {
     let p = th.pal;
     let qr = Qr::new(qr_url);
-    let mark = mark.map(|k| glyphs::brand(k, Size::Large));
+    let mark = mark.map(|k| glyphs::brand_on(k, Size::Large, p.light));
     let mark_h = mark.map_or(0, |m| m.h() + 1);
     let (qw, qh) = qr.as_ref().map_or((0, 0), Qr::size);
     let instr = ["откройте ", url, " на телефоне и введите код"];
@@ -160,7 +160,11 @@ fn device_code(
     let tx = if show_qr { x0 + qw + 6 } else { x0 };
     if show_qr && let Some(q) = &qr {
         let qy = r.y + r.height.saturating_sub(qh) / 2;
-        q.draw(buf, Rect::new(x0, qy, qw, qh), Rgb::hex(0x0B0D12), Rgb::hex(0xF4F6FF));
+        // dark modules on a light quiet zone in every pack; on a light pack the
+        // quiet zone is the page itself and the modules are its ink
+        let (dark, light) =
+            if p.light { (p.text, p.bg_solid) } else { (Rgb::hex(0x0B0D12), Rgb::hex(0xF4F6FF)) };
+        q.draw(buf, Rect::new(x0, qy, qw, qh), dark, light);
     }
     let mut y = r.y + r.height.saturating_sub(block_h) / 2;
     if let Some(m) = mark {
@@ -176,7 +180,7 @@ fn device_code(
         &[(instr[0], fg(p.muted)), (instr[1], fg(th.accent)), (instr[2], fg(p.muted))],
     );
     // Exact case: Yandex codes are lowercase and ya.ru/device rejects capitals.
-    bigfont::draw_exact(buf, tx, y + 4, code, if p.is_neon() { p.primary.color() } else { p.text.color() });
+    bigfont::draw_exact(buf, tx, y + 4, code, p.ink.color());
     if code.chars().any(|c| c.is_ascii_lowercase()) {
         spans(buf, tx, y + 8, tx + block_w, &[("вводите маленькими буквами, как на экране", fg(p.muted))]);
     }

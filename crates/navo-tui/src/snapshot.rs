@@ -26,10 +26,11 @@ pub enum Scene {
     Queue,
     Help,
     Boot,
+    Settings,
 }
 
 impl Scene {
-    pub const ALL: [Scene; 9] = [
+    pub const ALL: [Scene; 10] = [
         Scene::Home,
         Scene::Search,
         Scene::Lyrics,
@@ -39,6 +40,7 @@ impl Scene {
         Scene::Queue,
         Scene::Help,
         Scene::Boot,
+        Scene::Settings,
     ];
     /// CLI id: `home`, `now-playing` …
     pub fn id(self) -> &'static str {
@@ -52,6 +54,7 @@ impl Scene {
             Scene::Queue => "queue",
             Scene::Help => "help",
             Scene::Boot => "boot",
+            Scene::Settings => "settings",
         }
     }
 }
@@ -194,7 +197,7 @@ pub(crate) fn snapshot_app(scene: Scene, opts: SnapshotOptions) -> App {
             app.request_cover(&u);
             if let Some(a) = app.covers.ready(&u).and_then(|c| c.accent) {
                 let pal = app.theme.pal;
-                let a = if pal.is_neon() { crate::theme::neonize(a, pal.bg_assumed) } else { a };
+                let a = pal.adapt_accent(a);
                 app.theme = crate::theme::Theme::with_palette(pal, a, true, app.theme.animations);
             }
         }
@@ -267,6 +270,10 @@ pub(crate) fn snapshot_app(scene: Scene, opts: SnapshotOptions) -> App {
         Scene::Boot => {
             // 0.78 s into the 0.9 s sequence: wordmark revealed, log lines typing
             app.boot = Some(T - 0.78);
+        }
+        Scene::Settings => {
+            app.open_settings();
+            app.lists.insert(app.list_key(), ListState::at(0));
         }
     }
     app.focus = Pane::Main;
@@ -421,6 +428,142 @@ mod tests {
         assert!(erased > 100, "image cells were released during the walk");
         assert!(resent_same > 0, "some images stayed in place without a re-send");
         assert!(resent_changed > 0, "scrolling re-sent changed images");
+    }
+
+    /// Every scene renders in every pack at a few sizes without a panic.
+    /// Light packs paint every cell: no `Color::Reset` background is left
+    /// anywhere (the terminal behind navo is dark), including under the
+    /// help overlay, the covers and the sign-in QR code.
+    #[test]
+    fn every_scene_in_every_pack() {
+        use ratatui::style::Color;
+        for theme in UiTheme::ALL {
+            for scene in Scene::ALL {
+                for (w, h, sixel) in [(120u16, 36u16, false), (120, 36, true), (80, 24, false)] {
+                    {
+                        let opts = SnapshotOptions { theme, density: Density::Comfortable, sixel };
+                        let b = render_snapshot_with(scene, w, h, opts);
+                        if theme.is_light() {
+                            for y in 0..h {
+                                for x in 0..w {
+                                    assert_ne!(
+                                        b[(x, y)].bg,
+                                        Color::Reset,
+                                        "{theme:?} {scene:?} {w}x{h} sixel={sixel}: reset background at ({x},{y})"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The settings screen: `o` opens it and Esc brings the previous view
+    /// back; ← → step the row under the cursor; the theme row recolours the
+    /// whole UI and the gallery is clickable; rows that do not apply in the
+    /// current pack are inert; the `v` / `a` / `d` keys land in the config.
+    #[test]
+    fn settings_screen_changes_and_mirrors_the_config() {
+        use crate::app::{ArtKind, Setting, SideItem};
+        use navo_core::config::{ArtMode, Density as D, UiTheme as T, VisualizerStyle as V};
+        let area = Rect::new(0, 0, 120, 36);
+        let mut app = snapshot_app(Scene::Queue, SnapshotOptions::default());
+        assert!(app.sidebar_items().contains(&SideItem::Settings));
+        key(&mut app, KeyCode::Char('o'));
+        assert_eq!(app.view, View::Settings);
+        let buf = frame(&mut app, area);
+        let rows = app.hits.iter().filter(|(_, h)| matches!(h, Hit::Row(_))).count();
+        assert_eq!(rows, Setting::ALL.len(), "every row is clickable");
+        let packs = app.hits.iter().filter(|(_, h)| matches!(h, Hit::Pack(_))).count();
+        assert_eq!(packs, T::ALL.len(), "every pack in the gallery is clickable");
+        let text: String = buf.content.iter().map(|c| c.symbol()).collect();
+        for s in ["настройки", "тема", "Неон", "neon", "paper", "Бумага", "прозрачный фон"]
+        {
+            assert!(text.contains(s), "missing {s:?}");
+        }
+
+        // the theme row: → walks the packs and recolours the UI at once
+        assert_eq!(app.current_setting(), Setting::Theme);
+        key(&mut app, KeyCode::Right);
+        assert_eq!(app.config.ui.theme, T::Calm);
+        assert_eq!(app.theme.pal.kind, T::Calm);
+        key(&mut app, KeyCode::Left);
+        key(&mut app, KeyCode::Left);
+        assert_eq!(app.config.ui.theme, T::Pastel, "wraps around");
+        assert!(!app.theme.transparent, "light packs never show the terminal through");
+        let buf = frame(&mut app, area);
+        assert!(buf.content.iter().all(|c| c.bg != ratatui::style::Color::Reset));
+        // the transparent row is inert on a light pack, the boot row too
+        app.lists.insert(app.list_key(), ListState::at(2));
+        assert_eq!(app.current_setting(), Setting::Transparent);
+        assert!(!app.setting_enabled(Setting::Transparent) && !app.setting_enabled(Setting::Boot));
+        key(&mut app, KeyCode::Right);
+        assert!(app.config.ui.transparent, "untouched");
+        // a click in the gallery picks a pack directly
+        let (r, _) = app
+            .hits
+            .iter()
+            .find(|(_, h)| *h == Hit::Pack(T::ALL.iter().position(|t| *t == T::Amber).unwrap()))
+            .cloned()
+            .unwrap();
+        app.on_event(AppEvent::Term(Event::Mouse(ratatui::crossterm::event::MouseEvent {
+            kind: ratatui::crossterm::event::MouseEventKind::Down(
+                ratatui::crossterm::event::MouseButton::Left,
+            ),
+            column: r.x + 3,
+            row: r.y,
+            modifiers: KeyModifiers::NONE,
+        })));
+        assert_eq!(app.config.ui.theme, T::Amber);
+        assert!(app.theme.transparent, "dark pack: the config's transparency applies again");
+        assert!(app.setting_enabled(Setting::Transparent) && app.setting_enabled(Setting::Boot));
+        key(&mut app, KeyCode::Right);
+        assert!(!app.config.ui.transparent && !app.theme.transparent);
+
+        // other rows: Enter steps forward, the runtime state follows
+        app.lists.insert(app.list_key(), ListState::at(5));
+        assert_eq!(app.current_setting(), Setting::Density);
+        key(&mut app, KeyCode::Enter);
+        assert_eq!((app.density, app.config.ui.density), (D::Compact, D::Compact));
+        app.lists.insert(app.list_key(), ListState::at(6));
+        key(&mut app, KeyCode::Right);
+        assert_eq!((app.viz, app.config.ui.visualizer), (V::Mirror, V::Mirror));
+        app.lists.insert(app.list_key(), ListState::at(7));
+        key(&mut app, KeyCode::Right);
+        assert_eq!(app.config.ui.art, ArtMode::Sixel);
+        assert_eq!(app.art, ArtKind::Blocks, "no picker: blocks until a restart");
+        key(&mut app, KeyCode::Right);
+        key(&mut app, KeyCode::Right);
+        assert_eq!((app.config.ui.art, app.art), (ArtMode::Off, ArtKind::Off));
+        app.lists.insert(app.list_key(), ListState::at(3));
+        key(&mut app, KeyCode::Right);
+        assert!(!app.config.ui.animations && !app.theme.animations);
+
+        // Esc returns to the queue; `o` toggles
+        key(&mut app, KeyCode::Esc);
+        assert_eq!(app.view, View::Queue);
+        key(&mut app, KeyCode::Char('o'));
+        assert_eq!(app.view, View::Settings);
+        key(&mut app, KeyCode::Char('o'));
+        assert_eq!(app.view, View::Queue);
+
+        // the old keys keep the config in step
+        key(&mut app, KeyCode::Char('v'));
+        assert_eq!(app.config.ui.visualizer, V::Wave);
+        key(&mut app, KeyCode::Char('d'));
+        assert_eq!(app.config.ui.density, D::Comfortable);
+        key(&mut app, KeyCode::Char('a'));
+        assert_eq!((app.config.ui.art, app.art), (ArtMode::Blocks, ArtKind::Blocks));
+
+        // a logged-out provider can still open the settings
+        app.providers[0].auth = Some(navo_core::AuthState::LoggedOut);
+        key(&mut app, KeyCode::Char('o'));
+        assert_eq!(app.view, View::Settings);
+        let _ = frame(&mut app, area);
+        key(&mut app, KeyCode::Esc);
+        assert_eq!(app.view, View::Queue);
     }
 
     /// Half blocks are the fallback: no picker → no image cells at all.

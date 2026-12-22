@@ -181,7 +181,7 @@ pub(crate) fn draw_content(app: &mut App, buf: &mut Buffer, area: Rect, m: u16) 
         ch = 0;
     }
 
-    let hot = if p.is_neon() { p.primary } else { p.text };
+    let hot = p.ink;
     match &track {
         Some(t) => {
             let title = t.full_title();
@@ -301,7 +301,7 @@ pub(crate) fn draw_content(app: &mut App, buf: &mut Buffer, area: Rect, m: u16) 
     let playing = app.snap.state == PlayState::Playing;
     let shuf = app.queue.shuffle();
     let rep = app.queue.repeat();
-    let main_ink = if p.is_neon() { p.primary } else { p.text };
+    let main_ink = p.ink;
     let controls_x;
     let mut controls_end = x0;
     if app.text_icons() {
