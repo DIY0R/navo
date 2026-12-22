@@ -541,6 +541,19 @@ mod tests {
         assert!(!app.hits.iter().any(|(_, h)| matches!(h, Hit::Side(_) | Hit::SideScroll)));
     }
 
+    /// A newer release: a status line and `↑version` in the sidebar header.
+    #[test]
+    fn update_notice() {
+        let mut app = snapshot_app(Scene::Home, SnapshotOptions::default());
+        let text = |buf: &Buffer| buf.content.iter().map(|c| c.symbol()).collect::<String>();
+        let area = Rect::new(0, 0, 120, 36);
+        assert!(!text(&frame(&mut app, area)).contains("↑0.9.0"));
+        app.on_event(AppEvent::UpdateAvailable("0.9.0".into()));
+        let shown = text(&frame(&mut app, area));
+        assert!(shown.contains("↑0.9.0"), "sidebar note");
+        assert!(shown.contains("navo update"), "status line");
+    }
+
     /// `l` keeps «Любимое» in step: a new like goes on top, an unlike takes
     /// the track out (struck out in place while the list is on screen), a
     /// refused request undoes it, and a background re-read keeps the cursor.
