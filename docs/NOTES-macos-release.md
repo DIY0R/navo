@@ -31,6 +31,11 @@ How `prepare` decides:
   that all five packages are present and listed, but instead of touching GitHub
   releases it uploads the whole set as the `release-dry-run` artifact.
 - Dispatch with neither fails in `prepare` with a message.
+- `macos_runner` (dispatch only; default `macos-latest`) picks the runner for
+  the macOS job: `macos-latest` and `macos-14` are arm64, `macos-15-intel`
+  is x86_64. A tag push always uses `macos-latest`. The Intel choice exists
+  because GitHub's arm64 pool dropped queued jobs four times in one evening
+  (see "Verified in CI"); the Intel runner started within seconds each time.
 
 The macOS job:
 
@@ -42,10 +47,11 @@ The macOS job:
 - `codesign -s - --force` then `codesign -v --verbose=2` on both binaries.
   Ad hoc only: there is no Developer ID, so Gatekeeper quarantines browser
   downloads (see Install below).
-- Smoke test: the arm64 binary runs `--version`. For Intel the step tries
-  `arch -x86_64 /usr/bin/true`; when Rosetta is present it runs the Intel
-  binary too, otherwise it reports that only `lipo -info` and `otool` checked
-  it. See "Verified in CI" below for what the runner actually had.
+- Smoke test, by `uname -m`: on arm64 the Apple Silicon binary runs
+  `--version` natively and, when `arch -x86_64 /usr/bin/true` works
+  (Rosetta), the Intel binary runs too; on an Intel runner the Intel binary
+  runs and the Apple Silicon one is checked with `lipo -info` and `otool`
+  only. Every binary is checked for `minos 11.0` either way.
 - `tools/package-unix.sh <target> <version>` for both targets, then
   `tools/test-install.sh <version> dist` (below), then upload as `macos`.
 
@@ -74,6 +80,8 @@ SHA256SUMS.txt
 
 ```
 gh workflow run release.yml --ref <branch> -f dry_run=true
+# when the arm64 pool keeps dropping the job:
+gh workflow run release.yml --ref <branch> -f dry_run=true -f macos_runner=macos-15-intel
 gh run list --workflow=release.yml --branch <branch> -L 3
 gh run watch <id> --exit-status
 gh run download <id> -n release-dry-run -D /tmp/navo-dry
@@ -177,8 +185,77 @@ wrong sum, missing build, folder already on PATH.
 
 ## Verified in CI
 
-(filled in from the dry run on `feat/mac-ship`; see the summary at the end
-of this file)
+From the dry runs of `release.yml` on `feat/mac-ship` (run 51169459420 on
+`macos-latest`, run 51184726363 on `macos-15-intel`) and `ci.yml` on the same
+branch:
+
+- `macos-latest` is an arm64 runner (`uname -m` = `arm64`) and **has
+  Rosetta 2**: `arch -x86_64 /usr/bin/true` succeeds, and the Intel binary
+  answered `navo 0.2.3` to `--version` under Rosetta. The arm64 binary ran
+  natively. Both are "Non-fat" single-architecture files per `lipo -info`,
+  both carry `platform 1` (macOS) and `minos 11.0`.
+- `codesign -s - --force` and `codesign -v --verbose=2` passed on both.
+- Both tarballs were packaged, served over a local `python3 -m http.server`
+  and installed with `install.sh` on the runner; the installed copy answered
+  `--version`, passed `codesign -v` and had no quarantine attribute.
+- The Linux job ran the same install test with `sha256sum`.
+- The `publish` job merged the Windows, Linux and macOS artifacts, wrote
+  `SHA256SUMS.txt` with all five packages and uploaded the set as the
+  `release-dry-run` artifact (see "Dry run artifact" below).
+- On `macos-15-intel` (x86_64) the Intel binary ran natively, the Apple
+  Silicon binary was checked structurally, signing passed for both, and the
+  install test passed: `codesign -v` on the installed copy says "valid on
+  disk" and "satisfies its Designated Requirement", no quarantine attribute.
+- macOS arm64 runner capacity: GitHub dropped the queued arm64 job after
+  15 minutes four times that evening ("The job was not acquired by Runner of
+  type hosted even after multiple attempts", with a notice about macOS arm64
+  capacity); one `gh run rerun <id> --failed` did get a runner. Expect this
+  on release day: re-run the failed job, nothing is lost. The `ci.yml` macOS
+  job (same label) got a runner within minutes both times.
+- The arm64 dry run reached the install test with the pre-fix `install.sh`
+  (the `${archive}…` bug below) and failed there; the fix was then verified on
+  the Intel runner and on Linux. No arm64 run has yet passed the install test
+  end to end, only because no arm64 runner was available afterwards. The
+  script is the same on both; `/bin/sh` is bash 3.2 on both.
+- A real `/bin/sh` on macOS is bash 3.2 in the C locale: `$archive…` (a
+  variable directly followed by a multibyte character) was read as one
+  variable name. `install.sh` braces such variables (`${archive}…`); keep
+  doing that in new Russian messages.
+
+Not green, and not in this change's scope: `ci.yml`'s macOS job fails in
+`cargo test --workspace` on `navo-audio`'s `spectrum_peaks_at_440`
+(`crates/navo-audio/tests/engine.rs:234`), which belongs to "mac-app".
+Clippy, the build, `--version` and the Intel check in that job are fine, and
+`cargo test -p navo` passes there. The same job on `main` (run 51167953640)
+never got a runner, so this is the first time the test ran on a Mac.
+
+## Dry run artifact
+
+`release-dry-run` from run 51184726363, downloaded and checked on the dev box:
+
+```
+SHA256SUMS.txt
+navo-0.2.3-aarch64-apple-darwin.tar.gz
+navo-0.2.3-x86_64-apple-darwin.tar.gz
+navo-0.2.3-x86_64-pc-windows-msvc.zip
+navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz
+navo-setup-0.2.3-x64.exe
+```
+
+`sha256sum -c SHA256SUMS.txt` is OK for all five. Each tarball holds exactly
+`navo-<ver>-<target>/` with `LICENSE`, `navo` (0755) and `README.md`; the
+Linux one lists identically to the published v0.2.3 tarball. The Linux
+tarball from the dry run was also installed on the dev box with
+`tools/test-install.sh` and answered `navo 0.2.3`.
+
+Why a tag push will publish all of this: a tag push runs the same five jobs
+with `dry_run=false`; the only steps that differ are the `prepare` outputs
+(`ref`/`version` from the tag instead of the commit and `Cargo.toml`) and the
+last step of `publish`, which runs `gh release create`/`upload` exactly as the
+0.2.3 workflow did, on a `dist/` whose content the dry run just checked.
+`needs: [prepare, windows, linux, macos]` makes the macOS job mandatory, and
+"Check the release set" refuses to continue if a package or its sum line is
+missing.
 
 ## Unverified
 
@@ -192,6 +269,5 @@ of this file)
 - macOS 11 itself: the binaries carry `minos 11.0` and nothing in the
   pipeline needs anything newer, but the runner is a current macOS and no
   Big Sur machine ran them.
-- Intel binary execution: see "Verified in CI" for whether the runner had
-  Rosetta. If it did not, the Intel build was checked only structurally
-  (`lipo`, `otool`, `codesign -v`).
+- The Intel binary has only run under Rosetta on the arm64 runner, never on
+  an Intel Mac.
