@@ -120,6 +120,19 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
         }
     }
 
+    o.head("Версия");
+    let http = reqwest::Client::builder()
+        .user_agent(navo_core::USER_AGENT)
+        .timeout(std::time::Duration::from_secs(10))
+        .build()?;
+    match crate::update::latest(&http).await {
+        Ok(r) if r.version > crate::update::Version::current() => {
+            o.warn(format!("Вышла navo {}: обновить командой navo update", r.version));
+        }
+        Ok(_) => o.ok(format!("navo {} — последняя версия", navo_core::VERSION)),
+        Err(e) => o.note(format!("Не удалось проверить обновления: {e}")),
+    }
+
     o.head("Файлы");
     o.ok(format!("Настройки  {}", navo_core::paths::config_file().display()));
     o.ok(format!("Журнал     {}", navo_core::paths::log_file().display()));

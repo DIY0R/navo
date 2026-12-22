@@ -150,6 +150,7 @@ Siçqonça: qatorlar va tablarni (tanlangan qatorni yana bosiş trekni ijro etad
 | `navo` | Pleyerni oçiş |
 | `navo --demo` | Töqima musiqa, akkauntlar va tarmoqsiz |
 | `navo doctor` | Terminal, ovoz qurilmasi, tarmoq, akkauntlar va Soloistni tekşiriş |
+| `navo update` | navo ni oxirgi versiyaga yangilaş (`--check` faqat tekşiradi) |
 | `navo logout yandex` / `spotify` | Servis akkauntidan çiqiş va uning tokenlarini öçiriş |
 | `navo terminal-profile install` / `remove` | Windows Terminaldagi «navo» profilini qöşiş yoki olib taşlaş |
 | `navo --version` | Versiyani körsatiş |

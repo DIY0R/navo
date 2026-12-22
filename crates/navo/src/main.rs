@@ -1,6 +1,7 @@
 //! navo – a terminal music player for Yandex Music and Spotify.
 
 mod doctor;
+mod update;
 mod wt;
 
 use clap::{ArgAction, Parser, Subcommand};
@@ -41,6 +42,15 @@ struct Cli {
 enum Command {
     /// Проверить окружение: терминал, звук, сеть и аккаунты
     Doctor,
+    /// Обновить navo до последней версии с GitHub
+    Update {
+        /// Только проверить, есть ли новая версия
+        #[arg(long)]
+        check: bool,
+        /// Поставить последнюю версию, даже если она не новее
+        #[arg(long, hide = true)]
+        force: bool,
+    },
     /// Выйти из аккаунта сервиса: yandex или spotify
     Logout {
         #[arg(value_parser = parse_provider)]
@@ -179,7 +189,9 @@ fn build_real_context(config: &Config) -> anyhow::Result<AppContext> {
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(30))
         .build()?;
-    Ok(AppContext { providers, player, platform, config: config.clone(), http, audio_device })
+    let update_check: Option<navo_tui::UpdateCheck> =
+        config.update_check.then(|| Box::pin(update::newer_version()) as navo_tui::UpdateCheck);
+    Ok(AppContext { providers, player, platform, config: config.clone(), http, audio_device, update_check })
 }
 
 fn load_config() -> Config {
@@ -209,6 +221,10 @@ async fn main() -> anyhow::Result<()> {
             std::fs::write(&out, svg)?;
             println!("{}", out.display());
             return Ok(());
+        }
+        Some(Command::Update { check, force }) => {
+            init_logging();
+            return update::run(check, force).await;
         }
         Some(Command::Doctor) => {
             init_logging();
@@ -246,6 +262,7 @@ async fn main() -> anyhow::Result<()> {
 
     init_logging();
     tracing::info!(version = navo_core::VERSION, "navo starting");
+    update::cleanup();
 
     let ctx = if cli.demo {
         navo_tui::demo_context()

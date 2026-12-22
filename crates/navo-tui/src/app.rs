@@ -49,6 +49,8 @@ pub enum AppEvent {
     Liked(usize, Track, bool, Result<(), String>),
     /// Background re-read of «Любимое» (provider, `liked_rev` at the start).
     LikedSync(usize, u64, Result<Vec<Track>, String>),
+    /// A newer navo is out (its version).
+    UpdateAvailable(String),
     Cover(String, Result<art::Cover, String>),
     Sixel(String, u16, u16, Option<ratatui_image::protocol::Protocol>),
 }
@@ -332,6 +334,8 @@ pub struct App {
 
     /// Name of the audio output device (shown by the boot sequence).
     pub audio_device: Option<String>,
+    /// Version of a newer navo release, once the start-up check found one.
+    pub update_available: Option<String>,
     /// Start time of the boot sequence while it runs.
     pub boot: Option<f64>,
     boot_pending: bool,
@@ -425,6 +429,7 @@ impl App {
             quit: false,
             force_redraw: false,
             audio_device: None,
+            update_available: None,
             boot: None,
             boot_pending,
             decrypt_t0: f64::NEG_INFINITY,
@@ -1499,6 +1504,14 @@ impl App {
                     self.sync_liked(i, &track, !liked);
                     self.error(e);
                 }
+            }
+            AppEvent::UpdateAvailable(v) => {
+                self.status = Some(Status {
+                    text: format!("Вышла navo {v}. Обновить: navo update"),
+                    error: false,
+                    until: self.t + 12.0,
+                });
+                self.update_available = Some(v);
             }
             AppEvent::LikedSync(i, rev, r) => {
                 let prov = &self.providers[i];

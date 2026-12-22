@@ -150,6 +150,7 @@ Mouse: click rows and tabs (a second click on the selected row plays it) and the
 | `navo` | Open the player |
 | `navo --demo` | Fictional music, without accounts or network |
 | `navo doctor` | Check the terminal, audio device, network, accounts and Soloist |
+| `navo update` | Update navo to the latest release (`--check` only checks) |
 | `navo logout yandex` / `spotify` | Sign out of a service and delete its tokens |
 | `navo terminal-profile install` / `remove` | Add or remove the "navo" profile in Windows Terminal |
 | `navo --version` | Show the version |

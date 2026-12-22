@@ -329,6 +329,14 @@ fn system(app: &App, buf: &mut Buffer, c: &Cols, y: u16) {
     let th = &app.theme;
     let p = th.pal;
     header(buf, c, y, "система", th);
+    // a newer release: `↑0.2.3` at the end of the header rule
+    if let Some(v) = &app.update_available {
+        let note = format!(" ↑{v}");
+        let w = text::width(&note) as u16;
+        if let Some(x) = c.bar.checked_sub(w).filter(|x| *x > c.label + 7) {
+            put(buf, x, y, &note, w, fg(p.ok));
+        }
+    }
     let val = fg(p.faint.mix(p.muted, 0.45));
     let max = c.bar.saturating_sub(c.label);
     // account

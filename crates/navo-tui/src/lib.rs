@@ -35,7 +35,12 @@ pub struct AppContext {
     pub http: reqwest::Client,
     /// Name of the audio output device, shown by the boot sequence.
     pub audio_device: Option<String>,
+    /// Background check for a newer navo: resolves to its version, if any.
+    pub update_check: Option<UpdateCheck>,
 }
+
+/// See [`AppContext::update_check`].
+pub type UpdateCheck = std::pin::Pin<Box<dyn std::future::Future<Output = Option<String>> + Send>>;
 
 /// Run the full-screen UI until the user quits.
 pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
@@ -58,5 +63,6 @@ pub fn demo_context() -> AppContext {
         config,
         http,
         audio_device: Some("демо-плеер".into()),
+        update_check: None,
     }
 }

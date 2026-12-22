@@ -150,6 +150,7 @@ cargo build --release -p navo   # готовый файл: target\release\navo.e
 | `navo` | Открыть плеер |
 | `navo --demo` | Вымышленная музыка, без аккаунтов и сети |
 | `navo doctor` | Проверить терминал, звуковое устройство, сеть, аккаунты и Soloist |
+| `navo update` | Обновить navo до последней версии (`--check` только проверяет) |
 | `navo logout yandex` / `spotify` | Выйти из аккаунта сервиса и удалить его токены |
 | `navo terminal-profile install` / `remove` | Добавить или убрать профиль «navo» в Windows Terminal |
 | `navo --version` | Показать версию |

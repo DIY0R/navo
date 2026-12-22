@@ -135,7 +135,7 @@ fn make_picker(forced: bool) -> Option<ratatui_image::picker::Picker> {
 
 pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
     let (tx, mut rx) = mpsc::unbounded_channel::<AppEvent>();
-    let AppContext { providers, player, platform, config, http, audio_device } = ctx;
+    let AppContext { providers, player, platform, config, http, audio_device, update_check } = ctx;
     player.set_volume(config.volume);
     let forced_sixel = config.ui.art == navo_core::config::ArtMode::Sixel;
     let mut app = App::new(providers, player.clone(), platform.clone(), config, Some(http), Some(tx.clone()));
@@ -196,6 +196,14 @@ pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
     });
 
     app.start();
+    if let Some(check) = update_check {
+        let utx = tx.clone();
+        tokio::spawn(async move {
+            if let Some(v) = check.await {
+                let _ = utx.send(AppEvent::UpdateAvailable(v));
+            }
+        });
+    }
     // Adaptive frame rate: full `ui.fps` only while something animates
     // (playing, boot, decrypt, glitch, eased selection, spinners); otherwise a
     // few frames per second. Events always redraw immediately.

@@ -18,6 +18,9 @@ pub struct Config {
     pub ui: UiConfig,
     pub integrations: IntegrationsConfig,
     pub spotify: SpotifyConfig,
+    /// Look for a new navo release at start-up (at most every 12 hours) and
+    /// mention it in the player.
+    pub update_check: bool,
 }
 
 impl Default for Config {
@@ -30,6 +33,7 @@ impl Default for Config {
             ui: UiConfig::default(),
             integrations: IntegrationsConfig::default(),
             spotify: SpotifyConfig::default(),
+            update_check: true,
         }
     }
 }
