@@ -79,7 +79,8 @@
 <p>Команда находит последний релиз, скачивает архив для вашего Mac, сверяет его с <code>SHA256SUMS.txt</code>, кладёт <code>navo</code> в <code>~/.local/bin</code> и снимает карантин. <code>NAVO_INSTALL_DIR=&lt;папка&gt;</code> ставит в другое место. Перед запуском можно открыть <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.sh">install.sh</a> и прочитать, что он делает.</p>
 <h3>Архив</h3>
 <p>Выберите файл для своего Mac на <a href="https://github.com/DIY0R/navo/releases/latest">странице релиза</a>: <code>navo-0.2.3-aarch64-apple-darwin.tar.gz</code> для Apple Silicon (M1 и новее), <code>navo-0.2.3-x86_64-apple-darwin.tar.gz</code> для Intel. Сверьте, распакуйте и перенесите <code>navo</code> в <code>~/.local/bin</code>:</p>
-<div class="code"><pre><code>shasum -a 256 navo-0.2.3-aarch64-apple-darwin.tar.gz   <span class="c"># сравните с SHA256SUMS.txt</span>
+<div class="code"><pre><code><span class="c"># сравните с SHA256SUMS.txt</span>
+shasum -a 256 navo-0.2.3-aarch64-apple-darwin.tar.gz
 tar -xzf navo-0.2.3-aarch64-apple-darwin.tar.gz
 mkdir -p ~/.local/bin &amp;&amp; mv navo-0.2.3-aarch64-apple-darwin/navo ~/.local/bin/
 xattr -d com.apple.quarantine ~/.local/bin/navo</code></pre></div>

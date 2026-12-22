@@ -79,7 +79,8 @@
 <p>Buyruq sönggi relizni topadi, Macingiz uçun arxivni yuklab oladi, uni <code>SHA256SUMS.txt</code> bilan soliştiradi, <code>navo</code> ni <code>~/.local/bin</code> papkasiga qöyadi va karantin belgisini olib taşlaydi. <code>NAVO_INSTALL_DIR=&lt;papka&gt;</code> boşqa joyga örnatadi. Işga tuşiriştan oldin <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.sh">install.sh</a> ni oçib, u nima qilişini öqib çiqişingiz mumkin.</p>
 <h3>Arxiv</h3>
 <p><a href="https://github.com/DIY0R/navo/releases/latest">Reliz sahifasida</a> Macingizga mos faylni tanlang: Apple Silicon (M1 va yangiroq) uçun <code>navo-0.2.3-aarch64-apple-darwin.tar.gz</code>, Intel uçun <code>navo-0.2.3-x86_64-apple-darwin.tar.gz</code>. Uni tekşiring, arxivdan çiqaring va <code>navo</code> ni <code>~/.local/bin</code> ga köçiring:</p>
-<div class="code"><pre><code>shasum -a 256 navo-0.2.3-aarch64-apple-darwin.tar.gz   <span class="c"># SHA256SUMS.txt bilan soliştiring</span>
+<div class="code"><pre><code><span class="c"># SHA256SUMS.txt bilan soliştiring</span>
+shasum -a 256 navo-0.2.3-aarch64-apple-darwin.tar.gz
 tar -xzf navo-0.2.3-aarch64-apple-darwin.tar.gz
 mkdir -p ~/.local/bin &amp;&amp; mv navo-0.2.3-aarch64-apple-darwin/navo ~/.local/bin/
 xattr -d com.apple.quarantine ~/.local/bin/navo</code></pre></div>

@@ -79,7 +79,8 @@
 <p>The command finds the latest release, downloads the tarball for your Mac, checks it against <code>SHA256SUMS.txt</code>, puts <code>navo</code> into <code>~/.local/bin</code> and clears the quarantine flag. <code>NAVO_INSTALL_DIR=&lt;folder&gt;</code> installs somewhere else. You can open <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.sh">install.sh</a> first and read what it does.</p>
 <h3>Tarball</h3>
 <p>Pick the archive for your Mac on the <a href="https://github.com/DIY0R/navo/releases/latest">release page</a>: <code>navo-0.2.3-aarch64-apple-darwin.tar.gz</code> for Apple Silicon (M1 and newer), <code>navo-0.2.3-x86_64-apple-darwin.tar.gz</code> for Intel. Check it, unpack it and move <code>navo</code> to <code>~/.local/bin</code>:</p>
-<div class="code"><pre><code>shasum -a 256 navo-0.2.3-aarch64-apple-darwin.tar.gz   <span class="c"># compare with SHA256SUMS.txt</span>
+<div class="code"><pre><code><span class="c"># compare with SHA256SUMS.txt</span>
+shasum -a 256 navo-0.2.3-aarch64-apple-darwin.tar.gz
 tar -xzf navo-0.2.3-aarch64-apple-darwin.tar.gz
 mkdir -p ~/.local/bin &amp;&amp; mv navo-0.2.3-aarch64-apple-darwin/navo ~/.local/bin/
 xattr -d com.apple.quarantine ~/.local/bin/navo</code></pre></div>
