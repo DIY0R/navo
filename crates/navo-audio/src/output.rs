@@ -383,22 +383,16 @@ pub fn start_cpal(volume: f32) -> Result<(Arc<OutputShared>, OutputHandle, Share
     }
 }
 
-fn cpal_thread(volume: f32, stop: Arc<AtomicBool>, ready: std::sync::mpsc::Sender<Ready>) {
-    use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+/// The default output device with its default config and display name.
+fn open_default() -> Result<(cpal::Device, Option<String>, cpal::StreamConfig, cpal::SampleFormat), String> {
+    use cpal::traits::{DeviceTrait, HostTrait};
     let host = cpal::default_host();
     tracing::info!(host = ?host.id(), "opening audio output");
     let Some(device) = host.default_output_device() else {
-        let _ = ready.send(Err("no default output device".into()));
-        return;
+        return Err("no default output device".into());
     };
     let name = device.description().ok().map(|d| d.name().to_string());
-    let config = match device.default_output_config() {
-        Ok(c) => c,
-        Err(e) => {
-            let _ = ready.send(Err(format!("default output config: {e}")));
-            return;
-        }
-    };
+    let config = device.default_output_config().map_err(|e| format!("default output config: {e}"))?;
     let format = config.sample_format();
     let stream_config: cpal::StreamConfig = config.into();
     tracing::info!(
@@ -408,6 +402,24 @@ fn cpal_thread(volume: f32, stop: Arc<AtomicBool>, ready: std::sync::mpsc::Sende
         ?format,
         "audio output config"
     );
+    Ok((device, name, stream_config, format))
+}
+
+#[cfg(target_os = "macos")]
+fn cpal_thread(volume: f32, stop: Arc<AtomicBool>, ready: std::sync::mpsc::Sender<Ready>) {
+    macos::cpal_thread(volume, stop, ready);
+}
+
+#[cfg(not(target_os = "macos"))]
+fn cpal_thread(volume: f32, stop: Arc<AtomicBool>, ready: std::sync::mpsc::Sender<Ready>) {
+    use cpal::traits::{DeviceTrait, StreamTrait};
+    let (device, name, stream_config, format) = match open_default() {
+        Ok(d) => d,
+        Err(e) => {
+            let _ = ready.send(Err(e));
+            return;
+        }
+    };
     let shared = OutputShared::new(stream_config.sample_rate, stream_config.channels, volume);
     let (renderer, port) = renderer(shared.clone());
     let err_fn = |e: cpal::Error| tracing::error!("audio output stream error: {e}");
@@ -452,6 +464,7 @@ fn cpal_thread(volume: f32, stop: Arc<AtomicBool>, ready: std::sync::mpsc::Sende
     tracing::debug!("audio output closed");
 }
 
+#[cfg(not(target_os = "macos"))]
 fn build_converting<T>(
     device: &cpal::Device,
     config: cpal::StreamConfig,
@@ -478,6 +491,238 @@ where
         err_fn,
         None,
     )
+}
+
+/// macOS: the stream follows the system's default output device (AirPods
+/// connecting, a display with speakers plugged in). CoreAudio binds a stream
+/// to one device, so a listener on `kAudioHardwarePropertyDefaultOutputDevice`
+/// (and the stream's own error callback, for a device that disappears) asks
+/// this thread to reopen. The renderer is shared between the successive
+/// streams behind a mutex that is only ever contended during the swap.
+///
+/// Limit: the decoder's resampler and the position clock are built for the
+/// rate and channel count of the first device, so a new default device is
+/// followed only when it uses the same ones (48 kHz stereo is the common
+/// case on Apple Silicon: speakers, AirPods, most displays). Otherwise the
+/// old stream is kept and the log says why.
+#[cfg(target_os = "macos")]
+mod macos {
+    use super::*;
+    use cpal::traits::{DeviceTrait, StreamTrait};
+    use std::ffi::c_void;
+
+    #[repr(C)]
+    struct AudioObjectPropertyAddress {
+        selector: u32,
+        scope: u32,
+        element: u32,
+    }
+
+    type Listener = unsafe extern "C" fn(u32, u32, *const AudioObjectPropertyAddress, *mut c_void) -> i32;
+
+    #[link(name = "CoreAudio", kind = "framework")]
+    unsafe extern "C" {
+        fn AudioObjectAddPropertyListener(
+            id: u32,
+            addr: *const AudioObjectPropertyAddress,
+            listener: Listener,
+            data: *mut c_void,
+        ) -> i32;
+        fn AudioObjectRemovePropertyListener(
+            id: u32,
+            addr: *const AudioObjectPropertyAddress,
+            listener: Listener,
+            data: *mut c_void,
+        ) -> i32;
+    }
+
+    const fn fourcc(s: &[u8; 4]) -> u32 {
+        u32::from_be_bytes(*s)
+    }
+    const SYSTEM_OBJECT: u32 = 1;
+    const DEFAULT_OUTPUT: AudioObjectPropertyAddress =
+        AudioObjectPropertyAddress { selector: fourcc(b"dOut"), scope: fourcc(b"glob"), element: 0 };
+
+    unsafe extern "C" fn on_change(
+        _id: u32,
+        _n: u32,
+        _addr: *const AudioObjectPropertyAddress,
+        data: *mut c_void,
+    ) -> i32 {
+        // SAFETY: `data` is the `Arc<AtomicBool>` leaked by `Watcher::new`,
+        // alive until `Watcher::drop` removed this listener.
+        unsafe { (*(data as *const AtomicBool)).store(true, Ordering::Release) };
+        0
+    }
+
+    /// Sets `flag` whenever the default output device changes.
+    struct Watcher {
+        flag: Arc<AtomicBool>,
+        registered: bool,
+    }
+
+    impl Watcher {
+        fn new(flag: Arc<AtomicBool>) -> Self {
+            let data = Arc::into_raw(flag.clone()) as *mut c_void;
+            // SAFETY: valid static address, a listener with the documented
+            // signature and a pointer we own until `drop`.
+            let status =
+                unsafe { AudioObjectAddPropertyListener(SYSTEM_OBJECT, &DEFAULT_OUTPUT, on_change, data) };
+            if status != 0 {
+                tracing::debug!(status, "cannot watch the default output device");
+                // SAFETY: the listener was not registered; take the Arc back.
+                unsafe { drop(Arc::from_raw(data as *const AtomicBool)) };
+            }
+            Self { flag, registered: status == 0 }
+        }
+    }
+
+    impl Drop for Watcher {
+        fn drop(&mut self) {
+            if self.registered {
+                let data = Arc::as_ptr(&self.flag) as *mut c_void;
+                // SAFETY: same arguments as the registration.
+                unsafe {
+                    AudioObjectRemovePropertyListener(SYSTEM_OBJECT, &DEFAULT_OUTPUT, on_change, data);
+                    drop(Arc::from_raw(data as *const AtomicBool));
+                }
+            }
+        }
+    }
+
+    type SharedRenderer = Arc<Mutex<Renderer>>;
+
+    fn build_stream(
+        device: &cpal::Device,
+        config: cpal::StreamConfig,
+        format: cpal::SampleFormat,
+        r: SharedRenderer,
+        lost: Arc<AtomicBool>,
+    ) -> Result<cpal::Stream, String> {
+        let err_fn = move |e: cpal::Error| {
+            tracing::error!("audio output stream error: {e}");
+            lost.store(true, Ordering::Release);
+        };
+        let res = match format {
+            cpal::SampleFormat::F32 => device.build_output_stream(
+                config,
+                move |data: &mut [f32], _: &cpal::OutputCallbackInfo| render_locked(&r, data),
+                err_fn,
+                None,
+            ),
+            cpal::SampleFormat::I16 => build_converting::<i16>(device, config, r, err_fn),
+            cpal::SampleFormat::I32 => build_converting::<i32>(device, config, r, err_fn),
+            cpal::SampleFormat::U16 => build_converting::<u16>(device, config, r, err_fn),
+            cpal::SampleFormat::F64 => build_converting::<f64>(device, config, r, err_fn),
+            other => return Err(format!("unsupported sample format {other}")),
+        };
+        res.map_err(|e| format!("build output stream: {e}"))
+    }
+
+    /// Render through the shared renderer; silence if the swap holds the lock.
+    fn render_locked(r: &SharedRenderer, out: &mut [f32]) {
+        match r.try_lock() {
+            Ok(mut g) => g.render(out),
+            Err(_) => out.iter_mut().for_each(|s| *s = 0.0),
+        }
+    }
+
+    fn build_converting<T>(
+        device: &cpal::Device,
+        config: cpal::StreamConfig,
+        r: SharedRenderer,
+        err_fn: impl FnMut(cpal::Error) + Send + 'static,
+    ) -> Result<cpal::Stream, cpal::Error>
+    where
+        T: cpal::SizedSample + cpal::FromSample<f32>,
+    {
+        let mut scratch: Vec<f32> = Vec::new();
+        device.build_output_stream(
+            config,
+            move |data: &mut [T], _: &cpal::OutputCallbackInfo| {
+                scratch.resize(data.len(), 0.0);
+                render_locked(&r, &mut scratch);
+                for (o, s) in data.iter_mut().zip(scratch.iter()) {
+                    *o = T::from_sample(*s);
+                }
+            },
+            err_fn,
+            None,
+        )
+    }
+
+    pub fn cpal_thread(volume: f32, stop: Arc<AtomicBool>, ready: std::sync::mpsc::Sender<Ready>) {
+        let (device, name, config, format) = match open_default() {
+            Ok(d) => d,
+            Err(e) => {
+                let _ = ready.send(Err(e));
+                return;
+            }
+        };
+        let shared = OutputShared::new(config.sample_rate, config.channels, volume);
+        let (renderer, port) = renderer(shared.clone());
+        let renderer: SharedRenderer = Arc::new(Mutex::new(renderer));
+        let changed = Arc::new(AtomicBool::new(false));
+        let _watcher = Watcher::new(changed.clone());
+        let mut stream =
+            match build_stream(&device, config, format, renderer.clone(), changed.clone()) {
+                Ok(s) => Some(s),
+                Err(e) => {
+                    let _ = ready.send(Err(e));
+                    return;
+                }
+            };
+        if let Err(e) = stream.as_ref().map(|s| s.play()).unwrap_or(Ok(())) {
+            let _ = ready.send(Err(format!("start output stream: {e}")));
+            return;
+        }
+        if ready.send(Ok((shared.clone(), port, name.clone()))).is_err() {
+            return;
+        }
+        let mut current_name = name;
+        while !stop.load(Ordering::Acquire) {
+            std::thread::park_timeout(Duration::from_millis(200));
+            if !changed.swap(false, Ordering::AcqRel) {
+                continue;
+            }
+            // CoreAudio may still be settling: give the new default a moment
+            std::thread::sleep(Duration::from_millis(300));
+            match open_default() {
+                Ok((dev, new_name, cfg, fmt)) => {
+                    if new_name == current_name && stream.is_some() {
+                        continue;
+                    }
+                    if cfg.sample_rate != shared.rate || cfg.channels != shared.channels {
+                        tracing::warn!(
+                            device = new_name.as_deref().unwrap_or("?"),
+                            rate = cfg.sample_rate,
+                            channels = cfg.channels,
+                            "new default output device uses another format; keeping the current stream"
+                        );
+                        continue;
+                    }
+                    drop(stream.take());
+                    match build_stream(&dev, cfg, fmt, renderer.clone(), changed.clone()) {
+                        Ok(s) => match s.play() {
+                            Ok(()) => {
+                                tracing::info!(
+                                    device = new_name.as_deref().unwrap_or("?"),
+                                    "audio output switched"
+                                );
+                                current_name = new_name;
+                                stream = Some(s);
+                            }
+                            Err(e) => tracing::warn!("cannot start the new output stream: {e}"),
+                        },
+                        Err(e) => tracing::warn!("cannot open the new default output device: {e}"),
+                    }
+                }
+                Err(e) => tracing::warn!("default output device changed but cannot be opened: {e}"),
+            }
+        }
+        drop(stream);
+        tracing::debug!("audio output closed");
+    }
 }
 
 #[cfg(test)]
