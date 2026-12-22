@@ -41,7 +41,7 @@
 
 ## Imkoniyatlar
 
-- **Neon köriniş** — havorang va puşti ranglardagi qoronği HUD: burçakli ingiçka ramkalar, `// bölim` yozuvlari, tugma körsatmalari, Unicode bloklaridan çizilgan piksel ikonkalar va Yandex hamda Spotify belgilari. Emoji va bayroqli nomlar endi maketni buzmaydi. 0.1 dagi osoyişta köriniş ham qoldi, u bir qator bilan yoqiladi: `theme = "calm"`.
+- **Neon köriniş** — havorang va puşti ranglardagi qoronği HUD: burçakli ingiçka ramkalar, `// bölim` yozuvlari, tugma körsatmalari, Unicode bloklaridan çizilgan piksel ikonkalar va Yandex hamda Spotify belgilari. Emoji va bayroqli nomlar endi maketni buzmaydi. Sakkizta rang mavzusi, uçtasi oçiq («Бумага», «День», «Пастель»), töğridan-töğri dasturda <kbd>o</kbd> tugmasi bilan almaştiriladi; 0.1 dagi osoyişta köriniş ulardan biri: `theme = "calm"`.
 - **Harakat** — haqiqiy audio qurilmangiz va akkauntlaringiz bilan qisqa işga tuşiş ekrani, trek almaşganda nomi «şifrdan oçiladi», ijro etilayotgan qatorda jonli mini ekvalayzer, musiqa bilan birga puls uradigan progress çiziği, tuşuvçi çöqqilar bilan spektr. `animations = false` — hammasi harakatsiz.
 - **Yandex Music** — telefondan kod yoki QR orqali kiriş, «Моя волна» (Mening tölqinim), FLAC formatida lossless, sinxron qöşiq matni.
 - **Spotify** — rasmiy Spotify Soloist dvijogi (tovuş navoning özidan çiqadi) yoki Spotify ilovasini masofadan boşqariş rejimi.
@@ -136,6 +136,7 @@ Bunday ilovalar uçun Spotify çeklovlari: qidiruv har bir tur böyiça köpi bi
 | <kbd>t</kbd> | Qöşiq matni |
 | <kbd>v</kbd> / <kbd>a</kbd> | Spektr turi / muqova rejimi |
 | <kbd>d</kbd> | Röyxat zichligi: muqovali ikki satrli yoki bir satrli qatorlar |
+| <kbd>o</kbd> | Sozlamalar: mavzu, muqovadan urğu, zichlik, vizualizator, muqovalar, animatsiyalar, şaffof fon, ikonkalar, işga tuşiş ekrani. Darhol saqlanadi |
 | <kbd>P</kbd> | Servisni almaştiriş |
 | <kbd>L</kbd> | Kiriş yoki çiqiş |
 | <kbd>?</kbd> | Barça tugmalar |
@@ -181,13 +182,14 @@ dynamic_theme = true       # urğu rangi muqovadan
 # accent = "#6E83FF"       # öz urğu rangingiz
 visualizer = "bars"        # "bars", "mirror", "wave" yoki "off"
 show_lyrics = true
-transparent = true         # terminal fonini böyamaslik
+transparent = true         # terminal fonini böyamaslik (faqat qoronği mavzular)
 icons = "unicode"          # "unicode", "nerd" (Nerd Font kerak) yoki "ascii"
 fps = 30
-theme = "neon"             # "neon" yoki "calm" (0.1 dagi köriniş)
+theme = "neon"             # rang mavzusi: "neon", "calm", "phosphor", "amber", "synthwave" (qoronği),
+                           # "paper", "day", "pastel" (oçiq, fon doim yaxlit); o tugmasi
 density = "comfortable"    # "comfortable" (muqovali ikki satrli qatorlar) yoki "compact"; d tugmasi
 animations = true          # false: şifr effekti, ekvalayzer, glitç va pulssiz
-boot = true                # işga tuşiş ekrani (faqat neon; istalgan tugma ötkazib yuboradi)
+boot = true                # işga tuşiş ekrani (faqat qoronği HUD mavzulari; istalgan tugma ötkazib yuboradi)
 
 [integrations]
 media_keys = true          # media tugmalar va Windows ovoz paneli
