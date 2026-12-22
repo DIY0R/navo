@@ -64,6 +64,7 @@ pub async fn play_test(config: &Config, query: &str, secs: u64, volume: f32) -> 
 
 struct Out {
     color: bool,
+    caps: navo_tui::TermCaps,
     problems: usize,
 }
 
@@ -71,10 +72,17 @@ impl Out {
     fn new() -> Self {
         let color = std::env::var_os("NO_COLOR").is_none()
             && (std::env::var_os("WT_SESSION").is_some() || std::env::var_os("TERM").is_some());
-        Self { color, problems: 0 }
+        Self { color, caps: navo_tui::TermCaps::detect(), problems: 0 }
     }
     fn paint(&self, rgb: (u8, u8, u8), s: &str) -> String {
-        if self.color { format!("\x1b[38;2;{};{};{}m{s}\x1b[0m", rgb.0, rgb.1, rgb.2) } else { s.to_string() }
+        if !self.color {
+            s.to_string()
+        } else if self.caps.truecolor {
+            format!("\x1b[38;2;{};{};{}m{s}\x1b[0m", rgb.0, rgb.1, rgb.2)
+        } else {
+            let i = navo_tui::theme::xterm256(navo_tui::theme::Rgb(rgb.0, rgb.1, rgb.2));
+            format!("\x1b[38;5;{i}m{s}\x1b[0m")
+        }
     }
     fn head(&self, s: &str) {
         println!("\n  {}", self.paint((155, 161, 174), s));
@@ -104,7 +112,9 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
     );
 
     o.head("Терминал");
-    if std::env::var_os("WT_SESSION").is_some() {
+    if cfg!(target_os = "macos") {
+        terminal_macos(&mut o);
+    } else if std::env::var_os("WT_SESSION").is_some() {
         o.ok("Windows Terminal: обложки в полном качестве");
     } else if cfg!(windows) {
         o.warn("Это не Windows Terminal: обложки будут нарисованы блоками");
@@ -145,6 +155,9 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
         },
         Err(e) => o.bad(format!("Звук не запустился: {e}")),
     }
+    if cfg!(target_os = "macos") {
+        integrations_macos(&mut o, config);
+    }
 
     o.head("Сеть");
     let http = reqwest::Client::builder()
@@ -175,7 +188,10 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
                 match p.soloist_status() {
                     S::Missing { download_page } => {
                         o.warn("Spotify Soloist не найден");
-                        o.note(format!("Скачайте его: {download_page}"));
+                        match navo_spotify::soloist::process::platform_note() {
+                            Some(note) => o.note(note),
+                            None => o.note(format!("Скачайте его: {download_page}")),
+                        }
                     }
                     S::NeedsKey { .. } => {
                         o.warn("Spotify Soloist найден, но нет ключа — войдите в Spotify в navo")
@@ -199,6 +215,59 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
         println!("  Замечаний: {}\n", o.problems);
     }
     Ok(())
+}
+
+/// macOS: which terminal, how many colours, which image protocol.
+fn terminal_macos(o: &mut Out) {
+    use navo_tui::{ImageHint, TermProgram};
+    let caps = o.caps;
+    let name = caps.program.name();
+    match caps.images {
+        ImageHint::Kitty => o.ok(format!("{name}: обложки через kitty graphics")),
+        ImageHint::Iterm2 => o.ok(format!("{name}: обложки через iTerm2 inline images")),
+        ImageHint::Sixel => o.ok(format!("{name}: обложки через Sixel")),
+        ImageHint::None if caps.program == TermProgram::AppleTerminal => {
+            o.warn("Terminal.app: картинок нет, обложки будут нарисованы блоками");
+            o.note("Полные обложки: iTerm2, Ghostty, kitty или WezTerm");
+        }
+        ImageHint::None => o.warn(format!("{name}: картинок нет, обложки будут нарисованы блоками")),
+        ImageHint::Unknown => {
+            o.ok(format!(
+                "{name}: протокол картинок уточняется при запуске (TERM={})",
+                std::env::var("TERM").unwrap_or_else(|_| "—".into())
+            ));
+        }
+    }
+    if caps.truecolor {
+        o.ok("Цвет: 24 бита");
+    } else {
+        o.warn("Цвет: 256 цветов — темы будут приближены к палитре xterm");
+        if caps.program == TermProgram::AppleTerminal {
+            o.note("Terminal.app получил 24-битный цвет только в macOS 26; раньше — iTerm2 или Ghostty");
+        }
+    }
+    if caps.program == TermProgram::AppleTerminal {
+        o.note("Клавиши: Option как Meta не нужен, Cmd не используется; PgUp/PgDn — ctrl+d / ctrl+u");
+    }
+}
+
+/// macOS: media keys / Control Center and notifications, as configured.
+fn integrations_macos(o: &mut Out, config: &Config) {
+    o.head("Интеграции");
+    if config.integrations.media_keys {
+        o.ok("Медиаклавиши и Пункт управления: включены (Now Playing, MPRemoteCommandCenter)");
+        if std::env::var_os("SSH_TTY").is_some() || std::env::var_os("SSH_CONNECTION").is_some() {
+            o.note("В сеансе SSH медиаклавиши недоступны: нет оконного сервера");
+        }
+    } else {
+        o.note("Медиаклавиши выключены: integrations.media_keys = false");
+    }
+    if config.integrations.notifications {
+        o.ok("Уведомления о треке: через osascript");
+        o.note("Разрешите уведомления для «Редактора скриптов» (Script Editor) в Системных настройках → Уведомления");
+    } else {
+        o.note("Уведомления выключены: integrations.notifications = false");
+    }
 }
 
 fn describe(o: &mut Out, name: &str, state: AuthState) {

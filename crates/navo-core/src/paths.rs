@@ -3,6 +3,8 @@
 //! Windows: `%APPDATA%\navo\config.toml`; logs, the token fallback, Spotify
 //! Soloist and the cover cache live in `%LOCALAPPDATA%\navo\`.
 //! Linux: `~/.config/navo`, `~/.local/share/navo`, `~/.cache/navo`.
+//! macOS: `~/Library/Application Support/navo/` for the config, the log,
+//! `secrets.json` and Soloist; `~/Library/Caches/navo/` for covers.
 //! Set `NAVO_HOME` to keep everything in one folder (portable mode, tests).
 
 use std::path::PathBuf;
@@ -20,7 +22,8 @@ fn ensure(p: PathBuf) -> PathBuf {
     p
 }
 
-/// Windows `%APPDATA%\navo`, Linux `~/.config/navo`.
+/// Windows `%APPDATA%\navo`, Linux `~/.config/navo`,
+/// macOS `~/Library/Application Support/navo`.
 pub fn config_dir() -> PathBuf {
     ensure(match home_override() {
         Some(h) => h,
@@ -28,7 +31,8 @@ pub fn config_dir() -> PathBuf {
     })
 }
 
-/// Windows `%LOCALAPPDATA%\navo`, Linux `~/.local/share/navo`.
+/// Windows `%LOCALAPPDATA%\navo`, Linux `~/.local/share/navo`,
+/// macOS `~/Library/Application Support/navo` (same folder as the config).
 pub fn data_dir() -> PathBuf {
     ensure(match home_override() {
         Some(h) => h.join("data"),
@@ -38,7 +42,8 @@ pub fn data_dir() -> PathBuf {
     })
 }
 
-/// Windows `%LOCALAPPDATA%\navo\cache`, Linux `~/.cache/navo`.
+/// Windows `%LOCALAPPDATA%\navo\cache`, Linux `~/.cache/navo`,
+/// macOS `~/Library/Caches/navo`.
 pub fn cache_dir() -> PathBuf {
     ensure(match home_override() {
         Some(h) => h.join("cache"),
@@ -59,7 +64,8 @@ pub fn log_file() -> PathBuf {
     data_dir().join("navo.log")
 }
 
-/// Per-provider data folder, e.g. `%LOCALAPPDATA%\navo\spotify` for Soloist.
+/// Per-provider data folder, e.g. `%LOCALAPPDATA%\navo\spotify` for Soloist
+/// (`~/Library/Application Support/navo/spotify` on macOS).
 pub fn provider_dir(provider: crate::ProviderKind) -> PathBuf {
     ensure(data_dir().join(provider.id()))
 }

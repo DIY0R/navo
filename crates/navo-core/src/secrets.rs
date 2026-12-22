@@ -2,7 +2,9 @@
 //!
 //! Windows: Windows Credential Manager (service `navo`).
 //! Elsewhere (or with `NAVO_HOME` set): a JSON file with 0600 permissions in
-//! the data dir.
+//! the data dir. That includes macOS on purpose: the Keychain ties an item to
+//! the code signature of the app that wrote it, and navo is only ad-hoc
+//! signed, so every `navo update` would make the Keychain ask again.
 
 use crate::{Error, Result};
 use std::collections::BTreeMap;
