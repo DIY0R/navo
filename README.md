@@ -6,13 +6,13 @@
 
 <h1 align="center">navo</h1>
 
-<p align="center">Yandex Music and Spotify in Windows Terminal. A dark neon interface with covers and a live spectrum.</p>
+<p align="center">Yandex Music and Spotify in the terminal, on Windows, macOS and Linux. A dark neon interface with covers and a live spectrum.</p>
 
 <p align="center">
   <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&labelColor=0b0d12&color=2ef0ff"></a>
   <a href="https://github.com/DIY0R/navo/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&labelColor=0b0d12&color=5c6272"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&labelColor=0b0d12&color=5c6272"></a>
-  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
+  <img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-5c6272?style=flat-square&labelColor=0b0d12">
 </p>
 
 <p align="center">
@@ -48,11 +48,15 @@
 - **Album covers** — Sixel in Windows Terminal in the player and the full-screen view, coloured blocks elsewhere, and a small cover in every row of a track list. Rows are two lines by default, one line with <kbd>d</kbd>. The accent colour is taken from the cover.
 - **Spectrum visualizer** under the player and a full-screen "Now playing" view with synced lyrics.
 - **Part of Windows** — media keys, the volume flyout with title and cover, toasts, Discord status.
-- **One small exe**, written in Rust: about 0.5 % CPU when nothing is moving (0.1 used about 5 %). Tokens live in Windows Credential Manager.
+- **One small binary**, written in Rust: about 0.5 % CPU when nothing is moving (0.1 used about 5 %). Tokens live in Windows Credential Manager.
 
 The interface is in Russian for now.
 
 ## Install
+
+navo runs on Windows 10 and 11, on macOS 11 or newer (Apple Silicon and Intel) and on Linux. Every download is on the [latest release](https://github.com/DIY0R/navo/releases/latest) page, and `SHA256SUMS.txt` there lists the hash of each file.
+
+### Windows
 
 You need Windows 10 or 11 (x64) and [Windows Terminal](https://aka.ms/terminal) 1.22 or newer, which draws real covers.
 
@@ -66,7 +70,41 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 It downloads the zip from the latest release, checks it against `SHA256SUMS.txt` and installs it into the same folder, with a Start-menu shortcut, `navo` on PATH and the Windows Terminal profile.
 
-**Zip.** `navo-0.2.3-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`. For Linux there is `navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz`.
+**Zip.** `navo-0.2.3-x86_64-pc-windows-msvc.zip` — unpack and run `navo.exe` from Windows Terminal. Verify downloads against `SHA256SUMS.txt` from the release: `Get-FileHash <file> -Algorithm SHA256`.
+
+### macOS
+
+macOS 11 or newer, Apple Silicon or Intel. **One line** in the terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh
+```
+
+It finds the latest release, downloads the tarball for your Mac, checks it against `SHA256SUMS.txt`, puts `navo` into `~/.local/bin` and clears the quarantine flag. If that folder is not on PATH, the script prints the line to add. `NAVO_INSTALL_DIR=<folder>` installs somewhere else.
+
+**Tarball.** Pick the archive for your Mac: `navo-0.2.3-aarch64-apple-darwin.tar.gz` for Apple Silicon (M1 and newer), `navo-0.2.3-x86_64-apple-darwin.tar.gz` for Intel. Check it with `shasum -a 256 <file>` against `SHA256SUMS.txt`, unpack it and move `navo` to `~/.local/bin`:
+
+```sh
+tar -xzf navo-0.2.3-aarch64-apple-darwin.tar.gz
+mkdir -p ~/.local/bin && mv navo-0.2.3-aarch64-apple-darwin/navo ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/navo
+```
+
+The last line matters: a file downloaded in a browser is quarantined, and Gatekeeper refuses to start it because navo is only ad-hoc signed. The one-liner does this for you.
+
+If `~/.local/bin` is not on PATH, add this line to `~/.zprofile` (zsh, the default shell) or `~/.bash_profile`, then open a new terminal window:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Terminals: iTerm2, Ghostty, WezTerm or kitty show covers as pictures; Terminal.app works with block covers.
+
+`navo update` updates navo in place on macOS too.
+
+### Linux
+
+`navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz` (x64, ALSA). The same one-liner works on Linux: it installs `navo` into `~/.local/bin` and checks the sum with `sha256sum`.
 
 **From source** — Rust 1.85 or newer:
 
@@ -76,7 +114,7 @@ cd navo
 cargo build --release -p navo   # result: target\release\navo.exe
 ```
 
-On Linux the build needs `pkg-config`, `libasound2-dev` and `libssl-dev`.
+On Linux the build needs `pkg-config`, `libasound2-dev` and `libssl-dev`. On macOS it needs the Xcode command line tools (`xcode-select --install`); the result is `target/release/navo`.
 
 Try the interface without any account: `navo --demo`.
 
@@ -153,7 +191,7 @@ Mouse: click rows and tabs (a second click on the selected row plays it) and the
 | `navo doctor` | Check the terminal, audio device, network, accounts and Soloist |
 | `navo update` | Update navo to the latest release (`--check` only checks) |
 | `navo logout yandex` / `spotify` | Sign out of a service and delete its tokens |
-| `navo terminal-profile install` / `remove` | Add or remove the "navo" profile in Windows Terminal |
+| `navo terminal-profile install` / `remove` | Add or remove the "navo" profile in Windows Terminal (Windows only) |
 | `navo --version` | Show the version |
 
 | Variable | What it does |
@@ -217,6 +255,8 @@ redirect_port = 43821      # must match the Redirect URI
 | Cover cache | `%LOCALAPPDATA%\navo\cache\covers\` |
 | Tokens and Soloist key | Windows Credential Manager, entries `navo` |
 
+On macOS: settings in `~/Library/Application Support/navo/config.toml`; the log, Soloist and tokens (`secrets.json`, 0600) in the same folder; covers in `~/Library/Caches/navo/covers/`.
+
 On Linux: settings in `~/.config/navo/config.toml`; the log, Soloist and tokens (`secrets.json`, 0600) in `~/.local/share/navo/`; covers in `~/.cache/navo/covers/`.
 
 `NAVO_HOME` keeps everything in one folder (portable mode): settings in it, the log, Soloist and tokens (`secrets.json` instead of Credential Manager) in its `data` subfolder, the cache in `cache`.
@@ -271,7 +311,7 @@ More on the [website](https://diy0r.github.io/navo/faq.html). Still stuck — [o
 
 ## Privacy
 
-navo talks only to Yandex Music and Spotify servers, plus LRCLIB for Spotify lyrics. The Discord status, if enabled, goes to the Discord app on your computer. No analytics, no servers of its own. Tokens are stored in Windows Credential Manager; signing out (<kbd>L</kbd>) deletes them.
+navo talks only to Yandex Music and Spotify servers, plus LRCLIB for Spotify lyrics. The Discord status, if enabled, goes to the Discord app on your computer. No analytics, no servers of its own. Tokens are stored in Windows Credential Manager, or in a file with 0600 permissions on macOS and Linux; signing out (<kbd>L</kbd>) deletes them.
 
 ## Disclaimer
 

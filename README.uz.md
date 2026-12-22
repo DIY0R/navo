@@ -6,13 +6,13 @@
 
 <h1 align="center">navo</h1>
 
-<p align="center">Yandex Music va Spotify Windows Terminalda. Muqovalar va jonli spektr bilan qoronği neon interfeys.</p>
+<p align="center">Yandex Music va Spotify terminalda — Windows, macOS va Linuxda. Muqovalar va jonli spektr bilan qoronği neon interfeys.</p>
 
 <p align="center">
   <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Reliz" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&label=reliz&labelColor=0b0d12&color=2ef0ff"></a>
   <a href="https://github.com/DIY0R/navo/releases"><img alt="Yuklab olişlar" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&label=yuklab%20oli%C5%9Flar&labelColor=0b0d12&color=5c6272"></a>
   <a href="LICENSE"><img alt="MIT litsenziyasi" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&label=litsenziya&labelColor=0b0d12&color=5c6272"></a>
-  <img alt="Windows 10 va 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
+  <img alt="Windows, macOS va Linux" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-5c6272?style=flat-square&labelColor=0b0d12">
 </p>
 
 <p align="center">
@@ -48,11 +48,15 @@
 - **Muqovalar** — Windows Terminalda pleyer va töliq ekranda Sixel, boşqa terminallarda rangli bloklar, treklar röyxatining har bir qatorida esa kiçik muqova. Qatorlar odatda ikki satrli, <kbd>d</kbd> bilan bir satrli. Urğu rangi muqovadan olinadi.
 - **Spektr** pleyer ostida va sinxron qöşiq matni bilan töliq ekranli «Hozir ijro etilmoqda» rejimi.
 - **Windowsning bir qismi** — media tugmalar, trek nomi va muqovasi bilan ovoz paneli, bildirişlar, Discordda status.
-- **Bitta kiçik exe**, Rustda yozilgan: heç narsa harakatlanmayotganda protsessorning 0,5 % atrofida (0.1 da 5 % atrofida edi). Tokenlar Windows Credential Managerda saqlanadi.
+- **Bitta kiçik fayl**, Rustda yozilgan: heç narsa harakatlanmayotganda protsessorning 0,5 % atrofida (0.1 da 5 % atrofida edi). Tokenlar Windows Credential Managerda saqlanadi.
 
 Interfeys hozirça faqat rus tilida.
 
 ## Örnatiş
+
+navo Windows 10 va 11 da, macOS 11 va undan yangisida (Apple Silicon va Intel) hamda Linuxda işlaydi. Barça fayllar [reliz sahifasida](https://github.com/DIY0R/navo/releases/latest), u yerdagi `SHA256SUMS.txt` esa har bir faylning xeşini saqlaydi.
+
+### Windows
 
 Windows 10 yoki 11 (x64) va [Windows Terminal](https://aka.ms/terminal) 1.22 yoki yangiroği kerak — unda muqovalar haqiqiy rasm sifatida çiziladi.
 
@@ -66,7 +70,41 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 Buyruq sönggi relizdan ZIPni yuklab oladi, uni `SHA256SUMS.txt` bilan soliştiradi va xuddi şu papkaga örnatadi: «Pusk» menyusida yorliq, PATHda `navo` va Windows Terminal profili bilan.
 
-**ZIP.** `navo-0.2.3-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`. Linux uçun — `navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz`.
+**ZIP.** `navo-0.2.3-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`.
+
+### macOS
+
+macOS 11 yoki yangiroği, Apple Silicon yoki Intel. **Bitta buyruq bilan** terminalda:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh
+```
+
+Buyruq sönggi relizni topadi, Macingiz uçun arxivni yuklab oladi, uni `SHA256SUMS.txt` bilan soliştiradi, `navo` ni `~/.local/bin` papkasiga qöyadi va karantin belgisini olib taşlaydi. Bu papka PATHda bölmasa, qöşiş kerak bölgan qatorni körsatadi. `NAVO_INSTALL_DIR=<papka>` boşqa joyga örnatadi.
+
+**Arxiv.** Macingizga mos faylni tanlang: Apple Silicon (M1 va yangiroq) uçun `navo-0.2.3-aarch64-apple-darwin.tar.gz`, Intel uçun `navo-0.2.3-x86_64-apple-darwin.tar.gz`. Uni `shasum -a 256 <fayl>` buyruği bilan `SHA256SUMS.txt` ga soliştiring, arxivdan çiqaring va `navo` ni `~/.local/bin` ga köçiring:
+
+```sh
+tar -xzf navo-0.2.3-aarch64-apple-darwin.tar.gz
+mkdir -p ~/.local/bin && mv navo-0.2.3-aarch64-apple-darwin/navo ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/navo
+```
+
+Oxirgi qator muhim: brauzerda yuklab olingan fayl karantinga tuşadi va Gatekeeper uni işga tuşirişga ruxsat bermaydi, çunki navo faqat ad hoc imzolangan. Örnatiş buyruği buni özi qiladi.
+
+`~/.local/bin` PATHda bölmasa, şu qatorni `~/.zprofile` (zsh, odatiy qobiq) yoki `~/.bash_profile` ga qöşing va terminalning yangi oynasini oçing:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Terminallar: iTerm2, Ghostty, WezTerm va kitty muqovalarni rasm sifatida körsatadi; Terminal.app blokli muqovalar bilan işlaydi.
+
+`navo update` macOSda ham navo ni öz joyida yangilaydi.
+
+### Linux
+
+`navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz` (x64, ALSA). Öşa örnatiş buyruği Linuxda ham işlaydi: u `navo` ni `~/.local/bin` ga qöyadi va yiğindini `sha256sum` bilan tekşiradi.
 
 **Manba koddan** — Rust 1.85 yoki yangiroği kerak:
 
@@ -76,7 +114,7 @@ cd navo
 cargo build --release -p navo   # tayyor fayl: target\release\navo.exe
 ```
 
-Linuxda yiğiş uçun `pkg-config`, `libasound2-dev` va `libssl-dev` kerak.
+Linuxda yiğiş uçun `pkg-config`, `libasound2-dev` va `libssl-dev` kerak. macOSda — Xcode buyruq qatori vositalari (`xcode-select --install`); tayyor fayl — `target/release/navo`.
 
 Interfeysni akkauntsiz sinab köriş: `navo --demo`.
 
@@ -153,7 +191,7 @@ Siçqonça: qatorlar va tablarni (tanlangan qatorni yana bosiş trekni ijro etad
 | `navo doctor` | Terminal, ovoz qurilmasi, tarmoq, akkauntlar va Soloistni tekşiriş |
 | `navo update` | navo ni oxirgi versiyaga yangilaş (`--check` faqat tekşiradi) |
 | `navo logout yandex` / `spotify` | Servis akkauntidan çiqiş va uning tokenlarini öçiriş |
-| `navo terminal-profile install` / `remove` | Windows Terminaldagi «navo» profilini qöşiş yoki olib taşlaş |
+| `navo terminal-profile install` / `remove` | Windows Terminaldagi «navo» profilini qöşiş yoki olib taşlaş (faqat Windows) |
 | `navo --version` | Versiyani körsatiş |
 
 | Özgaruvçi | Nima qiladi |
@@ -217,6 +255,8 @@ redirect_port = 43821      # Redirect URI bilan mos kelişi kerak
 | Muqovalar keşi | `%LOCALAPPDATA%\navo\cache\covers\` |
 | Tokenlar va Soloist kaliti | Windows Credential Manager, `navo` yozuvlari |
 
+macOSda: sozlamalar — `~/Library/Application Support/navo/config.toml`; jurnal, Soloist va tokenlar (`secrets.json`, 0600 huquqlar) — öşa papkada; muqovalar — `~/Library/Caches/navo/covers/`.
+
 Linuxda: sozlamalar — `~/.config/navo/config.toml`; jurnal, Soloist va tokenlar (`secrets.json`, 0600 huquqlar) — `~/.local/share/navo/`; muqovalar — `~/.cache/navo/covers/`.
 
 `NAVO_HOME` özgaruvçisi hammasini bitta papkaga yiğadi (köçma rejim): sozlamalar töğridan-töğri unda, jurnal, Soloist va tokenlar (Credential Manager örniga `secrets.json`) — `data` içki papkasida, keş — `cache` da.
@@ -271,7 +311,7 @@ Qolgani — [saytda](https://diy0r.github.io/navo/uz/faq.html). Javob topmasangi
 
 ## Maxfiylik
 
-navo faqat Yandex Music va Spotify serverlari bilan, Spotify qöşiq matnlari uçun esa LRCLIB bilan boğlanadi. Discorddagi status, agar yoqilgan bölsa, kompyuteringizdagi Discord ilovasiga yuboriladi. Analitika ham, öz serverlari ham yöq. Tokenlar Windows Credential Managerda saqlanadi; akkauntdan çiqiş (<kbd>L</kbd>) ularni öçiradi.
+navo faqat Yandex Music va Spotify serverlari bilan, Spotify qöşiq matnlari uçun esa LRCLIB bilan boğlanadi. Discorddagi status, agar yoqilgan bölsa, kompyuteringizdagi Discord ilovasiga yuboriladi. Analitika ham, öz serverlari ham yöq. Tokenlar Windows Credential Managerda, macOS va Linuxda esa 0600 huquqli faylda saqlanadi; akkauntdan çiqiş (<kbd>L</kbd>) ularni öçiradi.
 
 ## Masʼuliyatdan voz keçiş
 
