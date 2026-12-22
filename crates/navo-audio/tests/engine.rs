@@ -16,9 +16,36 @@ fn fixture(name: &str) -> Vec<u8> {
     std::fs::read(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
+/// A 16-bit mono 44.1 kHz WAV with a 440 Hz sine at half scale.
+fn sine_wav(secs: u32) -> Vec<u8> {
+    let rate = 44_100u32;
+    let n = rate * secs;
+    let mut v = Vec::with_capacity(44 + 2 * n as usize);
+    v.extend_from_slice(b"RIFF");
+    v.extend_from_slice(&(36 + 2 * n).to_le_bytes());
+    v.extend_from_slice(b"WAVEfmt ");
+    v.extend_from_slice(&16u32.to_le_bytes());
+    v.extend_from_slice(&1u16.to_le_bytes()); // PCM
+    v.extend_from_slice(&1u16.to_le_bytes()); // mono
+    v.extend_from_slice(&rate.to_le_bytes());
+    v.extend_from_slice(&(rate * 2).to_le_bytes());
+    v.extend_from_slice(&2u16.to_le_bytes());
+    v.extend_from_slice(&16u16.to_le_bytes());
+    v.extend_from_slice(b"data");
+    v.extend_from_slice(&(2 * n).to_le_bytes());
+    for i in 0..n {
+        let x = 0.5 * (std::f32::consts::TAU * 440.0 * i as f32 / rate as f32).sin();
+        v.extend_from_slice(&((x * i16::MAX as f32) as i16).to_le_bytes());
+    }
+    v
+}
+
 /// A stream source fed in small chunks from another thread, like a download.
 fn source(name: &str, ext: &str) -> PlaybackSource {
-    let data = fixture(name);
+    source_bytes(fixture(name), ext)
+}
+
+fn source_bytes(data: Vec<u8>, ext: &str) -> PlaybackSource {
     let (w, r) = progressive(Some(data.len() as u64));
     std::thread::spawn(move || {
         for chunk in data.chunks(2048) {
@@ -212,7 +239,9 @@ fn garbage_reports_error() {
 fn spectrum_peaks_at_440() {
     let (_rt, e) = engine();
     let mut rx = e.subscribe();
-    e.load(source("sine.wav", "wav"), None, true);
+    // Longer than the 1 s fixtures: on a slow runner (the macOS CI VM) the
+    // sleeps below overshoot, and a 1 s track could end before the last read.
+    e.load(source_bytes(sine_wav(4), "wav"), None, true);
     assert!(
         wait_event(&mut rx, Duration::from_secs(5), |ev| *ev
             == PlayerEvent::StateChanged(PlayState::Playing))
