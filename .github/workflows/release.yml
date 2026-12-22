@@ -17,6 +17,11 @@ on:
         description: "Dry run: build this ref, upload the packages as artifacts, don't publish"
         type: boolean
         default: false
+      macos_runner:
+        description: "Runner for the macOS job (macos-latest is arm64; the Intel one when arm64 capacity is short)"
+        type: choice
+        options: [macos-latest, macos-15-intel, macos-14]
+        default: macos-latest
 
 permissions:
   contents: write
@@ -133,7 +138,7 @@ jobs:
   macos:
     name: macOS (Apple Silicon, Intel)
     needs: prepare
-    runs-on: macos-latest
+    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -165,13 +170,20 @@ jobs:
             otool -l "target/$t/release/navo" | grep -A4 LC_BUILD_VERSION | grep -q 'minos 11.0' \
               || { echo "::error::$t: minos is not 11.0"; exit 1; }
           done
-          target/aarch64-apple-darwin/release/navo --version
-          if arch -x86_64 /usr/bin/true 2>/dev/null; then
-            echo "Rosetta is available: running the Intel binary"
-            arch -x86_64 target/x86_64-apple-darwin/release/navo --version
-          else
-            echo "No Rosetta on this runner: the Intel binary was checked with lipo and otool only"
-          fi
+          # the native binary runs; on an arm64 runner the Intel one runs under Rosetta when present
+          case "$(uname -m)" in
+            arm64)
+              target/aarch64-apple-darwin/release/navo --version
+              if arch -x86_64 /usr/bin/true 2>/dev/null; then
+                echo "Rosetta is available: running the Intel binary"
+                arch -x86_64 target/x86_64-apple-darwin/release/navo --version
+              else
+                echo "No Rosetta on this runner: the Intel binary was checked with lipo and otool only"
+              fi ;;
+            x86_64)
+              target/x86_64-apple-darwin/release/navo --version
+              echo "Intel runner: the Apple Silicon binary was checked with lipo and otool only" ;;
+          esac
       - name: Package
         run: |
           tools/package-unix.sh aarch64-apple-darwin "$VERSION"
