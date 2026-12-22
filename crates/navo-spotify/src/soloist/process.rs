@@ -21,6 +21,64 @@ pub fn exe_name() -> &'static str {
     if cfg!(windows) { "soloist.exe" } else { "soloist" }
 }
 
+/// Spotify's archive for this OS and CPU, `None` when Spotify ships none
+/// (Intel Macs, Windows on ARM).
+pub fn download_asset() -> Option<&'static str> {
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("windows", "x86_64") => Some("soloist_release_windows_x86_64.zip"),
+        ("macos", "aarch64") => Some("soloist_release_osx_arm64.tar.gz"),
+        ("linux", "x86_64") => Some("soloist_release_x86_64.tar.gz"),
+        ("linux", "aarch64") => Some("soloist_release_arm64.tar.gz"),
+        ("linux", "arm") => Some("soloist_release_arm32.tar.gz"),
+        _ => None,
+    }
+}
+
+/// Why Soloist cannot work here at all, if so (user-facing, Russian).
+pub fn platform_note() -> Option<&'static str> {
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("macos", "x86_64") => Some(
+            "Spotify не выпускает Soloist для Mac на Intel — остаётся режим пульта (engine = \"connect\")",
+        ),
+        ("windows", "aarch64") => Some(
+            "Spotify не выпускает Soloist для Windows на ARM — остаётся режим пульта (engine = \"connect\")",
+        ),
+        _ => None,
+    }
+}
+
+/// Make a downloaded binary runnable: the executable bit (archives unpacked
+/// by a browser lose it) and, on macOS, the quarantine attribute that would
+/// make Gatekeeper kill the unsigned binary at start. Errors are ignored:
+/// `spawn` reports the real problem.
+#[cfg(unix)]
+pub fn prepare_executable(exe: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    if let Ok(meta) = std::fs::metadata(exe) {
+        let mode = meta.permissions().mode();
+        if mode & 0o111 == 0 {
+            let _ = std::fs::set_permissions(exe, std::fs::Permissions::from_mode(mode | 0o755));
+            tracing::info!(path = %exe.display(), "soloist: set the executable bit");
+        }
+    }
+    if cfg!(target_os = "macos") {
+        let out = std::process::Command::new("xattr")
+            .arg("-d")
+            .arg("com.apple.quarantine")
+            .arg(exe)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        if out.is_ok_and(|s| s.success()) {
+            tracing::info!(path = %exe.display(), "soloist: removed com.apple.quarantine");
+        }
+    }
+}
+
+#[cfg(not(unix))]
+pub fn prepare_executable(_exe: &Path) {}
+
 /// Configured path (file or folder), else `<navo data>/spotify/soloist/soloist(.exe)`.
 pub fn locate(configured: Option<&Path>, default_dir: &Path) -> (PathBuf, bool) {
     let candidate = match configured {
@@ -119,6 +177,7 @@ pub fn spawn(plan: &SpawnPlan<'_>) -> Result<Spawned> {
     for stale in ["ws.port", "ws.addr"] {
         let _ = std::fs::remove_file(plan.data_dir.join(stale));
     }
+    prepare_executable(plan.exe);
     let mut cmd = base_command(plan.exe);
     cmd.arg("-n").arg(plan.device_name).arg("-k").arg(plan.key);
     cmd.arg("-D").arg(plan.data_dir).arg("-C").arg(plan.cache_dir).arg("-z").arg("1024");
@@ -154,8 +213,12 @@ fn spawn_error(exe: &Path, e: std::io::Error) -> Error {
         std::io::ErrorKind::PermissionDenied => {
             Error::NeedsSetup(format!("нет прав на запуск {}", exe.display()))
         }
-        _ if e.raw_os_error() == Some(193) || e.raw_os_error() == Some(8) => {
-            Error::NeedsSetup("эта сборка Soloist не для вашей системы — скачайте Windows x86_64".into())
+        // 193 = ERROR_BAD_EXE_FORMAT, 8 = ENOEXEC, 86 = EBADARCH (macOS "Bad CPU type")
+        _ if matches!(e.raw_os_error(), Some(193) | Some(8) | Some(86)) => {
+            Error::NeedsSetup(match download_asset() {
+                Some(asset) => format!("эта сборка Soloist не для вашей системы — скачайте {asset}"),
+                None => platform_note().unwrap_or("эта сборка Soloist не для вашей системы").to_string(),
+            })
         }
         _ => Error::Playback(format!("не удалось запустить Soloist: {e}")),
     }
@@ -215,6 +278,13 @@ pub fn exit_error(code: Option<i32>, log: &LogInfo) -> Error {
     }
     Error::Playback(match code {
         Some(c) => format!("Soloist завершился с кодом {c}"),
+        // killed by a signal: on macOS that is what Gatekeeper does to a
+        // quarantined binary it does not trust
+        None if cfg!(target_os = "macos") => {
+            "Soloist был остановлен системой — разрешите его запуск в Системных настройках → \
+             Конфиденциальность и безопасность, или снимите карантин: xattr -d com.apple.quarantine <путь к soloist>"
+                .into()
+        }
         None => "Soloist завершился".into(),
     })
 }
@@ -273,6 +343,33 @@ mod tests {
             matches!(exit_error(Some(10), &LogInfo::default()), Error::NeedsSetup(m) if m.contains("90"))
         );
         assert!(matches!(exit_error(Some(3), &LogInfo::default()), Error::Playback(_)));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn prepare_sets_the_executable_bit() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("navo-sol-prep-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join(exe_name());
+        std::fs::write(&exe, b"#!/bin/sh\n").unwrap();
+        std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o644)).unwrap();
+        prepare_executable(&exe);
+        assert_eq!(std::fs::metadata(&exe).unwrap().permissions().mode() & 0o111, 0o111);
+        // a second call is a no-op, a missing file is not an error
+        prepare_executable(&exe);
+        prepare_executable(&dir.join("missing"));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn platform_facts_are_consistent() {
+        // exactly one of "there is an archive" / "there is a reason there is none" holds on the
+        // platforms navo ships for
+        if matches!(std::env::consts::OS, "windows" | "macos" | "linux") {
+            assert!(download_asset().is_some() || platform_note().is_some());
+        }
+        assert!(matches!(exit_error(None, &LogInfo::default()), Error::Playback(_)));
     }
 
     #[test]

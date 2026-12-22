@@ -282,12 +282,16 @@ impl Provider for SpotifyProvider {
             },
             SetupField {
                 key: "soloist_path".into(),
-                label: "Путь к soloist.exe".into(),
-                help: format!(
-                    "Скачайте Soloist: {}. Пусто — искать {}",
-                    soloist::process::DOWNLOAD_PAGE,
-                    exe.display()
-                ),
+                label: format!("Путь к {}", soloist::process::exe_name()),
+                help: match soloist::process::platform_note() {
+                    Some(note) => note.to_string(),
+                    None => format!(
+                        "Скачайте Soloist ({}): {}. Пусто — искать {}",
+                        soloist::process::download_asset().unwrap_or("архив для вашей системы"),
+                        soloist::process::DOWNLOAD_PAGE,
+                        exe.display()
+                    ),
+                },
                 secret: false,
                 optional: true,
                 current: configured_path.map(|p| p.display().to_string()),

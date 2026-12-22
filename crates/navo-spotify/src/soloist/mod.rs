@@ -180,9 +180,13 @@ impl SoloistManager {
         let s = self.settings();
         let (exe, exists) = self.exe();
         if !exists {
+            if let Some(note) = process::platform_note() {
+                return Err(Error::NeedsSetup(note.into()));
+            }
             return Err(Error::NeedsSetup(format!(
-                "скачайте Spotify Soloist ({}) и положите soloist.exe в {} или укажите путь в настройках",
+                "скачайте Spotify Soloist ({}) и положите {} в {} или укажите путь в настройках",
                 process::DOWNLOAD_PAGE,
+                process::exe_name(),
                 s.default_dir.display()
             )));
         }
