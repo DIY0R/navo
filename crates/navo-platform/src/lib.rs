@@ -1,22 +1,36 @@
 //! OS integration for navo, implementing [`navo_core::PlatformHooks`]:
 //!
-//! * Windows SMTC – media keys, volume flyout, lock screen ([`smtc`]);
-//! * toast notifications on track change (Windows, debounced);
+//! * media keys and "now playing": Windows SMTC (media keys, volume flyout,
+//!   lock screen), macOS `MPNowPlayingInfoCenter` / `MPRemoteCommandCenter`
+//!   (media keys, Control Center, AirPods) — both via souvlaki ([`smtc`]);
+//! * notifications on track change (Windows toasts, macOS `osascript`),
+//!   debounced;
 //! * Discord Rich Presence (all platforms; needs an application id).
 //!
-//! Every hook call only sends a message to a background worker thread.
+//! Every hook call only sends a message to a background worker thread. On
+//! macOS the process's main thread must run an AppKit loop for the media
+//! keys to arrive: see [`run_on_main_thread`].
 
 mod activity;
 mod debounce;
 mod discord;
 mod keys;
-#[cfg(windows)]
+mod mainloop;
+#[cfg(target_os = "macos")]
+mod notify_mac;
+#[cfg(any(windows, target_os = "macos"))]
 mod smtc;
 #[cfg(windows)]
 mod toast;
 mod util;
 
 pub use keys::{Control, SEEK_STEP_SECS, map_control};
+pub use mainloop::run_on_main_thread;
+
+/// Does this OS have media keys / now-playing integration?
+pub const HAS_MEDIA_KEYS: bool = cfg!(any(windows, target_os = "macos"));
+/// Does this OS have track-change notifications?
+pub const HAS_NOTIFICATIONS: bool = cfg!(any(windows, target_os = "macos"));
 
 use debounce::Debouncer;
 use navo_core::config::IntegrationsConfig;
@@ -58,8 +72,8 @@ pub fn create(cfg: &IntegrationsConfig, app: AppIdentity) -> Arc<dyn PlatformHoo
         .then(|| cfg.discord_app_id.clone().or(BUILTIN_DISCORD_APP_ID.map(str::to_string)))
         .flatten()
         .filter(|id| !id.trim().is_empty());
-    let toasts = cfg.notifications && cfg!(windows);
-    let media_keys = cfg.media_keys && cfg!(windows);
+    let toasts = cfg.notifications && HAS_NOTIFICATIONS;
+    let media_keys = cfg.media_keys && HAS_MEDIA_KEYS;
     if discord_id.is_none() && !toasts && !media_keys {
         tracing::debug!("no platform integrations enabled");
         return Arc::new(NoPlatform);
@@ -135,9 +149,10 @@ impl Drop for Platform {
 
 struct Worker {
     discord: Option<discord::Discord>,
+    /// Notifications on: the AUMID on Windows, "osascript" on macOS.
     toasts: Option<&'static str>,
     toast_queue: Debouncer<(Box<Track>, Option<PathBuf>)>,
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     smtc: Option<Sender<smtc::SmtcMsg>>,
 }
 
@@ -151,20 +166,25 @@ impl Worker {
     ) -> Self {
         #[cfg(windows)]
         let toast_aumid = toasts.then(|| toast::resolve_aumid(app.name, app.aumid));
-        #[cfg(not(windows))]
+        #[cfg(target_os = "macos")]
+        let toast_aumid = {
+            let _ = app.aumid;
+            toasts.then_some("osascript")
+        };
+        #[cfg(not(any(windows, target_os = "macos")))]
         let toast_aumid = {
             let _ = (toasts, app.aumid);
             None
         };
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "macos"))]
         let smtc = if media_keys { smtc::spawn(app.name, keys) } else { None };
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "macos")))]
         let _ = (media_keys, keys);
         Self {
             discord: discord_id.map(discord::Discord::new),
             toasts: toast_aumid,
             toast_queue: Debouncer::new(TOAST_QUIET),
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "macos"))]
             smtc,
         }
     }
@@ -192,7 +212,7 @@ impl Worker {
         if let Some(d) = self.discord.as_mut() {
             d.shutdown();
         }
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "macos"))]
         if let Some(s) = self.smtc.take() {
             let _ = s.send(smtc::SmtcMsg::Shutdown);
         }
@@ -205,7 +225,7 @@ impl Worker {
         if let Some(d) = self.discord.as_mut() {
             d.set(activity::build(&np, util::unix_now()));
         }
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "macos"))]
         if let Some(s) = &self.smtc {
             let _ = s.send(smtc::SmtcMsg::Update(Box::new(np)));
         }
@@ -217,7 +237,12 @@ impl Worker {
             if let Some(aumid) = self.toasts {
                 toast::show(aumid, &track, cover.as_deref());
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "macos")]
+            if self.toasts.is_some() {
+                let _ = cover;
+                notify_mac::show(&track);
+            }
+            #[cfg(not(any(windows, target_os = "macos")))]
             let _ = (track, cover);
         }
         if let Some(d) = self.discord.as_mut() {
@@ -269,5 +294,64 @@ mod tests {
         assert!(p.poll_keys().is_empty());
         p.shutdown();
         assert!(t.elapsed() < Duration::from_secs(2));
+    }
+
+    /// macOS: the real backends start, take a track, a state change and a
+    /// track-change notification, and shut down — without panicking and
+    /// without an AppKit loop (the CI runner has none).
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_hooks_start_update_and_stop() {
+        use navo_core::{AlbumRef, ArtistRef, ProviderKind};
+        let cfg = IntegrationsConfig {
+            media_keys: true,
+            discord: false,
+            discord_app_id: None,
+            notifications: true,
+        };
+        let p = create(&cfg, AppIdentity::default());
+        let track = Track {
+            provider: ProviderKind::Yandex,
+            id: "t1".into(),
+            title: "Песня".into(),
+            version: None,
+            artists: vec![ArtistRef { id: "a1".into(), name: "Артист".into() }],
+            album: Some(AlbumRef { id: "al1".into(), title: "Альбом".into() }),
+            duration_ms: 180_000,
+            cover_url: None,
+            explicit: false,
+            available: true,
+            liked: None,
+            has_lyrics: false,
+            has_synced_lyrics: false,
+            extra: None,
+        };
+        let now = NowPlaying {
+            track: Some(track.clone()),
+            state: PlayState::Playing,
+            position: Duration::from_secs(12),
+            cover_path: None,
+        };
+        p.update(&now);
+        p.track_changed(&track, None);
+        p.update(&NowPlaying { state: PlayState::Paused, ..now.clone() });
+        // let the debounced notification fire (osascript) and the controls settle
+        std::thread::sleep(Duration::from_millis(2200));
+        assert!(p.poll_keys().is_empty());
+        p.update(&NowPlaying {
+            track: None,
+            state: PlayState::Stopped,
+            position: Duration::ZERO,
+            cover_path: None,
+        });
+        let t = Instant::now();
+        p.shutdown();
+        assert!(t.elapsed() < Duration::from_secs(2));
+    }
+
+    #[test]
+    fn main_thread_helper_returns_the_result() {
+        // without an app loop the closure runs inline on every OS
+        assert_eq!(run_on_main_thread(false, || 42), 42);
     }
 }

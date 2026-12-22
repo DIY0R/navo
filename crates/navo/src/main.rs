@@ -200,10 +200,22 @@ fn load_config() -> Config {
     }
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
+fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
+    // The TUI with media keys on: on macOS the main thread must run the
+    // AppKit loop for the media keys (see navo-platform), so the config is
+    // read first and everything else moves to a second thread. Elsewhere, and
+    // for every subcommand, this runs inline.
+    let tui = cli.command.is_none() && !cli.demo;
+    let config = tui.then(load_config);
+    let want_app_loop = config.as_ref().is_some_and(|c| c.integrations.media_keys);
+    navo_platform::run_on_main_thread(want_app_loop, move || {
+        let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
+        rt.block_on(async_main(cli, config))
+    })
+}
 
+async fn async_main(cli: Cli, config: Option<Config>) -> anyhow::Result<()> {
     match cli.command {
         Some(Command::Screenshot { scene, width, height, out, theme, density }) => {
             let w = width.clamp(20, 400);
@@ -242,6 +254,14 @@ async fn main() -> anyhow::Result<()> {
             return Ok(());
         }
         Some(Command::TerminalProfile { action }) => {
+            if cfg!(target_os = "macos") {
+                println!(
+                    "navo: профиль нужен только для Windows Terminal. На macOS просто запускайте navo \
+                     из iTerm2, Ghostty, kitty или WezTerm — они показывают обложки; Terminal.app тоже \
+                     подойдёт, но без картинок."
+                );
+                return Ok(());
+            }
             match action {
                 ProfileAction::Install => println!("{}", wt::install_profile()?.display()),
                 ProfileAction::Remove => wt::remove_profile()?,
@@ -263,7 +283,7 @@ async fn main() -> anyhow::Result<()> {
     let ctx = if cli.demo {
         navo_tui::demo_context()
     } else {
-        let config = load_config();
+        let config = config.unwrap_or_else(load_config);
         match build_real_context(&config) {
             Ok(ctx) => ctx,
             Err(e) => {

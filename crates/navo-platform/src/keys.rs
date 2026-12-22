@@ -8,7 +8,7 @@ use std::time::Duration;
 /// Step for "seek forward/backward" buttons without an explicit offset.
 pub const SEEK_STEP_SECS: i64 = 10;
 /// Keep at most this many unread key presses.
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 const MAX_QUEUED: usize = 64;
 
 /// OS-neutral media-control event (mirrors souvlaki's `MediaControlEvent`).
@@ -54,8 +54,8 @@ pub fn map_control(c: Control) -> Option<MediaKey> {
 #[derive(Clone, Default)]
 pub struct KeyQueue(Arc<Mutex<VecDeque<MediaKey>>>);
 
-// Only the Windows SMTC backend pushes keys.
-#[cfg_attr(not(windows), allow(dead_code))]
+// Only the Windows / macOS souvlaki backend pushes keys.
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 impl KeyQueue {
     pub fn push(&self, key: MediaKey) {
         let mut q = self.0.lock().unwrap_or_else(|e| e.into_inner());

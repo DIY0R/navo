@@ -17,3 +17,9 @@ tracing = "0.1.44"
 souvlaki = "0.9.3"
 tauri-winrt-notification = "0.8.1"
 windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader", "Win32_Graphics_Gdi"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSApplication", "NSResponder", "NSRunningApplication"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["CFRunLoop", "CFDate", "CFString"] }
+souvlaki = "0.9.3"

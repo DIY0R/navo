@@ -1,6 +1,12 @@
-//! Windows System Media Transport Controls (media keys, volume flyout, lock
-//! screen) via souvlaki. SMTC needs an HWND, so a hidden window is created on
-//! a dedicated thread that also pumps its messages.
+//! OS media controls via souvlaki, on a dedicated thread.
+//!
+//! * Windows: System Media Transport Controls (media keys, volume flyout,
+//!   lock screen). SMTC needs an HWND, so the thread creates a hidden window
+//!   and pumps its messages.
+//! * macOS: `MPNowPlayingInfoCenter` + `MPRemoteCommandCenter` (media keys,
+//!   Control Center, AirPods, the Touch Bar). No window; the commands arrive
+//!   through the AppKit run loop that [`crate::run_on_main_thread`] keeps on
+//!   the main thread.
 
 use crate::keys::{Control, KeyQueue};
 use crate::util::smtc_cover_url;
@@ -36,6 +42,7 @@ fn to_control(e: MediaControlEvent) -> Control {
 pub fn spawn(display_name: &'static str, keys: KeyQueue) -> Option<Sender<SmtcMsg>> {
     let (tx, rx) = mpsc::channel::<SmtcMsg>();
     let res = std::thread::Builder::new().name("navo-smtc".into()).spawn(move || {
+        #[cfg(windows)]
         let window = match window::HiddenWindow::new() {
             Some(w) => w,
             None => {
@@ -43,7 +50,11 @@ pub fn spawn(display_name: &'static str, keys: KeyQueue) -> Option<Sender<SmtcMs
                 return;
             }
         };
-        let config = PlatformConfig { display_name, dbus_name: "navo", hwnd: Some(window.hwnd()) };
+        #[cfg(windows)]
+        let hwnd = Some(window.hwnd());
+        #[cfg(not(windows))]
+        let hwnd = None;
+        let config = PlatformConfig { display_name, dbus_name: "navo", hwnd };
         let mut controls = match MediaControls::new(config) {
             Ok(c) => c,
             Err(e) => {
@@ -55,18 +66,24 @@ pub fn spawn(display_name: &'static str, keys: KeyQueue) -> Option<Sender<SmtcMs
             tracing::warn!("SMTC attach failed: {e:?}");
             return;
         }
-        tracing::info!("SMTC media controls ready");
+        tracing::info!("OS media controls ready");
         let mut last_meta: Option<(String, Option<std::path::PathBuf>)> = None;
         loop {
+            // Windows: the hidden window's messages must be pumped between waits.
+            // macOS: nothing to pump here, the main thread runs the loop.
+            #[cfg(windows)]
             window::pump();
-            match rx.recv_timeout(Duration::from_millis(30)) {
+            let wait = if cfg!(windows) { Duration::from_millis(30) } else { Duration::from_secs(5) };
+            match rx.recv_timeout(wait) {
                 Ok(SmtcMsg::Update(np)) => apply(&mut controls, &np, &mut last_meta),
                 Ok(SmtcMsg::Shutdown) | Err(RecvTimeoutError::Disconnected) => break,
                 Err(RecvTimeoutError::Timeout) => {}
             }
         }
         let _ = controls.set_playback(MediaPlayback::Stopped);
+        let _ = controls.detach();
         drop(controls);
+        #[cfg(windows)]
         drop(window);
     });
     match res {
@@ -118,6 +135,7 @@ fn apply(
     }
 }
 
+#[cfg(windows)]
 mod window {
     use std::ffi::c_void;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
