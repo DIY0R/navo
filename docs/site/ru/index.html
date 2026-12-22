@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>navo — музыка в терминале</title>
-<meta name="description" content="Терминальный плеер для Windows Terminal: Яндекс Музыка и Spotify, обложки в терминале, синхронные тексты, медиаклавиши.">
+<meta name="description" content="Терминальный плеер для Windows, macOS и Linux: Яндекс Музыка и Spotify, обложки в терминале, синхронные тексты, медиаклавиши.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07070d">
 <meta property="og:title" content="navo — музыка в терминале">
-<meta property="og:description" content="Терминальный плеер для Windows Terminal: Яндекс Музыка и Spotify, обложки в терминале, синхронные тексты, медиаклавиши.">
+<meta property="og:description" content="Терминальный плеер для Windows, macOS и Linux: Яндекс Музыка и Spotify, обложки в терминале, синхронные тексты, медиаклавиши.">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:image" content="https://diy0r.github.io/navo/assets/og.png">
 <meta property="og:image:width" content="1280">
@@ -42,12 +42,12 @@
 <section class="hero wrap">
   <span class="kick rise">v0.2.3 · neon</span>
   <h1 class="rise">Музыка в терминале. <span>Яндекс Музыка и&nbsp;Spotify в&nbsp;одном окне.</span></h1>
-  <p class="rise" style="animation-delay:60ms">Плеер для Windows Terminal с тёмным неоновым интерфейсом: обложки прямо в терминале, живой спектр, синхронные тексты, медиаклавиши. Один небольшой exe на Rust.</p>
+  <p class="rise" style="animation-delay:60ms">Терминальный плеер для Windows, macOS и Linux с тёмным неоновым интерфейсом: обложки прямо в терминале, живой спектр, синхронные тексты, медиаклавиши. Один небольшой файл на Rust.</p>
   <div class="acts rise" style="animation-delay:120ms">
-    <a class="btn lg p" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Скачать для Windows</a>
+    <a class="btn lg p" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Скачать</a>
     <a class="btn lg q" href="install.html">Руководство</a>
   </div>
-  <p class="meta rise" style="animation-delay:120ms">Windows 10 и 11, x64 · интерфейс на&nbsp;русском · открытый&nbsp;код, MIT</p>
+  <p class="meta rise" style="animation-delay:120ms">Windows 10 и 11 · macOS 11+ · Linux · интерфейс на&nbsp;русском · открытый&nbsp;код, MIT</p>
 </section>
 
 <figure class="term rise" style="animation-delay:180ms">
@@ -90,16 +90,21 @@
       <div class="seg" data-seg role="tablist" aria-label="Способ установки">
         <span class="selbox" aria-hidden="true"></span>
         <button type="button" role="tab" id="t-ps" aria-controls="p-ps" aria-selected="true">PowerShell</button>
+        <button type="button" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="false">macOS</button>
         <button type="button" role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Установщик</button>
         <button type="button" role="tab" id="t-zip" aria-controls="p-zip" aria-selected="false">ZIP</button>
         <button type="button" role="tab" id="t-src" aria-controls="p-src" aria-selected="false">Сборка</button>
       </div>
-      <span class="f">Windows 10 и 11, x64</span>
+      <span class="f">Windows · macOS · Linux</span>
     </div>
     <div class="body">
       <div id="p-ps" role="tabpanel" aria-labelledby="t-ps">
         <div class="code"><pre><code>irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex</code></pre></div>
-        <p>Скачивает и устанавливает последний релиз. Потом откройте новое окно терминала и наберите <code>navo</code>.</p>
+        <p>Windows: скачивает и устанавливает последний релиз. Потом откройте новое окно терминала и наберите <code>navo</code>.</p>
+      </div>
+      <div id="p-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
+        <div class="code"><pre><code>curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh</code></pre></div>
+        <p>macOS 11 или новее, Apple Silicon или Intel; и Linux. Кладёт <code>navo</code> в <code>~/.local/bin</code>, сверяет <code>SHA256SUMS.txt</code> и снимает карантин. <a href="install.html#macos">Подробнее</a></p>
       </div>
       <div id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
         <div class="code"><pre><code>navo-setup-0.2.3-x64.exe</code></pre></div>
@@ -108,13 +113,13 @@
       </div>
       <div id="p-zip" role="tabpanel" aria-labelledby="t-zip" hidden>
         <div class="code"><pre><code>navo-0.2.3-x86_64-pc-windows-msvc.zip</code></pre></div>
-        <p>Распакуйте куда угодно и запустите <code>navo.exe</code> из Windows Terminal. Ничего не устанавливается. Рядом в релизе лежат архив для Linux и <code>SHA256SUMS.txt</code>.</p>
+        <p>Распакуйте куда угодно и запустите <code>navo.exe</code> из Windows Terminal. Ничего не устанавливается. Рядом в релизе лежат архивы для macOS (Apple Silicon и Intel) и Linux и <code>SHA256SUMS.txt</code>.</p>
       </div>
       <div id="p-src" role="tabpanel" aria-labelledby="t-src" hidden>
         <div class="code"><pre><code>git clone https://github.com/DIY0R/navo
 cd navo
 cargo build --release -p navo</code></pre></div>
-        <p>Нужен Rust 1.85 или новее. Готовый файл — <code>target\release\navo.exe</code>. <a href="install.html#source">Подробнее</a></p>
+        <p>Нужен Rust 1.85 или новее. Готовый файл — <code>target\release\navo.exe</code>, на macOS и Linux — <code>target/release/navo</code>. <a href="install.html#source">Подробнее</a></p>
       </div>
     </div>
   </div>
@@ -125,7 +130,7 @@ cargo build --release -p navo</code></pre></div>
   <div>
     <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">Неофициальный клиент, не связан с Яндексом и Spotify. Для личного использования, с вашими собственными подписками. MIT, © 2026 DIY0R.</p>
-    <p class="sys">navo v0.2.3 · windows x64 · rust · <b>ok</b></p>
+    <p class="sys">navo v0.2.3 · windows · macos · linux · rust · <b>ok</b></p>
   </div>
   <div><h4>Руководство</h4><ul><li><a href="install.html">Установка</a></li><li><a href="yandex.html">Яндекс Музыка</a></li><li><a href="spotify.html">Spotify</a></li><li><a href="keys.html">Клавиши</a></li></ul></div>
   <div><h4>Проект</h4><ul><li><a href="https://github.com/DIY0R/navo">GitHub</a></li><li><a href="https://github.com/DIY0R/navo/releases">Релизы</a></li><li><a href="https://github.com/DIY0R/navo/issues">Сообщить о проблеме</a></li><li><a href="https://github.com/DIY0R/navo/blob/main/LICENSE">Лицензия MIT</a></li></ul></div>

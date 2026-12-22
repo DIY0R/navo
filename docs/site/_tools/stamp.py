@@ -169,7 +169,7 @@ def footer(lang: str) -> str:
   <div>
     <a class="brand" href="index.html"><img src="{root}assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">{s['legal']}</p>
-    <p class="sys">navo v{VERSION} · windows x64 · rust · <b>ok</b></p>
+    <p class="sys">navo v{VERSION} · windows · macos · linux · rust · <b>ok</b></p>
   </div>
   <div><h4>{s['guide']}</h4><ul>{guide}</ul></div>
   <div><h4>{s['project']}</h4><ul><li><a href="{REPO}">GitHub</a></li><li><a href="{REPO}/releases">{s['releases']}</a></li><li><a href="{REPO}/issues">{s['issue']}</a></li><li><a href="{REPO}/blob/main/LICENSE">{s['license']}</a></li></ul></div>

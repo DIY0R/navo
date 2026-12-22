@@ -4,7 +4,10 @@
 //! The archive must match the release's `SHA256SUMS.txt`, and the new binary
 //! must answer `--version` with the expected version before it replaces the
 //! old one. Windows can't overwrite a running `.exe` but can rename it: the
-//! old one becomes `navo.old.exe` and is deleted on a later start.
+//! old one becomes `navo.old.exe` and is deleted on a later start. On Linux
+//! and macOS the new file is written next to the old one and renamed over it:
+//! macOS caches code signatures per inode, so the old binary is never written
+//! into (that would kill a running navo).
 
 use anyhow::{Context, bail};
 use serde::Deserialize;
@@ -93,12 +96,22 @@ pub async fn latest(http: &reqwest::Client) -> anyhow::Result<Release> {
 }
 
 /// This platform's archive in the release of `v`.
-fn archive_name(v: Version) -> String {
-    if cfg!(windows) {
-        format!("navo-{v}-x86_64-pc-windows-msvc.zip")
-    } else {
-        format!("navo-{v}-x86_64-unknown-linux-gnu.tar.gz")
-    }
+fn archive_name(v: Version) -> anyhow::Result<String> {
+    archive_name_for(v, std::env::consts::OS, std::env::consts::ARCH)
+}
+
+/// The release archive for `os`/`arch` as `std::env::consts` names them.
+/// Windows and Linux ship x86_64 only; macOS ships Apple Silicon and Intel.
+fn archive_name_for(v: Version, os: &str, arch: &str) -> anyhow::Result<String> {
+    let target = match (os, arch) {
+        ("windows", "x86_64") => "x86_64-pc-windows-msvc",
+        ("linux", "x86_64") => "x86_64-unknown-linux-gnu",
+        ("macos", "aarch64") => "aarch64-apple-darwin",
+        ("macos", "x86_64") => "x86_64-apple-darwin",
+        _ => bail!("готовых сборок для {os} на {arch} нет, соберите navo из исходников"),
+    };
+    let ext = if os == "windows" { "zip" } else { "tar.gz" };
+    Ok(format!("navo-{v}-{target}.{ext}"))
 }
 
 /// The hash `SHA256SUMS.txt` lists for `name` (lowercase hex).
@@ -241,6 +254,7 @@ fn swap(exe: &Path, new: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// `rename` only: never write into the old file (see the module docs).
 #[cfg(not(windows))]
 fn swap(exe: &Path, new: &Path) -> anyhow::Result<()> {
     std::fs::rename(new, exe).context("не удалось заменить navo")
@@ -305,11 +319,8 @@ pub async fn run(check_only: bool, force: bool) -> anyhow::Result<()> {
         println!("  Обновить: navo update");
         return Ok(());
     }
-    if std::env::consts::ARCH != "x86_64" {
-        bail!("готовые сборки есть только для x86_64, соберите navo из исходников");
-    }
+    let name = archive_name(rel.version)?;
     let exe = target_exe()?;
-    let name = archive_name(rel.version);
     let asset = rel.asset(&name)?;
     let sums = http
         .get(&rel.asset("SHA256SUMS.txt")?.browser_download_url)
@@ -389,6 +400,22 @@ mod tests {
         assert!(Version(1, 0, 0) > Version(0, 99, 99));
         assert_eq!(Version(0, 2, 3).to_string(), "0.2.3");
         let _ = Version::current();
+    }
+
+    #[test]
+    fn archive_names() {
+        let v = Version(0, 3, 0);
+        let name = |os, arch| archive_name_for(v, os, arch).map_err(|e| e.to_string());
+        assert_eq!(name("windows", "x86_64").as_deref(), Ok("navo-0.3.0-x86_64-pc-windows-msvc.zip"));
+        assert_eq!(name("linux", "x86_64").as_deref(), Ok("navo-0.3.0-x86_64-unknown-linux-gnu.tar.gz"));
+        assert_eq!(name("macos", "aarch64").as_deref(), Ok("navo-0.3.0-aarch64-apple-darwin.tar.gz"));
+        assert_eq!(name("macos", "x86_64").as_deref(), Ok("navo-0.3.0-x86_64-apple-darwin.tar.gz"));
+        assert!(name("linux", "aarch64").is_err());
+        assert!(name("windows", "aarch64").is_err());
+        assert!(name("freebsd", "x86_64").is_err());
+        // every platform CI runs on has a build
+        #[cfg(any(all(any(windows, target_os = "linux"), target_arch = "x86_64"), target_os = "macos"))]
+        assert!(archive_name(v).is_ok());
     }
 
     #[test]

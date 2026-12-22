@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>navo — music in the terminal</title>
-<meta name="description" content="A terminal music player for Windows Terminal: Yandex Music and Spotify, album covers in the terminal, synced lyrics, media keys.">
+<meta name="description" content="A terminal music player for Windows, macOS and Linux: Yandex Music and Spotify, album covers in the terminal, synced lyrics, media keys.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07070d">
 <meta property="og:title" content="navo — music in the terminal">
-<meta property="og:description" content="A terminal music player for Windows Terminal: Yandex Music and Spotify, album covers in the terminal, synced lyrics, media keys.">
+<meta property="og:description" content="A terminal music player for Windows, macOS and Linux: Yandex Music and Spotify, album covers in the terminal, synced lyrics, media keys.">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://diy0r.github.io/navo/assets/og.png">
 <meta property="og:image:width" content="1280">
@@ -43,12 +43,12 @@
 <section class="hero wrap">
   <span class="kick rise">v0.2.3 · neon</span>
   <h1 class="rise">Music in the terminal. <span>Yandex Music and&nbsp;Spotify in&nbsp;one window.</span></h1>
-  <p class="rise" style="animation-delay:60ms">A player for Windows Terminal with a dark neon interface: album covers right in the terminal, a live spectrum, synced lyrics, media keys. One small exe, written in Rust.</p>
+  <p class="rise" style="animation-delay:60ms">A terminal player for Windows, macOS and Linux with a dark neon interface: album covers right in the terminal, a live spectrum, synced lyrics, media keys. One small binary, written in Rust.</p>
   <div class="acts rise" style="animation-delay:120ms">
-    <a class="btn lg p" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Download for Windows</a>
+    <a class="btn lg p" href="https://github.com/DIY0R/navo/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></svg>Download</a>
     <a class="btn lg q" href="install.html">Guide</a>
   </div>
-  <p class="meta rise" style="animation-delay:120ms">Windows 10 and 11, x64 · interface in&nbsp;Russian · open&nbsp;source, MIT</p>
+  <p class="meta rise" style="animation-delay:120ms">Windows 10 and 11 · macOS 11+ · Linux · interface in&nbsp;Russian · open&nbsp;source, MIT</p>
 </section>
 
 <figure class="term rise" style="animation-delay:180ms">
@@ -91,16 +91,21 @@
       <div class="seg" data-seg role="tablist" aria-label="Install method">
         <span class="selbox" aria-hidden="true"></span>
         <button type="button" role="tab" id="t-ps" aria-controls="p-ps" aria-selected="true">PowerShell</button>
+        <button type="button" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="false">macOS</button>
         <button type="button" role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Installer</button>
         <button type="button" role="tab" id="t-zip" aria-controls="p-zip" aria-selected="false">ZIP</button>
         <button type="button" role="tab" id="t-src" aria-controls="p-src" aria-selected="false">Source</button>
       </div>
-      <span class="f">Windows 10 and 11, x64</span>
+      <span class="f">Windows · macOS · Linux</span>
     </div>
     <div class="body">
       <div id="p-ps" role="tabpanel" aria-labelledby="t-ps">
         <div class="code"><pre><code>irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex</code></pre></div>
-        <p>Downloads and installs the latest release. Then open a new terminal window and type <code>navo</code>.</p>
+        <p>Windows: downloads and installs the latest release. Then open a new terminal window and type <code>navo</code>.</p>
+      </div>
+      <div id="p-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
+        <div class="code"><pre><code>curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh</code></pre></div>
+        <p>macOS 11 or newer, Apple Silicon or Intel; Linux too. Puts <code>navo</code> into <code>~/.local/bin</code>, checks <code>SHA256SUMS.txt</code> and clears the quarantine flag. <a href="install.html#macos">More</a></p>
       </div>
       <div id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
         <div class="code"><pre><code>navo-setup-0.2.3-x64.exe</code></pre></div>
@@ -109,13 +114,13 @@
       </div>
       <div id="p-zip" role="tabpanel" aria-labelledby="t-zip" hidden>
         <div class="code"><pre><code>navo-0.2.3-x86_64-pc-windows-msvc.zip</code></pre></div>
-        <p>Unpack anywhere and run <code>navo.exe</code> from Windows Terminal. Nothing is installed. The release also has a Linux tarball and <code>SHA256SUMS.txt</code>.</p>
+        <p>Unpack anywhere and run <code>navo.exe</code> from Windows Terminal. Nothing is installed. The release also has tarballs for macOS (Apple Silicon and Intel) and Linux, and <code>SHA256SUMS.txt</code>.</p>
       </div>
       <div id="p-src" role="tabpanel" aria-labelledby="t-src" hidden>
         <div class="code"><pre><code>git clone https://github.com/DIY0R/navo
 cd navo
 cargo build --release -p navo</code></pre></div>
-        <p>Needs Rust 1.85 or newer. The result is <code>target\release\navo.exe</code>. <a href="install.html#source">More</a></p>
+        <p>Needs Rust 1.85 or newer. The result is <code>target\release\navo.exe</code>, or <code>target/release/navo</code> on macOS and Linux. <a href="install.html#source">More</a></p>
       </div>
     </div>
   </div>
@@ -126,7 +131,7 @@ cargo build --release -p navo</code></pre></div>
   <div>
     <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">Unofficial client, not affiliated with Yandex or Spotify. For personal use with your own subscriptions. MIT, © 2026 DIY0R.</p>
-    <p class="sys">navo v0.2.3 · windows x64 · rust · <b>ok</b></p>
+    <p class="sys">navo v0.2.3 · windows · macos · linux · rust · <b>ok</b></p>
   </div>
   <div><h4>Guide</h4><ul><li><a href="install.html">Install</a></li><li><a href="yandex.html">Yandex Music</a></li><li><a href="spotify.html">Spotify</a></li><li><a href="keys.html">Keys</a></li></ul></div>
   <div><h4>Project</h4><ul><li><a href="https://github.com/DIY0R/navo">GitHub</a></li><li><a href="https://github.com/DIY0R/navo/releases">Releases</a></li><li><a href="https://github.com/DIY0R/navo/issues">Report a problem</a></li><li><a href="https://github.com/DIY0R/navo/blob/main/LICENSE">MIT license</a></li></ul></div>

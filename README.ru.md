@@ -6,13 +6,13 @@
 
 <h1 align="center">navo</h1>
 
-<p align="center">Яндекс Музыка и Spotify в Windows Terminal. Тёмный неоновый интерфейс с обложками и живым спектром.</p>
+<p align="center">Яндекс Музыка и Spotify в терминале — на Windows, macOS и Linux. Тёмный неоновый интерфейс с обложками и живым спектром.</p>
 
 <p align="center">
   <a href="https://github.com/DIY0R/navo/releases/latest"><img alt="Релиз" src="https://img.shields.io/github/v/release/DIY0R/navo?style=flat-square&label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7&labelColor=0b0d12&color=2ef0ff"></a>
   <a href="https://github.com/DIY0R/navo/releases"><img alt="Загрузки" src="https://img.shields.io/github/downloads/DIY0R/navo/total?style=flat-square&label=%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&labelColor=0b0d12&color=5c6272"></a>
   <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/github/license/DIY0R/navo?style=flat-square&label=%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F&labelColor=0b0d12&color=5c6272"></a>
-  <img alt="Windows 10 и 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5c6272?style=flat-square&labelColor=0b0d12">
+  <img alt="Windows, macOS и Linux" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-5c6272?style=flat-square&labelColor=0b0d12">
 </p>
 
 <p align="center">
@@ -48,11 +48,15 @@
 - **Обложки** — Sixel в Windows Terminal в плеере и на полном экране, цветные блоки в остальных терминалах и маленькая обложка в каждой строке списка треков. Строки по умолчанию в две линии, <kbd>d</kbd> — в одну. Акцентный цвет берётся из обложки.
 - **Спектр** под плеером и полноэкранный режим «Сейчас играет» с синхронным текстом песни.
 - **Часть Windows** — медиаклавиши, панель громкости с названием и обложкой, уведомления, статус в Discord.
-- **Один небольшой exe** на Rust: около 0,5 % процессора, когда ничего не движется (0.1 — около 5 %). Токены — в диспетчере учётных данных Windows.
+- **Один небольшой файл** на Rust: около 0,5 % процессора, когда ничего не движется (0.1 — около 5 %). Токены — в диспетчере учётных данных Windows.
 
 Интерфейс пока только на русском.
 
 ## Установка
+
+navo работает на Windows 10 и 11, на macOS 11 и новее (Apple Silicon и Intel) и на Linux. Все файлы лежат на [странице релиза](https://github.com/DIY0R/navo/releases/latest), а `SHA256SUMS.txt` там же содержит хеш каждого из них.
+
+### Windows
 
 Нужны Windows 10 или 11 (x64) и [Windows Terminal](https://aka.ms/terminal) 1.22 или новее — в нём обложки рисуются по-настоящему.
 
@@ -66,7 +70,41 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 Команда скачает ZIP из последнего релиза, сверит его с `SHA256SUMS.txt` и поставит в ту же папку, с ярлыком в меню «Пуск», `navo` в PATH и профилем Windows Terminal.
 
-**ZIP.** `navo-0.2.3-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`. Для Linux — `navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz`.
+**ZIP.** `navo-0.2.3-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`.
+
+### macOS
+
+macOS 11 или новее, Apple Silicon или Intel. **Одной командой** в терминале:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh
+```
+
+Команда находит последний релиз, скачивает архив для вашего Mac, сверяет его с `SHA256SUMS.txt`, кладёт `navo` в `~/.local/bin` и снимает карантин. Если этой папки нет в PATH, она напечатает строку, которую нужно добавить. `NAVO_INSTALL_DIR=<папка>` ставит в другое место.
+
+**Архив.** Выберите файл для своего Mac: `navo-0.2.3-aarch64-apple-darwin.tar.gz` для Apple Silicon (M1 и новее), `navo-0.2.3-x86_64-apple-darwin.tar.gz` для Intel. Сверьте его с `SHA256SUMS.txt` командой `shasum -a 256 <файл>`, распакуйте и перенесите `navo` в `~/.local/bin`:
+
+```sh
+tar -xzf navo-0.2.3-aarch64-apple-darwin.tar.gz
+mkdir -p ~/.local/bin && mv navo-0.2.3-aarch64-apple-darwin/navo ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/navo
+```
+
+Последняя строка важна: файл, скачанный браузером, попадает в карантин, и Gatekeeper не даёт его запустить, потому что navo подписан только ad hoc. Команда установки делает это сама.
+
+Если `~/.local/bin` нет в PATH, добавьте эту строку в `~/.zprofile` (zsh, оболочка по умолчанию) или в `~/.bash_profile` и откройте новое окно терминала:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Терминалы: iTerm2, Ghostty, WezTerm и kitty показывают обложки картинками; Terminal.app работает с блочными обложками.
+
+`navo update` обновляет navo на месте и на macOS.
+
+### Linux
+
+`navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz` (x64, ALSA). Та же команда установки работает и на Linux: она кладёт `navo` в `~/.local/bin` и проверяет сумму через `sha256sum`.
 
 **Из исходников** — нужен Rust 1.85 или новее:
 
@@ -76,7 +114,7 @@ cd navo
 cargo build --release -p navo   # готовый файл: target\release\navo.exe
 ```
 
-На Linux для сборки нужны `pkg-config`, `libasound2-dev` и `libssl-dev`.
+На Linux для сборки нужны `pkg-config`, `libasound2-dev` и `libssl-dev`. На macOS — инструменты командной строки Xcode (`xcode-select --install`); готовый файл — `target/release/navo`.
 
 Посмотреть интерфейс без аккаунтов: `navo --demo`.
 
@@ -153,7 +191,7 @@ cargo build --release -p navo   # готовый файл: target\release\navo.e
 | `navo doctor` | Проверить терминал, звуковое устройство, сеть, аккаунты и Soloist |
 | `navo update` | Обновить navo до последней версии (`--check` только проверяет) |
 | `navo logout yandex` / `spotify` | Выйти из аккаунта сервиса и удалить его токены |
-| `navo terminal-profile install` / `remove` | Добавить или убрать профиль «navo» в Windows Terminal |
+| `navo terminal-profile install` / `remove` | Добавить или убрать профиль «navo» в Windows Terminal (только Windows) |
 | `navo --version` | Показать версию |
 
 | Переменная | Что делает |
@@ -217,6 +255,8 @@ redirect_port = 43821      # должен совпадать с Redirect URI
 | Кеш обложек | `%LOCALAPPDATA%\navo\cache\covers\` |
 | Токены и ключ Soloist | Диспетчер учётных данных Windows, записи `navo` |
 
+На macOS: настройки — `~/Library/Application Support/navo/config.toml`; журнал, Soloist и токены (`secrets.json`, права 0600) — в той же папке; обложки — `~/Library/Caches/navo/covers/`.
+
 На Linux: настройки — `~/.config/navo/config.toml`; журнал, Soloist и токены (`secrets.json`, права 0600) — `~/.local/share/navo/`; обложки — `~/.cache/navo/covers/`.
 
 Переменная `NAVO_HOME` собирает всё в одну папку (переносной режим): настройки — в ней самой, журнал, Soloist и токены (`secrets.json` вместо диспетчера учётных данных) — во вложенной папке `data`, кеш — в `cache`.
@@ -271,7 +311,7 @@ Redirect URI приложения Spotify должен быть ровно `http
 
 ## Приватность
 
-navo общается только с серверами Яндекс Музыки и Spotify, а для текстов песен Spotify — с LRCLIB. Статус в Discord, если его включить, уходит в приложение Discord на вашем компьютере. Аналитики и своих серверов у navo нет. Токены хранятся в диспетчере учётных данных Windows; выход из аккаунта (<kbd>L</kbd>) их удаляет.
+navo общается только с серверами Яндекс Музыки и Spotify, а для текстов песен Spotify — с LRCLIB. Статус в Discord, если его включить, уходит в приложение Discord на вашем компьютере. Аналитики и своих серверов у navo нет. Токены хранятся в диспетчере учётных данных Windows, а на macOS и Linux — в файле с правами 0600; выход из аккаунта (<kbd>L</kbd>) их удаляет.
 
 ## Отказ от ответственности
 

@@ -1,29 +1,86 @@
 name: Release
 
+# A tag push (v*) builds every package and publishes the GitHub release.
+# workflow_dispatch does the same for an existing tag, or, with dry_run, builds
+# the dispatched ref and uploads the packages as workflow artifacts only.
+
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to build, e.g. v0.1.0"
-        required: true
+        description: "Existing tag to build and publish, e.g. v0.1.0 (empty with dry_run)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run: build this ref, upload the packages as artifacts, don't publish"
+        type: boolean
+        default: false
+      macos_runner:
+        description: "Runner for the macOS job (macos-latest is arm64; the Intel one when arm64 capacity is short)"
+        type: choice
+        options: [macos-latest, macos-15-intel, macos-14]
+        default: macos-latest
 
 permissions:
   contents: write
 
 env:
   CARGO_TERM_COLOR: always
-  TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 jobs:
+  prepare:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.v.outputs.ref }}
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+      dry_run: ${{ steps.v.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            tag="$GITHUB_REF_NAME"; dry=false
+          elif [ "$INPUT_DRY_RUN" = true ]; then
+            tag=""; dry=true
+          elif [ -n "$INPUT_TAG" ]; then
+            tag="$INPUT_TAG"; dry=false
+          else
+            echo "::error::Give a tag to publish, or tick dry_run" >&2
+            exit 1
+          fi
+          if [ "$dry" = true ]; then
+            ref="$GITHUB_SHA"
+            version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          else
+            ref="$tag"
+            version="${tag#v}"
+          fi
+          [ -n "$version" ] || { echo "::error::No version" >&2; exit 1; }
+          {
+            echo "ref=$ref"
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "dry_run=$dry"
+          } >> "$GITHUB_OUTPUT"
+          echo "ref=$ref tag=$tag version=$version dry_run=$dry"
+
   windows:
     name: Windows x64
+    needs: prepare
     runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ needs.prepare.outputs.ref }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Build
@@ -33,7 +90,7 @@ jobs:
       - name: Package zip and installer
         shell: pwsh
         run: |
-          $ver = "$env:TAG".TrimStart('v')
+          $ver = $env:VERSION
           New-Item -ItemType Directory -Force dist | Out-Null
           $stage = "dist/navo-$ver-x86_64-pc-windows-msvc"
           New-Item -ItemType Directory -Force $stage | Out-Null
@@ -53,45 +110,128 @@ jobs:
 
   linux:
     name: Linux x64
+    needs: prepare
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ needs.prepare.outputs.ref }}
       - name: System libraries
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev libdbus-1-dev pkg-config
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Build
         run: cargo build --release --locked -p navo
+      - name: Smoke test
+        run: target/release/navo --version
       - name: Package
-        run: |
-          ver="${TAG#v}"
-          name="navo-$ver-x86_64-unknown-linux-gnu"
-          mkdir -p "dist/$name"
-          cp target/release/navo LICENSE README.md "dist/$name/"
-          tar -C dist -czf "dist/$name.tar.gz" "$name"
-          rm -rf "dist/$name"
+        run: tools/package-unix.sh x86_64-unknown-linux-gnu "$VERSION"
+      - name: Test install.sh against the tarball
+        run: tools/test-install.sh "$VERSION" dist
       - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: dist/*
 
-  publish:
-    name: Publish release
-    needs: [windows, linux]
-    runs-on: ubuntu-latest
+  macos:
+    name: macOS (Apple Silicon, Intel)
+    needs: prepare
+    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ needs.prepare.outputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build (Apple Silicon)
+        run: cargo build --release --locked -p navo --target aarch64-apple-darwin
+      - name: Build (Intel)
+        run: cargo build --release --locked -p navo --target x86_64-apple-darwin
+      - name: Sign (ad hoc)
+        run: |
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            codesign -s - --force "target/$t/release/navo"
+            codesign -v --verbose=2 "target/$t/release/navo"
+          done
+      - name: Smoke test
+        run: |
+          set -x
+          uname -m
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            lipo -info "target/$t/release/navo"
+            otool -l "target/$t/release/navo" | grep -A4 LC_BUILD_VERSION | grep -E 'minos|platform'
+            otool -l "target/$t/release/navo" | grep -A4 LC_BUILD_VERSION | grep -q 'minos 11.0' \
+              || { echo "::error::$t: minos is not 11.0"; exit 1; }
+          done
+          # the native binary runs; on an arm64 runner the Intel one runs under Rosetta when present
+          case "$(uname -m)" in
+            arm64)
+              target/aarch64-apple-darwin/release/navo --version
+              if arch -x86_64 /usr/bin/true 2>/dev/null; then
+                echo "Rosetta is available: running the Intel binary"
+                arch -x86_64 target/x86_64-apple-darwin/release/navo --version
+              else
+                echo "No Rosetta on this runner: the Intel binary was checked with lipo and otool only"
+              fi ;;
+            x86_64)
+              target/x86_64-apple-darwin/release/navo --version
+              echo "Intel runner: the Apple Silicon binary was checked with lipo and otool only" ;;
+          esac
+      - name: Package
+        run: |
+          tools/package-unix.sh aarch64-apple-darwin "$VERSION"
+          tools/package-unix.sh x86_64-apple-darwin "$VERSION"
+          ls -l dist
+          tar -tzvf "dist/navo-$VERSION-aarch64-apple-darwin.tar.gz"
+      - name: Test install.sh against the tarballs
+        run: tools/test-install.sh "$VERSION" dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/*
+
+  publish:
+    name: Publish release
+    needs: [prepare, windows, linux, macos]
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+      DRY_RUN: ${{ needs.prepare.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
       - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Check the release set
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          for f in "navo-setup-$VERSION-x64.exe" "navo-$VERSION-x86_64-pc-windows-msvc.zip" \
+                   "navo-$VERSION-x86_64-unknown-linux-gnu.tar.gz" \
+                   "navo-$VERSION-aarch64-apple-darwin.tar.gz" "navo-$VERSION-x86_64-apple-darwin.tar.gz"; do
+            [ -f "dist/$f" ] || { echo "::error::missing $f"; exit 1; }
+            grep -q " $f\$" dist/SHA256SUMS.txt || { echo "::error::$f is not in SHA256SUMS.txt"; exit 1; }
+          done
+      - name: Dry run — keep the release set as an artifact
+        if: env.DRY_RUN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-dry-run
+          path: dist/*
       - name: Create or update the release
+        if: env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
