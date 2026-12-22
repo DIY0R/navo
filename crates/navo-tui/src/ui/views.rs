@@ -483,7 +483,7 @@ pub fn lyrics_body(app: &App, buf: &mut Buffer, body: Rect, centered: bool) {
     let cur = lyr.line_at(app.pos);
     let scroll = if lyr.synced { app.lyric_scroll } else { app.lyric_scroll.min(lyr.lines.len() as f32) };
     let base = if lyr.synced { anchor as f32 } else { body.y as f32 };
-    let hot = if p.is_neon() { p.primary } else { p.text };
+    let hot = p.ink;
     // The source credit owns the bottom row (plus a blank row above it), so
     // scrolled lyrics never run underneath it.
     let credit = lyr.source.as_ref().filter(|_| body.height > 6);

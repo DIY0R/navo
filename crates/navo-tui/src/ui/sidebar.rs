@@ -333,7 +333,7 @@ fn system(app: &App, buf: &mut Buffer, c: &Cols, y: u16) {
     let max = c.bar.saturating_sub(c.label);
     // account
     let kind = app.prov().kind;
-    widgets::sprite(buf, c.icon, y + 1, glyphs::brand(kind, Size::Small), p.muted);
+    widgets::sprite(buf, c.icon, y + 1, glyphs::brand_on(kind, Size::Small, p.light), p.muted);
     let account = match app.prov().profile() {
         Some(u) => {
             let name = text::clean(&u.display_name).into_owned();

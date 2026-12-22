@@ -265,13 +265,16 @@ fn text_symbols(symbols: &str) -> Sprite {
     Sprite { w: cells.len() as u16, h: 1, cells }
 }
 
-fn brand_art(kind: ProviderKind, size: Size) -> Sprite {
+fn brand_art(kind: ProviderKind, size: Size, light: bool) -> Sprite {
     use ProviderKind::*;
 
     let [r, g, b] = kind.brand_rgb();
+    // the cut-outs of the Yandex / demo discs follow the page: near-black on
+    // dark packs, paper white on light ones; Spotify's bars are black in both
+    let cut = if light && kind != Spotify { Rgb(0xF8, 0xF8, 0xFA) } else { Rgb(0x0A, 0x0A, 0x0F) };
     let palette = [
         ('c', Rgb(r, g, b)),
-        ('d', Rgb(0x0A, 0x0A, 0x0F)),
+        ('d', cut),
         // Intermediate greens soften the bends in Spotify's three bars.
         ('a', Rgb(0x1B, 0x9F, 0x4B)),
         ('m', Rgb(0x15, 0x6C, 0x36)),
@@ -329,19 +332,26 @@ pub fn glyph(g: Glyph, size: Size) -> &'static Sprite {
     &map[&(g, size)]
 }
 
-/// The mark of a music service, in its own colours.
+/// The mark of a music service, in its own colours, for a dark page.
 pub fn brand(kind: ProviderKind, size: Size) -> &'static Sprite {
-    static CACHE: Cache<(ProviderKind, Size)> = OnceLock::new();
+    brand_on(kind, size, false)
+}
+
+/// The mark of a music service for a dark or a light page (`light`).
+pub fn brand_on(kind: ProviderKind, size: Size, light: bool) -> &'static Sprite {
+    static CACHE: Cache<(ProviderKind, Size, bool)> = OnceLock::new();
     let map = CACHE.get_or_init(|| {
         let mut m = HashMap::new();
         for k in [ProviderKind::Yandex, ProviderKind::Spotify, ProviderKind::Demo] {
             for s in [Size::Small, Size::Large] {
-                m.insert((k, s), brand_art(k, s));
+                for l in [false, true] {
+                    m.insert((k, s, l), brand_art(k, s, l));
+                }
             }
         }
         m
     });
-    &map[&(kind, size)]
+    &map[&(kind, size, light)]
 }
 
 /// The "navo" wordmark (single colour), for the splash and the wide header.

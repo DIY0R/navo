@@ -194,7 +194,7 @@ pub(crate) fn snapshot_app(scene: Scene, opts: SnapshotOptions) -> App {
             app.request_cover(&u);
             if let Some(a) = app.covers.ready(&u).and_then(|c| c.accent) {
                 let pal = app.theme.pal;
-                let a = if pal.is_neon() { crate::theme::neonize(a, pal.bg_assumed) } else { a };
+                let a = pal.adapt_accent(a);
                 app.theme = crate::theme::Theme::with_palette(pal, a, true, app.theme.animations);
             }
         }
@@ -421,6 +421,36 @@ mod tests {
         assert!(erased > 100, "image cells were released during the walk");
         assert!(resent_same > 0, "some images stayed in place without a re-send");
         assert!(resent_changed > 0, "scrolling re-sent changed images");
+    }
+
+    /// Every scene renders in every pack at a few sizes without a panic.
+    /// Light packs paint every cell: no `Color::Reset` background is left
+    /// anywhere (the terminal behind navo is dark), including under the
+    /// help overlay, the covers and the sign-in QR code.
+    #[test]
+    fn every_scene_in_every_pack() {
+        use ratatui::style::Color;
+        for theme in UiTheme::ALL {
+            for scene in Scene::ALL {
+                for (w, h, sixel) in [(120u16, 36u16, false), (120, 36, true), (80, 24, false)] {
+                    {
+                        let opts = SnapshotOptions { theme, density: Density::Comfortable, sixel };
+                        let b = render_snapshot_with(scene, w, h, opts);
+                        if theme.is_light() {
+                            for y in 0..h {
+                                for x in 0..w {
+                                    assert_ne!(
+                                        b[(x, y)].bg,
+                                        Color::Reset,
+                                        "{theme:?} {scene:?} {w}x{h} sixel={sixel}: reset background at ({x},{y})"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// Half blocks are the fallback: no picker → no image cells at all.

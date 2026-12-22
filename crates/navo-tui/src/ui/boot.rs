@@ -74,7 +74,7 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect, p: f64) {
         ghost(buf, wx + 1, y0, word, app.theme.dim(pal.secondary, 0.75));
     }
     // draw the mark then hide columns not yet revealed
-    widgets::sprite(buf, wx, y0, word, if pal.is_neon() { pal.primary } else { pal.text });
+    widgets::sprite(buf, wx, y0, word, pal.ink);
     if glitch && wh >= 2 {
         // tear: shift the middle row by one cell
         let row = y0 + wh / 2;
@@ -158,7 +158,7 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect, p: f64) {
     if area.width >= 100 && area.height >= 24 {
         let mut bx = area.right().saturating_sub(4);
         for pr in app.providers.iter().rev() {
-            let sp = glyphs::brand(pr.kind, Size::Large);
+            let sp = glyphs::brand_on(pr.kind, Size::Large, pal.light);
             bx = bx.saturating_sub(sp.w() + 2);
             widgets::sprite(buf, bx, area.bottom().saturating_sub(sp.h() + 2), sp, pal.text);
         }

@@ -6,7 +6,7 @@
 use crate::art::{self, CoverStore};
 use crate::icons::Icons;
 use crate::theme::{self, Palette, Rgb, Theme};
-use navo_core::config::{ArtMode, Config, Density, IconSet, UiTheme, VisualizerStyle};
+use navo_core::config::{ArtMode, Config, Density, IconSet, VisualizerStyle};
 use navo_core::{
     AuthState, Capabilities, LoginFlow, LoginPoll, Lyrics, MediaKey, NowPlaying, PlatformHooks, PlayReport,
     PlayState, PlaybackSource, PlayerControl, PlayerEvent, PlayerSnapshot, Playlist, Provider, ProviderKind,
@@ -370,7 +370,7 @@ impl App {
         let pal = Palette::for_theme(config.ui.theme);
         let accent = config.ui.accent.as_deref().and_then(Rgb::parse).unwrap_or(pal.accent);
         let theme = Theme::with_palette(pal, accent, config.ui.transparent, config.ui.animations);
-        let boot_pending = config.ui.boot && config.ui.theme == UiTheme::Neon && config.ui.animations;
+        let boot_pending = config.ui.boot && pal.is_neon() && config.ui.animations;
         let art = match config.ui.art {
             ArtMode::Off => ArtKind::Off,
             ArtMode::Blocks => ArtKind::Blocks,
@@ -803,7 +803,7 @@ impl App {
         if let Some(c) = self.covers.ready(url) {
             match c.accent {
                 Some(a) => {
-                    let a = if self.theme.pal.is_neon() { theme::neonize(a, self.theme.bg_rgb()) } else { a };
+                    let a = self.theme.pal.adapt_accent(a);
                     self.theme.set_accent(a, self.t)
                 }
                 None => self.reset_accent(),
