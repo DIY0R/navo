@@ -7,7 +7,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::{Rect, Size};
 use ratatui::style::Color;
 use ratatui_image::Resize;
-use ratatui_image::picker::{Picker, ProtocolType};
+use ratatui_image::picker::Picker;
 use ratatui_image::protocol::Protocol;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -227,10 +227,10 @@ impl CoverStore {
     }
 }
 
-/// Encode a Sixel protocol (blocking; run on the blocking pool).
+/// Encode a cover with the picker's image protocol — Sixel, kitty or iTerm2
+/// (blocking; run on the blocking pool). The name is historical: Sixel was
+/// the first and, in Windows Terminal, the only protocol.
 pub fn encode_sixel(picker: &Picker, cover: &Cover, w: u16, h: u16) -> Option<Protocol> {
-    let mut picker = picker.clone();
-    picker.set_protocol_type(ProtocolType::Sixel);
     picker
         .new_protocol(
             DynamicImage::ImageRgb8(cover.img.clone()),

@@ -5,6 +5,7 @@
 
 use crate::art::{self, CoverStore};
 use crate::icons::Icons;
+use crate::term::TermCaps;
 use crate::theme::{self, Palette, Rgb, Theme};
 use navo_core::config::{ArtMode, Config, Density, IconSet, UiTheme, VisualizerStyle};
 use navo_core::{
@@ -380,6 +381,8 @@ pub struct App {
     pub viz: VisualizerStyle,
     pub art: ArtKind,
     pub picker: Option<ratatui_image::picker::Picker>,
+    /// What the terminal can do (detected at start-up; defaults in snapshots).
+    pub term: TermCaps,
 
     pub lyrics: HashMap<String, Load<Option<Arc<Lyrics>>>>,
     pub lyric_scroll: f32,
@@ -445,7 +448,7 @@ impl App {
             ArtMode::Blocks => ArtKind::Blocks,
             ArtMode::Sixel => ArtKind::Sixel,
             ArtMode::Auto => {
-                if std::env::var_os("WT_SESSION").is_some() {
+                if auto_images() {
                     ArtKind::Sixel
                 } else {
                     ArtKind::Blocks
@@ -462,6 +465,7 @@ impl App {
             icons: Icons::for_set(config.ui.icons),
             viz: config.ui.visualizer,
             density: config.ui.density,
+            term: TermCaps::default(),
             config,
             http,
             tx,
@@ -1376,7 +1380,7 @@ impl App {
                     ArtMode::Off => ("выключены", false),
                 };
                 let note = (want_sixel && self.art == ArtKind::Blocks && self.tx.is_some())
-                    .then_some("sixel после перезапуска в Windows Terminal");
+                    .then_some(image_restart_note());
                 (v.into(), note)
             }
             Setting::Icons => (
@@ -1958,6 +1962,9 @@ impl App {
         let in_settings = self.view == View::Settings && self.focus == Pane::Main && !self.fullscreen;
         match k.code {
             KeyCode::Char('q') => self.quit = true,
+            // page keys for keyboards without PgUp/PgDn (Mac laptops)
+            KeyCode::Char('d') if ctrl => self.move_sel(self.page as i64),
+            KeyCode::Char('u') if ctrl => self.move_sel(-(self.page as i64)),
             KeyCode::Left if in_settings => self.change_setting(-1),
             KeyCode::Right if in_settings => self.change_setting(1),
             KeyCode::Esc if in_settings => self.close_settings(),
@@ -1984,7 +1991,10 @@ impl App {
             KeyCode::Char('p') => self.prev(),
             KeyCode::Left => self.seek_by(if shift { -30 } else { -5 }),
             KeyCode::Right => self.seek_by(if shift { 30 } else { 5 }),
-            KeyCode::Char('H') => self.seek_by(-30),
+            // `[` / `]`: ±30 s without a modifier (Shift+arrows are not
+            // delivered by every terminal)
+            KeyCode::Char('[') | KeyCode::Char('H') => self.seek_by(-30),
+            KeyCode::Char(']') => self.seek_by(30),
             KeyCode::Char('L') if shift && ctrl => self.seek_by(30),
             KeyCode::Char('+') | KeyCode::Char('=') => self.volume_by(0.05),
             KeyCode::Char('-') | KeyCode::Char('_') => self.volume_by(-0.05),
@@ -2434,6 +2444,45 @@ impl App {
         if let Err(e) = self.config.save() {
             tracing::warn!(error = %e, "could not save config");
         }
+    }
+}
+
+/// Should `ui.art = "auto"` try the terminal's image protocol? Windows
+/// Terminal always (Sixel, forced because ConPTY swallows the query); on
+/// macOS when the terminal is not known to lack images (Terminal.app gets
+/// blocks without a query); elsewhere blocks, as before.
+pub fn auto_images() -> bool {
+    if std::env::var_os("WT_SESSION").is_some() {
+        return true;
+    }
+    cfg!(target_os = "macos") && TermCaps::detect().images != crate::term::ImageHint::None
+}
+
+/// Settings note when images are wanted but no picker was made at start-up.
+fn image_restart_note() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "графика после перезапуска в iTerm2, kitty, Ghostty или WezTerm"
+    } else {
+        "sixel после перезапуска в Windows Terminal"
+    }
+}
+
+impl App {
+    /// Short label of the active image protocol, e.g. "sixel · Windows Terminal".
+    pub fn image_label(&self) -> String {
+        use ratatui_image::picker::ProtocolType;
+        let proto = match self.picker.as_ref().map(|p| p.protocol_type()) {
+            Some(ProtocolType::Kitty) => "kitty",
+            Some(ProtocolType::Iterm2) => "iterm2",
+            Some(ProtocolType::Halfblocks) => "блоки",
+            Some(ProtocolType::Sixel) | None => "sixel",
+        };
+        let program = if self.term.program == crate::term::TermProgram::Other {
+            if cfg!(windows) { "Windows Terminal" } else { "терминал" }
+        } else {
+            self.term.program.name()
+        };
+        format!("{proto} · {program}")
     }
 }
 

@@ -42,7 +42,7 @@ fn lines(app: &App) -> Vec<Line> {
         v.push(Line { key: p.kind.id(), value, ok });
     }
     let (value, ok) = match app.art {
-        ArtKind::Sixel => ("sixel · Windows Terminal".to_string(), Some(true)),
+        ArtKind::Sixel => (app.image_label(), Some(true)),
         ArtKind::Blocks => ("блоки".to_string(), Some(true)),
         ArtKind::Off => ("выключены".to_string(), None),
     };

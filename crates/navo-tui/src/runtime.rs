@@ -2,6 +2,7 @@
 
 use crate::AppContext;
 use crate::app::{App, AppEvent, ArtKind};
+use crate::term::TermCaps;
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::event::{
@@ -13,12 +14,16 @@ use ratatui::crossterm::terminal::{
 };
 use ratatui::crossterm::{cursor, execute, queue};
 use std::io::{Stdout, Write, stdout};
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::mpsc;
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
+/// The thread that owns the terminal (on macOS it is not the process's main
+/// thread: that one runs the AppKit loop for the media keys).
+static UI_THREAD: OnceLock<std::thread::ThreadId> = OnceLock::new();
 
 /// Frame rate while nothing moves on screen.
 const IDLE_FPS: f64 = 3.0;
@@ -75,7 +80,7 @@ fn install_panic_hook() {
         // failed Sixel encode just yields no image) and the UI keeps running:
         // only the UI thread's panic ends the app, so only then is the
         // terminal restored and stderr touched.
-        let ui_thread = std::thread::current().name() == Some("main");
+        let ui_thread = UI_THREAD.get() == Some(&std::thread::current().id());
         if ui_thread {
             restore();
         }
@@ -111,8 +116,10 @@ fn setup() -> anyhow::Result<(Terminal<CrosstermBackend<Stdout>>, Guard)> {
     Ok((term, guard))
 }
 
-/// Build the Sixel picker. Windows Terminal often can't answer capability
-/// queries through ConPTY, so we trust `WT_SESSION` and force Sixel there.
+/// Build the image picker: ask the terminal which protocol it speaks (Sixel,
+/// kitty graphics, iTerm2 inline images). Windows Terminal often can't answer
+/// capability queries through ConPTY, so we trust `WT_SESSION` and force
+/// Sixel there; `ui.art = "sixel"` forces Sixel when the query found nothing.
 fn make_picker(forced: bool) -> Option<ratatui_image::picker::Picker> {
     use ratatui_image::picker::{Picker, ProtocolType, cap_parser::QueryStdioOptions};
     let in_wt = std::env::var_os("WT_SESSION").is_some();
@@ -125,12 +132,10 @@ fn make_picker(forced: bool) -> Option<ratatui_image::picker::Picker> {
         }
     };
     tracing::info!(protocol = ?picker.protocol_type(), font = ?picker.font_size(), in_wt, "image picker");
-    if picker.protocol_type() == ProtocolType::Sixel || in_wt || forced {
+    if in_wt || (forced && picker.protocol_type() == ProtocolType::Halfblocks) {
         picker.set_protocol_type(ProtocolType::Sixel);
-        Some(picker)
-    } else {
-        None
     }
+    (picker.protocol_type() != ProtocolType::Halfblocks).then_some(picker)
 }
 
 pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
@@ -140,7 +145,11 @@ pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
     let forced_sixel = config.ui.art == navo_core::config::ArtMode::Sixel;
     let mut app = App::new(providers, player.clone(), platform.clone(), config, Some(http), Some(tx.clone()));
     app.audio_device = audio_device;
+    app.term = TermCaps::detect();
+    let quantize = app.term.quantize();
+    tracing::info!(caps = ?app.term, "terminal");
 
+    let _ = UI_THREAD.set(std::thread::current().id());
     let (mut term, guard) = setup()?;
     if app.art == ArtKind::Sixel {
         app.picker = make_picker(forced_sixel);
@@ -234,7 +243,13 @@ pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
             }
         }
         let _ = queue!(term.backend_mut(), BeginSynchronizedUpdate);
-        if let Err(e) = term.draw(|f| crate::ui::draw(&mut app, f.buffer_mut())) {
+        let drawn = term.draw(|f| {
+            crate::ui::draw(&mut app, f.buffer_mut());
+            if quantize {
+                crate::term::quantize_buffer(f.buffer_mut());
+            }
+        });
+        if let Err(e) = drawn {
             break Err(e.into());
         }
         let _ = queue!(term.backend_mut(), EndSynchronizedUpdate);

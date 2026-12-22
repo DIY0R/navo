@@ -614,6 +614,27 @@ pub fn lch_to_rgb_clipped(l: f32, c: f32, h: f32) -> Rgb {
     }
 }
 
+/// Nearest xterm-256 index for an RGB colour (the 6×6×6 cube or the grey
+/// ramp, whichever is closer). Used on terminals without 24-bit colour.
+pub fn xterm256(c: Rgb) -> u8 {
+    const LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
+    fn nearest_level(v: u8) -> usize {
+        LEVELS.iter().enumerate().min_by_key(|(_, l)| (v as i32 - **l as i32).abs()).map_or(0, |(i, _)| i)
+    }
+    fn dist2(a: Rgb, b: Rgb) -> i32 {
+        let d = |x: u8, y: u8| (x as i32 - y as i32).pow(2);
+        d(a.0, b.0) + d(a.1, b.1) + d(a.2, b.2)
+    }
+    let (ri, gi, bi) = (nearest_level(c.0), nearest_level(c.1), nearest_level(c.2));
+    let cube = Rgb(LEVELS[ri], LEVELS[gi], LEVELS[bi]);
+    // grey ramp: 8, 18, … 238
+    let avg = (c.0 as i32 + c.1 as i32 + c.2 as i32) / 3;
+    let gi_idx = ((avg - 8 + 5) / 10).clamp(0, 23);
+    let gv = (8 + 10 * gi_idx) as u8;
+    let grey = Rgb(gv, gv, gv);
+    if dist2(c, grey) < dist2(c, cube) { (232 + gi_idx) as u8 } else { (16 + 36 * ri + 6 * gi + bi) as u8 }
+}
+
 /// WCAG relative luminance.
 pub fn luminance(c: Rgb) -> f32 {
     0.2126 * srgb_to_linear(c.0) + 0.7152 * srgb_to_linear(c.1) + 0.0722 * srgb_to_linear(c.2)
@@ -728,6 +749,23 @@ pub fn extract_accent(pixels: &[Rgb], bg: Rgb) -> Option<Rgb> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn xterm256_picks_cube_and_greys() {
+        assert_eq!(xterm256(Rgb(0, 0, 0)), 16);
+        assert_eq!(xterm256(Rgb(255, 255, 255)), 231);
+        assert_eq!(xterm256(Rgb(255, 0, 0)), 196);
+        assert_eq!(xterm256(Rgb(0, 0, 255)), 21);
+        assert_eq!(xterm256(Rgb(128, 128, 128)), 244);
+        assert_eq!(xterm256(Rgb(8, 8, 8)), 232);
+        assert_eq!(xterm256(Rgb(95, 135, 175)), 67);
+        // every pack keeps a distinct, solid background and readable text
+        for pal in Palette::all() {
+            let bg = xterm256(pal.bg_solid);
+            let text = xterm256(pal.text);
+            assert_ne!(bg, text, "{}", pal.name);
+        }
+    }
 
     #[test]
     fn oklab_roundtrip() {

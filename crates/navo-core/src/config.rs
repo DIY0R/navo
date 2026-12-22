@@ -173,9 +173,11 @@ pub enum Density {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ArtMode {
-    /// Sixel in Windows Terminal, coloured blocks elsewhere.
+    /// Images where the terminal supports them (Sixel in Windows Terminal;
+    /// kitty, iTerm2 or Sixel graphics on macOS), coloured blocks elsewhere.
     #[default]
     Auto,
+    /// Force the terminal's image protocol (Sixel when none is detected).
     Sixel,
     Blocks,
     Off,
@@ -205,7 +207,8 @@ pub enum IconSet {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct IntegrationsConfig {
-    /// Media keys + Windows volume flyout (SMTC).
+    /// Media keys: Windows SMTC (with the volume flyout), macOS Now Playing
+    /// (Control Center, AirPods).
     pub media_keys: bool,
     pub discord: bool,
     /// Discord application id for Rich Presence (None = navo's built-in id, if any).

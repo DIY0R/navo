@@ -14,6 +14,7 @@ mod snapshot;
 #[cfg(test)]
 mod stress;
 mod svg;
+pub mod term;
 mod text;
 pub mod theme;
 mod ui;
@@ -24,6 +25,7 @@ use std::sync::Arc;
 
 pub use snapshot::{Scene, SnapshotOptions, render_snapshot, render_snapshot_with};
 pub use svg::{SvgOptions, buffer_to_svg};
+pub use term::{ImageHint, TermCaps, TermProgram};
 
 /// Everything the UI needs from the rest of navo.
 pub struct AppContext {
