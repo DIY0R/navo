@@ -176,6 +176,7 @@ language = "ru"            # "ru" yoki "en" (inglizça tarjima hali tayyor emas)
 # default_provider = "yandex"   # "yandex" yoki "spotify"; standart: oxirgisi
 quality = "high"           # "low", "high" yoki "lossless"
 volume = 0.7               # 0.0 dan 1.0 gaça
+update_check = true        # işga tuşganda yangi versiyani tekşiriş (12 soatda bir marta)
 
 [ui]
 art = "auto"               # "auto" (Windows Terminalda Sixel, boşqalarida bloklar), "sixel", "blocks", "off"

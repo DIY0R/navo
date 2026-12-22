@@ -176,6 +176,7 @@ language = "ru"            # "ru" or "en" (English isn't translated yet)
 # default_provider = "yandex"   # "yandex" or "spotify"; default: the last one used
 quality = "high"           # "low", "high" or "lossless"
 volume = 0.7               # 0.0 to 1.0
+update_check = true        # look for a new release at start (every 12 h at most)
 
 [ui]
 art = "auto"               # "auto" (Sixel in Windows Terminal, blocks elsewhere), "sixel", "blocks", "off"
