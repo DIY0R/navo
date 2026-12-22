@@ -12,6 +12,7 @@
 //!  // плеер ────────────
 //!   ≡  очередь      10 4
 //!   ¶  текст      sync 5
+//!   ◈  настройки       o
 //!
 //!  // система ──────────
 //!   ▄▀ Алекс · Плюс
@@ -48,7 +49,7 @@ pub fn width(body: Rect) -> u16 {
 /// Is the panel drawn at all? Below 80 columns the list takes the whole body.
 pub fn shown(app: &App, body: Rect) -> bool {
     let logged = app.prov().logged_in();
-    body.width >= 80 && (logged || matches!(app.view, View::Queue | View::Lyrics))
+    body.width >= 80 && (logged || matches!(app.view, View::Queue | View::Lyrics | View::Settings))
 }
 
 /// One line of the scrollable column.
@@ -104,6 +105,7 @@ fn label(app: &App, item: SideItem) -> (String, Option<&'static str>, Option<Gly
         ),
         SideItem::Queue => ("очередь".into(), Some("4"), Some(Glyph::Queue)),
         SideItem::Lyrics => ("текст".into(), Some("5"), Some(Glyph::Lyrics)),
+        SideItem::Settings => ("настройки".into(), Some("o"), Some(Glyph::Settings)),
     }
 }
 
@@ -118,6 +120,7 @@ fn active(app: &App, item: SideItem) -> bool {
         }
         (SideItem::Queue, View::Queue) => true,
         (SideItem::Lyrics, View::Lyrics) => true,
+        (SideItem::Settings, View::Settings) => true,
         _ => false,
     }
 }
@@ -447,7 +450,13 @@ pub fn draw(app: &mut App, buf: &mut Buffer, r: Rect) {
     } else {
         r.bottom()
     };
-    let vis_rows = (list_end - top) as usize;
+    let mut vis_rows = (list_end - top) as usize;
+    // one row short: give up the gap between the groups rather than scroll
+    if total > vis_rows && total - 1 <= vis_rows {
+        rows.retain(|row| !matches!(row, Row::Gap));
+        vis_rows = vis_rows.min(rows.len());
+    }
+    let total = rows.len();
 
     // scroll the row list so the cursor stays visible (one row of context)
     let sel_row = rows.iter().position(|row| matches!(row, Row::Item(i) if *i == app.side.sel)).unwrap_or(0);

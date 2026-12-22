@@ -18,6 +18,7 @@ mod help;
 mod login;
 mod nowplaying;
 pub mod qr;
+mod settings;
 mod sidebar;
 pub use sidebar::SWEEP_SECS as SIDE_SWEEP_SECS;
 mod views;
@@ -229,6 +230,7 @@ fn body_area(app: &mut App, buf: &mut Buffer, body: Rect) {
         View::Queue => views::queue(app, buf, main),
         View::Lyrics => views::lyrics(app, buf, main),
         View::Search => views::search(app, buf, main),
+        View::Settings => settings::draw(app, buf, main),
     }
 }
 

@@ -42,10 +42,11 @@ pub enum Glyph {
     Lyrics,
     Explicit,
     Lossless,
+    Settings,
 }
 
 impl Glyph {
-    pub const ALL: [Glyph; 18] = [
+    pub const ALL: [Glyph; 19] = [
         Glyph::Prev,
         Glyph::Play,
         Glyph::Pause,
@@ -64,6 +65,7 @@ impl Glyph {
         Glyph::Lyrics,
         Glyph::Explicit,
         Glyph::Lossless,
+        Glyph::Settings,
     ];
 }
 
@@ -225,6 +227,7 @@ fn art(g: Glyph, size: Size) -> Sprite {
             Lyrics => text_symbols("¶"),
             Explicit => text_symbols("E"),
             Lossless => text_symbols("◆"),
+            Settings => text_symbols("◈"),
         };
     }
 
@@ -253,6 +256,7 @@ fn art(g: Glyph, size: Size) -> Sprite {
         Lyrics => [".######.", "#......#", "#.####.#", "#.###..#", ".#.####.", "..#....."],
         Explicit => [".######.", ".##.....", ".#####..", ".##.....", ".##.....", ".######."],
         Lossless => ["...##...", "..#..#..", ".#.##.#.", ".#.##.#.", "..#..#..", "...##..."],
+        Settings => ["..#..#..", ".######.", "##.##.##", "##.##.##", ".######.", "..#..#.."],
     };
     Sprite::ink(&rows)
 }
@@ -379,7 +383,7 @@ mod tests {
 
     #[test]
     fn sizes_and_no_emoji() {
-        const TEXT_SYMBOLS: &str = "▶◀■□●○◆◇♥♡♪♫⇄↻↺≡⌕✓✕▲▼·•❙1)≈¶E";
+        const TEXT_SYMBOLS: &str = "▶◀■□●○◆◇◈♥♡♪♫⇄↻↺≡⌕✓✕▲▼·•❙1)≈¶E";
         for g in Glyph::ALL {
             let s = glyph(g, Size::Small);
             assert_eq!(s.h(), 1, "{g:?} small must be one row");
