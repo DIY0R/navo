@@ -149,11 +149,18 @@ pub fn macos_major() -> Option<u32> {
     s.trim().split('.').next()?.parse().ok()
 }
 
+/// The character kitty reserves for image placeholders.
+const KITTY_PLACEHOLDER: char = '\u{10EEEE}';
+
 /// Replace every RGB colour in the buffer by its nearest xterm-256 index.
 /// Called once per frame, after drawing, on terminals without truecolor, so
 /// the rest of the UI never has to know.
 pub fn quantize_buffer(buf: &mut Buffer) {
     for cell in buf.content.iter_mut() {
+        // kitty image placeholders carry the image id in the foreground colour
+        if cell.symbol().contains(KITTY_PLACEHOLDER) {
+            continue;
+        }
         if let Color::Rgb(r, g, b) = cell.fg {
             cell.fg = Color::Indexed(theme::xterm256(Rgb(r, g, b)));
         }

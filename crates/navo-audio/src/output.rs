@@ -664,14 +664,13 @@ mod macos {
         let renderer: SharedRenderer = Arc::new(Mutex::new(renderer));
         let changed = Arc::new(AtomicBool::new(false));
         let _watcher = Watcher::new(changed.clone());
-        let mut stream =
-            match build_stream(&device, config, format, renderer.clone(), changed.clone()) {
-                Ok(s) => Some(s),
-                Err(e) => {
-                    let _ = ready.send(Err(e));
-                    return;
-                }
-            };
+        let mut stream = match build_stream(&device, config, format, renderer.clone(), changed.clone()) {
+            Ok(s) => Some(s),
+            Err(e) => {
+                let _ = ready.send(Err(e));
+                return;
+            }
+        };
         if let Err(e) = stream.as_ref().map(|s| s.play()).unwrap_or(Ok(())) {
             let _ = ready.send(Err(format!("start output stream: {e}")));
             return;

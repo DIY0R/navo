@@ -236,16 +236,19 @@ fn body_area(app: &mut App, buf: &mut Buffer, body: Rect) {
 
 // ---------------------------------------------------------------- covers
 
-/// Render an encoded Sixel protocol into `area`.
+/// Render an encoded image protocol into `area`.
 ///
-/// ratatui-image marks the top-left cell with the whole escape sequence as its
-/// symbol (`ForcedWidth(1)`) and every other cell of the image `Skip`. Both
-/// differ from any ordinary cell in `Buffer::diff`, so whenever an image cell
-/// turns into text or background the terminal gets a write for it (Windows
-/// Terminal erases the image pixels under a written cell), and when a
-/// *different* image lands on the same cells the changed anchor re-sends it.
-/// The anchor's style is pinned to the plain background so a moving selection
-/// ramp under a row never re-sends an unchanged thumbnail.
+/// Sixel and iTerm2: ratatui-image marks the top-left cell with the whole
+/// escape sequence as its symbol (`ForcedWidth(1)`) and every other cell of
+/// the image `Skip`. Both differ from any ordinary cell in `Buffer::diff`, so
+/// whenever an image cell turns into text or background the terminal gets a
+/// write for it (the terminal erases the image pixels under a written cell),
+/// and when a *different* image lands on the same cells the changed anchor
+/// re-sends it. The anchor's style is pinned to the plain background so a
+/// moving selection ramp under a row never re-sends an unchanged thumbnail.
+///
+/// Kitty: every cell is a Unicode placeholder whose *foreground colour*
+/// carries the image id, so the cells are left exactly as rendered.
 fn sixel_image(
     buf: &mut Buffer,
     area: Rect,
@@ -253,6 +256,9 @@ fn sixel_image(
     bg: ratatui::style::Color,
 ) {
     ratatui::widgets::Widget::render(ratatui_image::Image::new(proto), area, buf);
+    if matches!(proto, ratatui_image::protocol::Protocol::Kitty(_)) {
+        return;
+    }
     if let Some(c) = buf.cell_mut((area.x, area.y)) {
         c.set_fg(ratatui::style::Color::Reset).set_bg(bg);
         c.modifier = ratatui::style::Modifier::empty();
