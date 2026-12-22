@@ -87,7 +87,10 @@ mod imp {
                 std::thread::sleep(Duration::from_millis(25));
             }
         }
-        let _ = handle.join();
+        if let Err(payload) = handle.join() {
+            // the app thread panicked: the hook has already reported it
+            std::panic::resume_unwind(payload);
+        }
         match rx.recv() {
             Ok(t) => t,
             Err(_) => panic!("the application thread ended without a result"),
