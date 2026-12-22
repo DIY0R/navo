@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Örnatiş — navo</title>
-<meta name="description" content="navoni Windowsga qanday örnatiş mumkin: örnatuvçi, bitta PowerShell buyruği, ZIP yoki manba koddan yiğiş. Linux uçun izohlar.">
+<meta name="description" content="navoni Windows, macOS va Linuxga qanday örnatiş mumkin: örnatuvçi, bitta buyruq, ZIP yoki tar.gz, manba koddan yiğiş.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07070d">
 <meta property="og:title" content="Örnatiş — navo">
-<meta property="og:description" content="navoni Windowsga qanday örnatiş mumkin: örnatuvçi, bitta PowerShell buyruği, ZIP yoki manba koddan yiğiş. Linux uçun izohlar.">
+<meta property="og:description" content="navoni Windows, macOS va Linuxga qanday örnatiş mumkin: örnatuvçi, bitta buyruq, ZIP yoki tar.gz, manba koddan yiğiş.">
 <meta property="og:locale" content="uz_UZ">
 <meta property="og:image" content="https://diy0r.github.io/navo/assets/og.png">
 <meta property="og:image:width" content="1280">
@@ -37,15 +37,16 @@
   </div>
 </div></header>
 <main class="wrap guide">
-<aside class="side" aria-label="Qöllanma"><div class="h">Qöllanma</div><a href="install.html" aria-current="page">Örnatiş</a><div class="sub"><a href="#req">Nima kerak</a><a href="#installer">Örnatuvçi</a><a href="#oneliner">Bitta buyruq bilan</a><a href="#zip">ZIP arxiv</a><a href="#source">Manba koddan</a><a href="#first">Birinçi işga tuşiriş</a><a href="#commands">Buyruqlar</a><a href="#update">Yangilaş va öçiriş</a></div><a href="yandex.html">Yandex Music</a><a href="spotify.html">Spotify</a><a href="keys.html">Tugmalar</a><a href="config.html">Sozlamalar</a><a href="faq.html">Savollar</a></aside>
+<aside class="side" aria-label="Qöllanma"><div class="h">Qöllanma</div><a href="install.html" aria-current="page">Örnatiş</a><div class="sub"><a href="#req">Nima kerak</a><a href="#installer">Örnatuvçi</a><a href="#oneliner">Bitta buyruq bilan</a><a href="#zip">ZIP arxiv</a><a href="#macos">macOS</a><a href="#source">Manba koddan</a><a href="#first">Birinçi işga tuşiriş</a><a href="#commands">Buyruqlar</a><a href="#update">Yangilaş va öçiriş</a></div><a href="yandex.html">Yandex Music</a><a href="spotify.html">Spotify</a><a href="keys.html">Tugmalar</a><a href="config.html">Sozlamalar</a><a href="faq.html">Savollar</a></aside>
 <article class="doc rise">
 <h1>Örnatiş</h1>
-<p class="lead">Windows uçun uç usul va manba koddan yiğiş. Ikkilansangiz, örnatuvçini tanlang.</p>
+<p class="lead">Windows, macOS va Linux, şuningdek manba koddan yiğiş. Windowsda ikkilansangiz, örnatuvçini tanlang.</p>
 
 <h2 id="req">Nima kerak</h2>
 <ul>
-  <li>Windows 10 yoki 11, x64.</li>
-  <li><a href="https://aka.ms/terminal">Windows Terminal</a> 1.22 yoki yangiroği — unda muqovalar haqiqiy rasm sifatida çiziladi (Sixel). Windows 11 da u allaqaçon bor. Boşqa terminallarda ham navo işlaydi, lekin muqovalar rangli bloklardan iborat böladi.</li>
+  <li>Windows 10 yoki 11 (x64), macOS 11 yoki yangiroği (Apple Silicon yoki Intel) yoki Linux (x64).</li>
+  <li>Windowsda: <a href="https://aka.ms/terminal">Windows Terminal</a> 1.22 yoki yangiroği — unda muqovalar haqiqiy rasm sifatida çiziladi (Sixel). Windows 11 da u allaqaçon bor. Boşqa terminallarda ham navo işlaydi, lekin muqovalar rangli bloklardan iborat böladi.</li>
+  <li>macOSda: iTerm2, Ghostty, WezTerm va kitty muqovalarni rasm sifatida körsatadi; Terminal.app blokli muqovalar bilan işlaydi.</li>
   <li>Yandex Music uçun — Yandex akkaunti. Töliq treklar va lossless uçun Yandex Plus obunasi kerak.</li>
   <li>Spotify uçun — Spotify Premium va Spotify for Developersda öz ilovangiz. <a href="spotify.html">Qöllanma</a></li>
 </ul>
@@ -72,17 +73,33 @@
 <div class="code"><pre><code>Get-FileHash .\navo-*-x86_64-pc-windows-msvc.zip -Algorithm SHA256</code></pre></div>
 <p>Xeş <code>SHA256SUMS.txt</code> dagi şu fayl qatori bilan mos kelişi kerak.</p>
 
+<h2 id="macos">macOS</h2>
+<p>macOS 11 yoki yangiroği, Apple Silicon yoki Intel. Terminalda bitta buyruq:</p>
+<div class="code"><pre><code>curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh</code></pre></div>
+<p>Buyruq sönggi relizni topadi, Macingiz uçun arxivni yuklab oladi, uni <code>SHA256SUMS.txt</code> bilan soliştiradi, <code>navo</code> ni <code>~/.local/bin</code> papkasiga qöyadi va karantin belgisini olib taşlaydi. <code>NAVO_INSTALL_DIR=&lt;papka&gt;</code> boşqa joyga örnatadi. Işga tuşiriştan oldin <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.sh">install.sh</a> ni oçib, u nima qilişini öqib çiqişingiz mumkin.</p>
+<h3>Arxiv</h3>
+<p><a href="https://github.com/DIY0R/navo/releases/latest">Reliz sahifasida</a> Macingizga mos faylni tanlang: Apple Silicon (M1 va yangiroq) uçun <code>navo-0.2.3-aarch64-apple-darwin.tar.gz</code>, Intel uçun <code>navo-0.2.3-x86_64-apple-darwin.tar.gz</code>. Uni tekşiring, arxivdan çiqaring va <code>navo</code> ni <code>~/.local/bin</code> ga köçiring:</p>
+<div class="code"><pre><code>shasum -a 256 navo-0.2.3-aarch64-apple-darwin.tar.gz   <span class="c"># SHA256SUMS.txt bilan soliştiring</span>
+tar -xzf navo-0.2.3-aarch64-apple-darwin.tar.gz
+mkdir -p ~/.local/bin &amp;&amp; mv navo-0.2.3-aarch64-apple-darwin/navo ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/navo</code></pre></div>
+<div class="note"><p>Gatekeeper: brauzerda yuklab olingan fayl karantinga tuşadi va macOS uni işga tuşirişga ruxsat bermaydi, çunki navo faqat ad hoc imzolangan. <code>xattr</code> qatori karantinni olib taşlaydi. Bitta buyruq bilan örnatiş buni özi qiladi.</p></div>
+<h3>PATH</h3>
+<p><code>~/.local/bin</code> PATHda bölmasa, örnatiş buyruği bu haqda aytadi. Şu qatorni <code>~/.zprofile</code> (zsh, odatiy qobiq) yoki <code>~/.bash_profile</code> ga qöşing va terminalning yangi oynasini oçing:</p>
+<div class="code"><pre><code>export PATH="$HOME/.local/bin:$PATH"</code></pre></div>
+<p>Yangilaş — <code>navo update</code>, macOSda u Windowsdagidek işlaydi. Öçiriş — <code>~/.local/bin/navo</code> ni öçiring; sozlamalar va keş <code>~/Library/Application Support/navo</code> va <code>~/Library/Caches/navo</code> papkalarida.</p>
+
 <h2 id="source">Manba koddan</h2>
 <p><a href="https://rustup.rs">Rust</a> 1.85 yoki yangiroği kerak. Windowsda — MSVC töplami bilan (rustup uni örnatişni taklif qiladi).</p>
 <div class="code"><pre><code>git clone https://github.com/DIY0R/navo
 cd navo
 cargo build --release -p navo</code></pre></div>
-<p>Tayyor fayl: <code>target\release\navo.exe</code>.</p>
+<p>Tayyor fayl: Windowsda <code>target\release\navo.exe</code>, boşqa tizimlarda <code>target/release/navo</code>.</p>
 <h3>Linux</h3>
-<p>Asosiy platforma — Windows, lekin navo Linuxda ham yiğiladi va işlaydi. Relizda tayyor arxiv bor: <code>navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz</code>. Yiğiş uçun ALSA va OpenSSL sarlavha fayllari kerak:</p>
+<p>Relizda tayyor arxiv bor: <code>navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz</code>, macOS uçun örnatiş buyruği esa Linuxda ham işlaydi: u <code>navo</code> ni <code>~/.local/bin</code> ga qöyadi va yiğindini <code>sha256sum</code> bilan tekşiradi. Yiğiş uçun ALSA va OpenSSL sarlavha fayllari kerak:</p>
 <div class="code"><pre><code><span class="c"># Debian, Ubuntu</span>
 sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pre></div>
-<p>U yerda Windows media tugmalari va bildirişlari yöq; tokenlar 0600 huquqli faylda saqlanadi.</p>
+<p>U yerda Windows media tugmalari va bildirişlari yöq; tokenlar 0600 huquqli faylda saqlanadi. macOSda yiğiş uçun Xcode buyruq qatori vositalari kerak: <code>xcode-select --install</code>.</p>
 
 <h2 id="first">Birinçi işga tuşiriş</h2>
 <ol class="steps">
@@ -96,7 +113,7 @@ sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pr
 
 <h2 id="commands">Buyruqlar</h2>
 <p>Argumentsiz <code>navo</code> pleyerni oçadi. Boşqa buyruqlar:</p>
-<div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Buyruq</th><th>Nima qiladi</th></tr></thead><tbody><tr><td class="k"><code>navo</code></td><td>Pleyerni oçiş</td></tr><tr><td class="k"><code>navo --demo</code></td><td>Töqima musiqa, akkauntlar va tarmoqsiz</td></tr><tr><td class="k"><code>navo doctor</code></td><td>Terminal, ovoz qurilmasi, tarmoq, akkauntlar va Soloistni tekşiriş</td></tr><tr><td class="k"><code>navo update</code><br><code>navo update --check</code></td><td>navo ni oxirgi versiyaga yangilaş yoki faqat yangi versiya bor-yöqligini tekşiriş</td></tr><tr><td class="k"><code>navo logout yandex</code><br><code>navo logout spotify</code></td><td>Servis akkauntidan çiqiş va uning tokenlarini öçiriş</td></tr><tr><td class="k"><code>navo terminal-profile install</code><br><code>navo terminal-profile remove</code></td><td>Windows Terminaldagi «navo» profilini qöşiş yoki olib taşlaş</td></tr><tr><td class="k"><code>navo --version</code></td><td>Versiyani körsatiş</td></tr><tr><td class="k"><code>navo --help</code></td><td>Barça buyruqlar</td></tr></tbody></table></div></div>
+<div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Buyruq</th><th>Nima qiladi</th></tr></thead><tbody><tr><td class="k"><code>navo</code></td><td>Pleyerni oçiş</td></tr><tr><td class="k"><code>navo --demo</code></td><td>Töqima musiqa, akkauntlar va tarmoqsiz</td></tr><tr><td class="k"><code>navo doctor</code></td><td>Terminal, ovoz qurilmasi, tarmoq, akkauntlar va Soloistni tekşiriş</td></tr><tr><td class="k"><code>navo update</code><br><code>navo update --check</code></td><td>navo ni oxirgi versiyaga yangilaş yoki faqat yangi versiya bor-yöqligini tekşiriş</td></tr><tr><td class="k"><code>navo logout yandex</code><br><code>navo logout spotify</code></td><td>Servis akkauntidan çiqiş va uning tokenlarini öçiriş</td></tr><tr><td class="k"><code>navo terminal-profile install</code><br><code>navo terminal-profile remove</code></td><td>Windows Terminaldagi «navo» profilini qöşiş yoki olib taşlaş (faqat Windows)</td></tr><tr><td class="k"><code>navo --version</code></td><td>Versiyani körsatiş</td></tr><tr><td class="k"><code>navo --help</code></td><td>Barça buyruqlar</td></tr></tbody></table></div></div>
 <p>Biror narsa işlamasa, <code>navo doctor</code> dan boşlang: u nimani topganini qatorma-qator körsatadi, sozlamalar va jurnal qayerdaligini ham aytadi.</p>
 <h3>Muhit özgaruvçilari</h3>
 <div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Özgaruvçi</th><th>Nima qiladi</th></tr></thead><tbody><tr><td class="k"><code>NAVO_LOG=debug</code></td><td><code>%LOCALAPPDATA%\navo\navo.log</code> da batafsil jurnal. Darajalar: <code>error</code>, <code>warn</code>, <code>info</code> (odatiy), <code>debug</code>, <code>trace</code></td></tr><tr><td class="k"><code>NAVO_HOME=&lt;papka&gt;</code></td><td>Portativ rejim: hammasi bitta papkada, tokenlar Credential Manager örniga faylda. <a href="config.html#files">Batafsil</a></td></tr><tr><td class="k"><code>NAVO_NO_WT=1</code></td><td>Windows Terminalda qayta oçilmaslik</td></tr></tbody></table></div></div>
@@ -107,9 +124,9 @@ navo</code></pre></div>
 <p>Agar navo ikki marta bosib işga tuşirilsa va eski konsol oynasida oçilsa, Windows Terminal esa örnatilgan bölsa, navo özini Windows Terminalda qayta oçadi — muqovalar u yerda töğri körinadi. cmd, PowerShell yoki Windows Terminalning özidan işga tuşirilganda navo öşa yerda qoladi. <code>NAVO_NO_WT=1</code> buni öçiradi.</p>
 
 <h2 id="update">Yangilaş va öçiriş</h2>
-<p>Yangilaş uçun <code>navo update</code> ni işga tuşiring. Buyruq GitHubdan oxirgi relizni yuklab oladi, uni <code>SHA256SUMS.txt</code> bilan soliştiradi va navo ni öz joyida almaştiradi. navo oçiq bölsa, uni qayta işga tuşiring. PowerShell buyruği yoki yangi örnatuvçini eskisining ustidan örnatiş ham işlaydi. Sozlamalar va kiriş saqlanib qoladi.</p>
+<p>Yangilaş uçun har qanday tizimda <code>navo update</code> ni işga tuşiring. Buyruq GitHubdan oxirgi relizni yuklab oladi, uni <code>SHA256SUMS.txt</code> bilan soliştiradi va navo ni öz joyida almaştiradi. navo oçiq bölsa, uni qayta işga tuşiring. Windowsda PowerShell buyruği yoki yangi örnatuvçini eskisining ustidan örnatiş ham işlaydi; macOS va Linuxda — örnatiş buyruği. Sozlamalar va kiriş saqlanib qoladi.</p>
 <p>navo işga tuşganda yangi versiya çiqqanini 12 soatda bir martadan köp tekşirmaydi. Çiqqan bölsa, holat qatorida bu haqda yozadi va yon paneldagi «система» blokida versiya raqami bilan <code>↑</code> ni körsatadi. Sozlamalardagi <code>update_check = false</code> tekşirişni öçiradi.</p>
-<p>Örnatuvçidan keyin öçiriş: «Sozlamalar» → «Ilovalar» → navo. Windows Terminal profili va PATHdagi yozuv dastur bilan birga öçiriladi. PowerShell buyruğidan keyin <code>navo terminal-profile remove</code> ni işga tuşiring, söng <code>%LOCALAPPDATA%\Programs\navo</code> papkasini, «Pusk» menyusidagi yorliqni va PATHdagi yozuvni qölda öçiring.</p>
+<p>macOS va Linuxda öçiriş — bu <code>~/.local/bin/navo</code> ni öçiriş. Windowsda örnatuvçidan keyin öçiriş: «Sozlamalar» → «Ilovalar» → navo. Windows Terminal profili va PATHdagi yozuv dastur bilan birga öçiriladi. PowerShell buyruğidan keyin <code>navo terminal-profile remove</code> ni işga tuşiring, söng <code>%LOCALAPPDATA%\Programs\navo</code> papkasini, «Pusk» menyusidagi yorliqni va PATHdagi yozuvni qölda öçiring.</p>
 <p>Sozlamalar va keş <code>%APPDATA%\navo</code> va <code>%LOCALAPPDATA%\navo</code> papkalarida qoladi — kerak bölmasa, ularni öçirib taşlang. Tokenlar akkauntdan çiqqanda (<kbd>L</kbd> yoki <code>navo logout yandex</code>, <code>navo logout spotify</code>) yoki qölda Windows Credential Managerda, <code>navo</code> nomli yozuvlarda öçiriladi.</p>
 
 <nav class="pager" aria-label="Qöşni sahifalar"><a class="next" href="yandex.html"><small>Keyingi</small>Yandex Music</a></nav>
@@ -119,7 +136,7 @@ navo</code></pre></div>
   <div>
     <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">Norasmiy mijoz, Yandex va Spotify bilan boğliq emas. Öz obunalaringiz bilan şaxsiy foydalaniş uçun. MIT, © 2026 DIY0R.</p>
-    <p class="sys">navo v0.2.3 · windows x64 · rust · <b>ok</b></p>
+    <p class="sys">navo v0.2.3 · windows · macos · linux · rust · <b>ok</b></p>
   </div>
   <div><h4>Qöllanma</h4><ul><li><a href="install.html">Örnatiş</a></li><li><a href="yandex.html">Yandex Music</a></li><li><a href="spotify.html">Spotify</a></li><li><a href="keys.html">Tugmalar</a></li></ul></div>
   <div><h4>Loyiha</h4><ul><li><a href="https://github.com/DIY0R/navo">GitHub</a></li><li><a href="https://github.com/DIY0R/navo/releases">Relizlar</a></li><li><a href="https://github.com/DIY0R/navo/issues">Muammo haqida xabar beriş</a></li><li><a href="https://github.com/DIY0R/navo/blob/main/LICENSE">MIT litsenziyasi</a></li></ul></div>

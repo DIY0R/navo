@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Установка — navo</title>
-<meta name="description" content="Как установить navo на Windows: установщик, команда PowerShell, ZIP или сборка из исходников.">
+<meta name="description" content="Как установить navo на Windows, macOS и Linux: установщик, одна команда, ZIP или tar.gz, сборка из исходников.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07070d">
 <meta property="og:title" content="Установка — navo">
-<meta property="og:description" content="Как установить navo на Windows: установщик, команда PowerShell, ZIP или сборка из исходников.">
+<meta property="og:description" content="Как установить navo на Windows, macOS и Linux: установщик, одна команда, ZIP или tar.gz, сборка из исходников.">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:image" content="https://diy0r.github.io/navo/assets/og.png">
 <meta property="og:image:width" content="1280">
@@ -37,15 +37,16 @@
   </div>
 </div></header>
 <main class="wrap guide">
-<aside class="side" aria-label="Руководство"><div class="h">Руководство</div><a href="install.html" aria-current="page">Установка</a><div class="sub"><a href="#req">Что нужно</a><a href="#installer">Установщик</a><a href="#oneliner">Одной командой</a><a href="#zip">ZIP-архив</a><a href="#source">Из исходников</a><a href="#first">Первый запуск</a><a href="#commands">Команды</a><a href="#update">Обновление и удаление</a></div><a href="yandex.html">Яндекс Музыка</a><a href="spotify.html">Spotify</a><a href="keys.html">Клавиши</a><a href="config.html">Настройки</a><a href="faq.html">Вопросы</a></aside>
+<aside class="side" aria-label="Руководство"><div class="h">Руководство</div><a href="install.html" aria-current="page">Установка</a><div class="sub"><a href="#req">Что нужно</a><a href="#installer">Установщик</a><a href="#oneliner">Одной командой</a><a href="#zip">ZIP-архив</a><a href="#macos">macOS</a><a href="#source">Из исходников</a><a href="#first">Первый запуск</a><a href="#commands">Команды</a><a href="#update">Обновление и удаление</a></div><a href="yandex.html">Яндекс Музыка</a><a href="spotify.html">Spotify</a><a href="keys.html">Клавиши</a><a href="config.html">Настройки</a><a href="faq.html">Вопросы</a></aside>
 <article class="doc rise">
 <h1>Установка</h1>
-<p class="lead">Три способа для Windows и сборка из исходников. Если не уверены — берите установщик.</p>
+<p class="lead">Windows, macOS и Linux, а также сборка из исходников. На Windows, если не уверены, берите установщик.</p>
 
 <h2 id="req">Что нужно</h2>
 <ul>
-  <li>Windows 10 или 11, x64.</li>
-  <li><a href="https://aka.ms/terminal">Windows Terminal</a> 1.22 или новее — в нём обложки рисуются по-настоящему (Sixel). В Windows 11 он уже есть. В других терминалах navo работает, но обложки будут из цветных блоков.</li>
+  <li>Windows 10 или 11 (x64), macOS 11 или новее (Apple Silicon или Intel) либо Linux (x64).</li>
+  <li>На Windows: <a href="https://aka.ms/terminal">Windows Terminal</a> 1.22 или новее — в нём обложки рисуются по-настоящему (Sixel). В Windows 11 он уже есть. В других терминалах navo работает, но обложки будут из цветных блоков.</li>
+  <li>На macOS: iTerm2, Ghostty, WezTerm и kitty показывают обложки картинками; Terminal.app работает с блочными обложками.</li>
   <li>Для Яндекс Музыки — аккаунт Яндекса. Полные треки и lossless — с подпиской Яндекс Плюс.</li>
   <li>Для Spotify — Spotify Premium и своё приложение в Spotify for Developers. <a href="spotify.html">Инструкция</a></li>
 </ul>
@@ -72,17 +73,33 @@
 <div class="code"><pre><code>Get-FileHash .\navo-*-x86_64-pc-windows-msvc.zip -Algorithm SHA256</code></pre></div>
 <p>Хеш должен совпасть со строкой для этого файла в <code>SHA256SUMS.txt</code>.</p>
 
+<h2 id="macos">macOS</h2>
+<p>macOS 11 или новее, Apple Silicon или Intel. Одна команда в терминале:</p>
+<div class="code"><pre><code>curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh</code></pre></div>
+<p>Команда находит последний релиз, скачивает архив для вашего Mac, сверяет его с <code>SHA256SUMS.txt</code>, кладёт <code>navo</code> в <code>~/.local/bin</code> и снимает карантин. <code>NAVO_INSTALL_DIR=&lt;папка&gt;</code> ставит в другое место. Перед запуском можно открыть <a href="https://raw.githubusercontent.com/DIY0R/navo/main/install.sh">install.sh</a> и прочитать, что он делает.</p>
+<h3>Архив</h3>
+<p>Выберите файл для своего Mac на <a href="https://github.com/DIY0R/navo/releases/latest">странице релиза</a>: <code>navo-0.2.3-aarch64-apple-darwin.tar.gz</code> для Apple Silicon (M1 и новее), <code>navo-0.2.3-x86_64-apple-darwin.tar.gz</code> для Intel. Сверьте, распакуйте и перенесите <code>navo</code> в <code>~/.local/bin</code>:</p>
+<div class="code"><pre><code>shasum -a 256 navo-0.2.3-aarch64-apple-darwin.tar.gz   <span class="c"># сравните с SHA256SUMS.txt</span>
+tar -xzf navo-0.2.3-aarch64-apple-darwin.tar.gz
+mkdir -p ~/.local/bin &amp;&amp; mv navo-0.2.3-aarch64-apple-darwin/navo ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/navo</code></pre></div>
+<div class="note"><p>Gatekeeper: файл, скачанный браузером, попадает в карантин, и macOS не даёт его запустить, потому что navo подписан только ad hoc. Строка с <code>xattr</code> снимает карантин. Команда установки делает это сама.</p></div>
+<h3>PATH</h3>
+<p>Если <code>~/.local/bin</code> нет в PATH, команда установки об этом скажет. Добавьте эту строку в <code>~/.zprofile</code> (zsh, оболочка по умолчанию) или в <code>~/.bash_profile</code> и откройте новое окно терминала:</p>
+<div class="code"><pre><code>export PATH="$HOME/.local/bin:$PATH"</code></pre></div>
+<p>Обновление — <code>navo update</code>, на macOS оно работает так же, как на Windows. Удаление — удалите <code>~/.local/bin/navo</code>; настройки и кеш лежат в <code>~/Library/Application Support/navo</code> и <code>~/Library/Caches/navo</code>.</p>
+
 <h2 id="source">Из исходников</h2>
 <p>Нужен <a href="https://rustup.rs">Rust</a> 1.85 или новее. На Windows — с набором MSVC (rustup предложит его поставить).</p>
 <div class="code"><pre><code>git clone https://github.com/DIY0R/navo
 cd navo
 cargo build --release -p navo</code></pre></div>
-<p>Готовый файл: <code>target\release\navo.exe</code>.</p>
+<p>Готовый файл: <code>target\release\navo.exe</code> на Windows, <code>target/release/navo</code> на остальных системах.</p>
 <h3>Linux</h3>
-<p>Основная платформа — Windows, но navo собирается и работает и на Linux. В релизе есть готовый архив, <code>navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz</code>. Для сборки нужны заголовки ALSA и OpenSSL:</p>
+<p>В релизе есть готовый архив, <code>navo-0.2.3-x86_64-unknown-linux-gnu.tar.gz</code>, а команда установки для macOS работает и на Linux: она кладёт <code>navo</code> в <code>~/.local/bin</code> и проверяет сумму через <code>sha256sum</code>. Для сборки нужны заголовки ALSA и OpenSSL:</p>
 <div class="code"><pre><code><span class="c"># Debian, Ubuntu</span>
 sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pre></div>
-<p>Медиаклавиш Windows и уведомлений там нет; токены хранятся в файле с правами 0600.</p>
+<p>Медиаклавиш Windows и уведомлений там нет; токены хранятся в файле с правами 0600. На macOS для сборки нужны инструменты командной строки Xcode: <code>xcode-select --install</code>.</p>
 
 <h2 id="first">Первый запуск</h2>
 <ol class="steps">
@@ -96,7 +113,7 @@ sudo apt install build-essential pkg-config libasound2-dev libssl-dev</code></pr
 
 <h2 id="commands">Команды</h2>
 <p>Без аргументов <code>navo</code> открывает плеер. Остальные команды:</p>
-<div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Команда</th><th>Что делает</th></tr></thead><tbody><tr><td class="k"><code>navo</code></td><td>Открыть плеер</td></tr><tr><td class="k"><code>navo --demo</code></td><td>Вымышленная музыка, без аккаунтов и сети</td></tr><tr><td class="k"><code>navo doctor</code></td><td>Проверить терминал, устройство вывода звука, сеть, аккаунты и Soloist</td></tr><tr><td class="k"><code>navo update</code><br><code>navo update --check</code></td><td>Обновить navo до последней версии или только проверить, есть ли она</td></tr><tr><td class="k"><code>navo logout yandex</code><br><code>navo logout spotify</code></td><td>Выйти из аккаунта сервиса и удалить его токены</td></tr><tr><td class="k"><code>navo terminal-profile install</code><br><code>navo terminal-profile remove</code></td><td>Добавить или убрать профиль «navo» в Windows Terminal</td></tr><tr><td class="k"><code>navo --version</code></td><td>Показать версию</td></tr><tr><td class="k"><code>navo --help</code></td><td>Все команды</td></tr></tbody></table></div></div>
+<div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Команда</th><th>Что делает</th></tr></thead><tbody><tr><td class="k"><code>navo</code></td><td>Открыть плеер</td></tr><tr><td class="k"><code>navo --demo</code></td><td>Вымышленная музыка, без аккаунтов и сети</td></tr><tr><td class="k"><code>navo doctor</code></td><td>Проверить терминал, устройство вывода звука, сеть, аккаунты и Soloist</td></tr><tr><td class="k"><code>navo update</code><br><code>navo update --check</code></td><td>Обновить navo до последней версии или только проверить, есть ли она</td></tr><tr><td class="k"><code>navo logout yandex</code><br><code>navo logout spotify</code></td><td>Выйти из аккаунта сервиса и удалить его токены</td></tr><tr><td class="k"><code>navo terminal-profile install</code><br><code>navo terminal-profile remove</code></td><td>Добавить или убрать профиль «navo» в Windows Terminal (только Windows)</td></tr><tr><td class="k"><code>navo --version</code></td><td>Показать версию</td></tr><tr><td class="k"><code>navo --help</code></td><td>Все команды</td></tr></tbody></table></div></div>
 <p>Если что-то не работает, начните с <code>navo doctor</code>: он построчно покажет, что нашёл, и где лежат настройки и журнал.</p>
 <h3>Переменные окружения</h3>
 <div class="tbl stack cmds"><div class="scroll"><table><thead><tr><th>Переменная</th><th>Что делает</th></tr></thead><tbody><tr><td class="k"><code>NAVO_LOG=debug</code></td><td>Подробный журнал в <code>%LOCALAPPDATA%\navo\navo.log</code>. Уровни: <code>error</code>, <code>warn</code>, <code>info</code> (по умолчанию), <code>debug</code>, <code>trace</code></td></tr><tr><td class="k"><code>NAVO_HOME=&lt;папка&gt;</code></td><td>Переносной режим: всё в одной папке, токены в файле вместо диспетчера учётных данных. <a href="config.html#files">Подробнее</a></td></tr><tr><td class="k"><code>NAVO_NO_WT=1</code></td><td>Не переоткрываться в Windows Terminal</td></tr></tbody></table></div></div>
@@ -107,9 +124,9 @@ navo</code></pre></div>
 <p>Если navo запущен двойным щелчком и открылся в старом окне консоли, а Windows Terminal установлен, navo переоткроется в Windows Terminal — там обложки выглядят как надо. Из cmd, PowerShell или самого Windows Terminal navo запускается там же, где его вызвали. <code>NAVO_NO_WT=1</code> это отключает.</p>
 
 <h2 id="update">Обновление и удаление</h2>
-<p>Чтобы обновиться, выполните <code>navo update</code>. Команда скачает последний релиз с GitHub, сверит его с <code>SHA256SUMS.txt</code> и заменит navo на месте. Если navo открыт, перезапустите его. Подойдут и команда PowerShell, и новый установщик поверх старого. Настройки и вход сохраняются.</p>
+<p>Чтобы обновиться, на любой системе выполните <code>navo update</code>. Команда скачает последний релиз с GitHub, сверит его с <code>SHA256SUMS.txt</code> и заменит navo на месте. Если navo открыт, перезапустите его. На Windows подойдут и команда PowerShell, и новый установщик поверх старого; на macOS и Linux — команда установки. Настройки и вход сохраняются.</p>
 <p>При запуске navo проверяет, вышла ли новая версия, не чаще раза в 12 часов. Если вышла, пишет об этом в строке состояния и показывает <code>↑</code> с номером версии в блоке «система» на боковой панели. <code>update_check = false</code> в настройках отключает проверку.</p>
-<p>Удаление после установщика: «Параметры» → «Приложения» → navo. Профиль Windows Terminal и запись в PATH удаляются вместе с программой. После команды PowerShell выполните <code>navo terminal-profile remove</code>, затем удалите вручную <code>%LOCALAPPDATA%\Programs\navo</code>, ярлык в меню «Пуск» и запись в PATH.</p>
+<p>На macOS и Linux удаление — это удалить <code>~/.local/bin/navo</code>. На Windows удаление после установщика: «Параметры» → «Приложения» → navo. Профиль Windows Terminal и запись в PATH удаляются вместе с программой. После команды PowerShell выполните <code>navo terminal-profile remove</code>, затем удалите вручную <code>%LOCALAPPDATA%\Programs\navo</code>, ярлык в меню «Пуск» и запись в PATH.</p>
 <p>Настройки и кеш остаются в <code>%APPDATA%\navo</code> и <code>%LOCALAPPDATA%\navo</code> — удалите эти папки, если они больше не нужны. Токены удаляются выходом из аккаунта (<kbd>L</kbd> или <code>navo logout yandex</code>, <code>navo logout spotify</code>) или вручную в диспетчере учётных данных Windows, записи с именем <code>navo</code>.</p>
 
 <nav class="pager" aria-label="Соседние страницы"><a class="next" href="yandex.html"><small>Дальше</small>Яндекс Музыка</a></nav>
@@ -119,7 +136,7 @@ navo</code></pre></div>
   <div>
     <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="" width="22" height="22" style="width:22px;height:22px"><span class="glitch" data-t="navo">navo</span></a>
     <p class="legal">Неофициальный клиент, не связан с Яндексом и Spotify. Для личного использования, с вашими собственными подписками. MIT, © 2026 DIY0R.</p>
-    <p class="sys">navo v0.2.3 · windows x64 · rust · <b>ok</b></p>
+    <p class="sys">navo v0.2.3 · windows · macos · linux · rust · <b>ok</b></p>
   </div>
   <div><h4>Руководство</h4><ul><li><a href="install.html">Установка</a></li><li><a href="yandex.html">Яндекс Музыка</a></li><li><a href="spotify.html">Spotify</a></li><li><a href="keys.html">Клавиши</a></li></ul></div>
   <div><h4>Проект</h4><ul><li><a href="https://github.com/DIY0R/navo">GitHub</a></li><li><a href="https://github.com/DIY0R/navo/releases">Релизы</a></li><li><a href="https://github.com/DIY0R/navo/issues">Сообщить о проблеме</a></li><li><a href="https://github.com/DIY0R/navo/blob/main/LICENSE">Лицензия MIT</a></li></ul></div>
