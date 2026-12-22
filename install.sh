@@ -63,7 +63,7 @@ base=${NAVO_BASE_URL:-"https://github.com/$repo/releases/download/$tag"}
 name="navo-$version-$target"
 archive="$name.tar.gz"
 
-say "Скачиваю $archive…"
+say "Скачиваю ${archive}…"
 fetch "$base/$archive" "$tmp/$archive" \
     || fail "в релизе $tag нет сборки для $target ($(uname -s), $(uname -m))"
 
