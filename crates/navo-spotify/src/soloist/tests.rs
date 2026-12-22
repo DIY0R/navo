@@ -196,7 +196,12 @@ async fn missing_binary_and_key_need_setup() {
     s.default_dir = s.default_dir.join("empty");
     let mgr = SoloistManager::new(s.clone(), Arc::new(MemoryStore::default()));
     assert!(matches!(mgr.status(), SoloistStatus::Missing { .. }));
-    assert!(matches!(mgr.ensure_ready().await, Err(Error::NeedsSetup(m)) if m.contains(process::exe_name())));
+    // where Spotify ships no Soloist (Intel Macs) the message says so instead
+    let missing = |m: &str| match process::platform_note() {
+        Some(note) => m == note,
+        None => m.contains(process::exe_name()),
+    };
+    assert!(matches!(mgr.ensure_ready().await, Err(Error::NeedsSetup(m)) if missing(&m)));
     std::fs::create_dir_all(&s.default_dir).unwrap();
     std::fs::write(s.default_dir.join(process::exe_name()), b"").unwrap();
     assert!(matches!(mgr.status(), SoloistStatus::NeedsKey { .. }));
