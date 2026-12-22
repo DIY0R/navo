@@ -286,8 +286,18 @@ Paths (`directories::BaseDirs`, documented in `paths.rs`):
 At the last commit: `cargo fmt --all --check`; `cargo clippy --workspace
 --all-targets -- -D warnings` for the host (Linux), `x86_64-pc-windows-gnu`,
 `aarch64-apple-darwin`, `x86_64-apple-darwin`; `cargo test --workspace` on
-Linux; the `macos` CI job (clippy, tests including
-`macos_hooks_start_update_and_stop`, build, `navo --version`, Intel check).
+Linux. The Linux and Windows CI jobs are green on the last commit.
+
+**The `macos` CI job has not run.** On 2026-12-22 four attempts (two fresh
+dispatches, two job reruns) were each dropped by GitHub after 15 minutes with
+"The job was not acquired by Runner of type hosted even after multiple
+attempts — capacity constraints, jobs targeting macOS arm64 runners may
+experience longer queue times". No step executed, so the macOS test
+`macos_hooks_start_update_and_stop`, the macOS build and the Intel check are
+still pending. To run it: `gh workflow run ci.yml --ref feat/mac-app`, then
+`gh run watch <id> --exit-status`; if the macOS job is cancelled again with
+that annotation, `gh run rerun --job <job id>` (nothing is wrong with the
+code). Compilation for both Apple targets is verified locally.
 
 ## Unverified — nobody pressed real keys on a real Mac
 
