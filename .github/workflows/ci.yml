@@ -41,3 +41,21 @@ jobs:
       - run: cargo build -p navo --locked
       - name: Smoke test
         run: target/debug/navo.exe --version
+
+  macos:
+    name: macOS · clippy, tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo build -p navo --locked
+      - name: Smoke test
+        run: target/debug/navo --version
+      - name: Intel build
+        run: cargo check -p navo --locked --target x86_64-apple-darwin
