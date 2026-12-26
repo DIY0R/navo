@@ -117,13 +117,17 @@ fn setup() -> anyhow::Result<(Terminal<CrosstermBackend<Stdout>>, Guard)> {
 }
 
 /// Build the image picker: ask the terminal which protocol it speaks (Sixel,
-/// kitty graphics, iTerm2 inline images). Windows Terminal often can't answer
-/// capability queries through ConPTY, so we trust `WT_SESSION` and force
-/// Sixel there; `ui.art = "sixel"` forces Sixel when the query found nothing.
+/// kitty graphics, iTerm2 inline images). Windows Terminal sometimes misses the
+/// query's deadline through ConPTY, so with `WT_SESSION` set we force Sixel;
+/// `ui.art = "sixel"` forces Sixel when the query found nothing.
+///
+/// Without `WT_SESSION` on Windows (Windows Terminal as the default terminal,
+/// see `auto_images`) the answer is all we have, so the deadline is longer.
 fn make_picker(forced: bool) -> Option<ratatui_image::picker::Picker> {
     use ratatui_image::picker::{Picker, ProtocolType, cap_parser::QueryStdioOptions};
     let in_wt = std::env::var_os("WT_SESSION").is_some();
-    let opts = QueryStdioOptions { timeout_ms: 300, ..Default::default() };
+    let timeout_ms = if cfg!(windows) && !in_wt { 600 } else { 300 };
+    let opts = QueryStdioOptions { timeout_ms, ..Default::default() };
     let mut picker = match Picker::from_query_stdio_with_options(opts) {
         Ok(p) => p,
         Err(e) => {
@@ -136,6 +140,25 @@ fn make_picker(forced: bool) -> Option<ratatui_image::picker::Picker> {
         picker.set_protocol_type(ProtocolType::Sixel);
     }
     (picker.protocol_type() != ProtocolType::Halfblocks).then_some(picker)
+}
+
+/// Ask the terminal which image protocol it speaks, for `navo doctor`.
+/// `None` when it answered without one, did not answer, or stdin/stdout is not
+/// a terminal (the query would end up in a pipe).
+pub fn probe_image_protocol() -> Option<&'static str> {
+    use ratatui_image::picker::{Picker, ProtocolType, cap_parser::QueryStdioOptions};
+    use std::io::IsTerminal;
+    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
+        return None;
+    }
+    let opts = QueryStdioOptions { timeout_ms: 600, ..Default::default() };
+    let picker = Picker::from_query_stdio_with_options(opts).ok()?;
+    match picker.protocol_type() {
+        ProtocolType::Sixel => Some("Sixel"),
+        ProtocolType::Kitty => Some("kitty graphics"),
+        ProtocolType::Iterm2 => Some("iTerm2 inline images"),
+        ProtocolType::Halfblocks => None,
+    }
 }
 
 pub async fn run(ctx: AppContext) -> anyhow::Result<()> {

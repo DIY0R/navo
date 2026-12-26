@@ -23,6 +23,7 @@ use navo_core::config::Config;
 use navo_core::{PlatformHooks, PlayerControl, Provider, ProviderKind};
 use std::sync::Arc;
 
+pub use runtime::probe_image_protocol;
 pub use snapshot::{Scene, SnapshotOptions, render_snapshot, render_snapshot_with};
 pub use svg::{SvgOptions, buffer_to_svg};
 pub use term::{ImageHint, TermCaps, TermProgram};

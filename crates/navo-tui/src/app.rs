@@ -2447,12 +2447,19 @@ impl App {
     }
 }
 
-/// Should `ui.art = "auto"` try the terminal's image protocol? Windows
-/// Terminal always (Sixel, forced because ConPTY swallows the query); on
-/// macOS when the terminal is not known to lack images (Terminal.app gets
+/// Should `ui.art = "auto"` try the terminal's image protocol?
+///
+/// On Windows always. Windows Terminal is the default terminal on Windows 11,
+/// and a console it takes over from the console host (PowerShell opened from
+/// the Start menu, `navo` typed there) gets no `WT_SESSION`, so only the
+/// capability query can tell: Windows Terminal 1.22+ answers with Sixel,
+/// conhost and older versions answer without it and get blocks. With
+/// `WT_SESSION` set Sixel is forced (see `make_picker`).
+///
+/// On macOS when the terminal is not known to lack images (Terminal.app gets
 /// blocks without a query); elsewhere blocks, as before.
 pub fn auto_images() -> bool {
-    if std::env::var_os("WT_SESSION").is_some() {
+    if cfg!(windows) || std::env::var_os("WT_SESSION").is_some() {
         return true;
     }
     cfg!(target_os = "macos") && TermCaps::detect().images != crate::term::ImageHint::None

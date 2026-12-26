@@ -117,8 +117,14 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
     } else if std::env::var_os("WT_SESSION").is_some() {
         o.ok("Windows Terminal: обложки в полном качестве");
     } else if cfg!(windows) {
-        o.warn("Это не Windows Terminal: обложки будут нарисованы блоками");
-        o.note("Поставьте Windows Terminal 1.22+ или запустите navo из его профиля «navo»");
+        // Windows Terminal as the default terminal sets no WT_SESSION: ask it
+        match navo_tui::probe_image_protocol() {
+            Some(proto) => o.ok(format!("Терминал понимает {proto}: обложки в полном качестве")),
+            None => {
+                o.warn("Терминал не понимает Sixel: обложки будут нарисованы блоками");
+                o.note("Поставьте Windows Terminal 1.22+ или запустите navo из его профиля «navo»");
+            }
+        }
     } else {
         o.ok(format!("TERM={}", std::env::var("TERM").unwrap_or_else(|_| "—".into())));
     }
