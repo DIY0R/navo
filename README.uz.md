@@ -60,7 +60,7 @@ navo Windows 10 va 11 da, macOS 11 va undan yangisida (Apple Silicon va Intel) h
 
 Windows 10 yoki 11 (x64) va [Windows Terminal](https://aka.ms/terminal) 1.22 yoki yangiroği kerak — unda muqovalar haqiqiy rasm sifatida çiziladi.
 
-**Örnatuvçi.** [Sönggi relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-0.3.0-x64.exe` ni yuklab oling. navo faqat sizning foydalanuvçingiz uçun, `%LOCALAPPDATA%\Programs\navo` papkasiga örnatiladi — administrator huquqlari kerak emas. Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi: PATHga `navo`, Windows Terminalga «navo» profili va iş stolida yorliq (odatda öçiq).
+**Örnatuvçi.** [Sönggi relizdan](https://github.com/DIY0R/navo/releases/latest) `navo-setup-0.3.1-x64.exe` ni yuklab oling. navo faqat sizning foydalanuvçingiz uçun, `%LOCALAPPDATA%\Programs\navo` papkasiga örnatiladi — administrator huquqlari kerak emas. Örnatuvçi «Pusk» menyusiga yorliq qöşadi va uçta bandni taklif qiladi: PATHga `navo`, Windows Terminalga «navo» profili va iş stolida yorliq (odatda öçiq).
 
 **Bitta buyruq bilan** PowerShellda:
 
@@ -70,7 +70,7 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 Buyruq sönggi relizdan ZIPni yuklab oladi, uni `SHA256SUMS.txt` bilan soliştiradi va xuddi şu papkaga örnatadi: «Pusk» menyusida yorliq, PATHda `navo` va Windows Terminal profili bilan.
 
-**ZIP.** `navo-0.3.0-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`.
+**ZIP.** `navo-0.3.1-x86_64-pc-windows-msvc.zip` — arxivdan çiqaring va `navo.exe` ni Windows Terminaldan işga tuşiring. Fayllarni relizdagi `SHA256SUMS.txt` orqali tekşiriş mumkin: `Get-FileHash <fayl> -Algorithm SHA256`.
 
 ### macOS
 
@@ -82,11 +82,11 @@ curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh
 
 Buyruq sönggi relizni topadi, Macingiz uçun arxivni yuklab oladi, uni `SHA256SUMS.txt` bilan soliştiradi, `navo` ni `~/.local/bin` papkasiga qöyadi va karantin belgisini olib taşlaydi. Bu papka PATHda bölmasa, qöşiş kerak bölgan qatorni körsatadi. `NAVO_INSTALL_DIR=<papka>` boşqa joyga örnatadi.
 
-**Arxiv.** Macingizga mos faylni tanlang: Apple Silicon (M1 va yangiroq) uçun `navo-0.3.0-aarch64-apple-darwin.tar.gz`, Intel uçun `navo-0.3.0-x86_64-apple-darwin.tar.gz`. Uni `shasum -a 256 <fayl>` buyruği bilan `SHA256SUMS.txt` ga soliştiring, arxivdan çiqaring va `navo` ni `~/.local/bin` ga köçiring:
+**Arxiv.** Macingizga mos faylni tanlang: Apple Silicon (M1 va yangiroq) uçun `navo-0.3.1-aarch64-apple-darwin.tar.gz`, Intel uçun `navo-0.3.1-x86_64-apple-darwin.tar.gz`. Uni `shasum -a 256 <fayl>` buyruği bilan `SHA256SUMS.txt` ga soliştiring, arxivdan çiqaring va `navo` ni `~/.local/bin` ga köçiring:
 
 ```sh
-tar -xzf navo-0.3.0-aarch64-apple-darwin.tar.gz
-mkdir -p ~/.local/bin && mv navo-0.3.0-aarch64-apple-darwin/navo ~/.local/bin/
+tar -xzf navo-0.3.1-aarch64-apple-darwin.tar.gz
+mkdir -p ~/.local/bin && mv navo-0.3.1-aarch64-apple-darwin/navo ~/.local/bin/
 xattr -d com.apple.quarantine ~/.local/bin/navo
 ```
 
@@ -104,7 +104,7 @@ Terminallar: iTerm2, WezTerm, kitty va Ghostty muqovalarni rasm sifatida körsat
 
 ### Linux
 
-`navo-0.3.0-x86_64-unknown-linux-gnu.tar.gz` (x64, ALSA). Öşa örnatiş buyruği Linuxda ham işlaydi: u `navo` ni `~/.local/bin` ga qöyadi va yiğindini `sha256sum` bilan tekşiradi.
+`navo-0.3.1-x86_64-unknown-linux-gnu.tar.gz` (x64, ALSA). Öşa örnatiş buyruği Linuxda ham işlaydi: u `navo` ni `~/.local/bin` ga qöyadi va yiğindini `sha256sum` bilan tekşiradi.
 
 **Manba koddan** — Rust 1.85 yoki yangiroği kerak:
 

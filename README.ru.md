@@ -60,7 +60,7 @@ navo работает на Windows 10 и 11, на macOS 11 и новее (Apple 
 
 Нужны Windows 10 или 11 (x64) и [Windows Terminal](https://aka.ms/terminal) 1.22 или новее — в нём обложки рисуются по-настоящему.
 
-**Установщик.** Скачайте `navo-setup-0.3.0-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). navo ставится только для вашего пользователя, в `%LOCALAPPDATA%\Programs\navo`, — права администратора не нужны. Установщик добавит ярлык в меню «Пуск» и предложит три пункта: `navo` в PATH, профиль «navo» в Windows Terminal и ярлык на рабочем столе (по умолчанию выключен).
+**Установщик.** Скачайте `navo-setup-0.3.1-x64.exe` со [страницы релиза](https://github.com/DIY0R/navo/releases/latest). navo ставится только для вашего пользователя, в `%LOCALAPPDATA%\Programs\navo`, — права администратора не нужны. Установщик добавит ярлык в меню «Пуск» и предложит три пункта: `navo` в PATH, профиль «navo» в Windows Terminal и ярлык на рабочем столе (по умолчанию выключен).
 
 **Одной командой** в PowerShell:
 
@@ -70,7 +70,7 @@ irm https://raw.githubusercontent.com/DIY0R/navo/main/install.ps1 | iex
 
 Команда скачает ZIP из последнего релиза, сверит его с `SHA256SUMS.txt` и поставит в ту же папку, с ярлыком в меню «Пуск», `navo` в PATH и профилем Windows Terminal.
 
-**ZIP.** `navo-0.3.0-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`.
+**ZIP.** `navo-0.3.1-x86_64-pc-windows-msvc.zip` — распакуйте и запустите `navo.exe` из Windows Terminal. Проверить файлы можно по `SHA256SUMS.txt` из релиза: `Get-FileHash <файл> -Algorithm SHA256`.
 
 ### macOS
 
@@ -82,11 +82,11 @@ curl -fsSL https://raw.githubusercontent.com/DIY0R/navo/main/install.sh | sh
 
 Команда находит последний релиз, скачивает архив для вашего Mac, сверяет его с `SHA256SUMS.txt`, кладёт `navo` в `~/.local/bin` и снимает карантин. Если этой папки нет в PATH, она напечатает строку, которую нужно добавить. `NAVO_INSTALL_DIR=<папка>` ставит в другое место.
 
-**Архив.** Выберите файл для своего Mac: `navo-0.3.0-aarch64-apple-darwin.tar.gz` для Apple Silicon (M1 и новее), `navo-0.3.0-x86_64-apple-darwin.tar.gz` для Intel. Сверьте его с `SHA256SUMS.txt` командой `shasum -a 256 <файл>`, распакуйте и перенесите `navo` в `~/.local/bin`:
+**Архив.** Выберите файл для своего Mac: `navo-0.3.1-aarch64-apple-darwin.tar.gz` для Apple Silicon (M1 и новее), `navo-0.3.1-x86_64-apple-darwin.tar.gz` для Intel. Сверьте его с `SHA256SUMS.txt` командой `shasum -a 256 <файл>`, распакуйте и перенесите `navo` в `~/.local/bin`:
 
 ```sh
-tar -xzf navo-0.3.0-aarch64-apple-darwin.tar.gz
-mkdir -p ~/.local/bin && mv navo-0.3.0-aarch64-apple-darwin/navo ~/.local/bin/
+tar -xzf navo-0.3.1-aarch64-apple-darwin.tar.gz
+mkdir -p ~/.local/bin && mv navo-0.3.1-aarch64-apple-darwin/navo ~/.local/bin/
 xattr -d com.apple.quarantine ~/.local/bin/navo
 ```
 
@@ -104,7 +104,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ### Linux
 
-`navo-0.3.0-x86_64-unknown-linux-gnu.tar.gz` (x64, ALSA). Та же команда установки работает и на Linux: она кладёт `navo` в `~/.local/bin` и проверяет сумму через `sha256sum`.
+`navo-0.3.1-x86_64-unknown-linux-gnu.tar.gz` (x64, ALSA). Та же команда установки работает и на Linux: она кладёт `navo` в `~/.local/bin` и проверяет сумму через `sha256sum`.
 
 **Из исходников** — нужен Rust 1.85 или новее:
 
