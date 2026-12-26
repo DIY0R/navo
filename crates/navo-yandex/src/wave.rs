@@ -3,6 +3,7 @@
 use crate::api::RotorSessionDto;
 use crate::client::{Client, Req};
 use crate::convert;
+use navo_core::tr;
 use navo_core::{Result, Track};
 use serde_json::{Map, Value, json};
 
@@ -33,7 +34,9 @@ pub async fn new_session(client: &Client, queue: &[String]) -> Result<(WaveSessi
         body["queue"] = json!(queue);
     }
     let dto: RotorSessionDto = client.send(Req::post("/rotor/session/new").json(body)).await?;
-    let id = dto.radio_session_id.clone().ok_or_else(|| navo_core::Error::api("волна: нет id сессии"))?;
+    let id = dto.radio_session_id.clone().ok_or_else(|| {
+        navo_core::Error::api(tr!("волна: нет id сессии", "wave: no session id", "tölqin: sessiya idsi yöq"))
+    })?;
     let tracks = batch_tracks(&dto);
     Ok((WaveSession { id, batch_id: dto.batch_id.clone() }, tracks))
 }

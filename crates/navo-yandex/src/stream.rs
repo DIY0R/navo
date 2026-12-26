@@ -10,6 +10,7 @@ use futures_util::StreamExt;
 use hmac::{Hmac, KeyInit, Mac};
 use md5::{Digest, Md5};
 use navo_core::{BufferWriter, Error, Quality, Result, StreamInfo, StreamSource, progressive};
+use navo_core::{tr, trf};
 use sha2::Sha256;
 use std::time::Duration;
 
@@ -68,9 +69,10 @@ pub struct Decryptor(Aes128Ctr);
 
 impl Decryptor {
     pub fn new(key_hex: &str, offset: u64) -> Result<Self> {
-        let key = hex::decode(key_hex.trim()).map_err(|_| Error::api("неверный ключ трека"))?;
-        let mut c =
-            Aes128Ctr::new_from_slices(&key, &[0u8; 16]).map_err(|_| Error::api("неверный ключ трека"))?;
+        let key = hex::decode(key_hex.trim())
+            .map_err(|_| Error::api(tr!("неверный ключ трека", "bad track key", "trek kaliti notöğri")))?;
+        let mut c = Aes128Ctr::new_from_slices(&key, &[0u8; 16])
+            .map_err(|_| Error::api(tr!("неверный ключ трека", "bad track key", "trek kaliti notöğri")))?;
         c.seek(offset);
         Ok(Self(c))
     }
@@ -158,7 +160,9 @@ pub async fn file_info(client: &Client, track_id: &str, quality: &str, codecs: &
         .query("transports", TRANSPORT)
         .query("sign", sign);
     let dto: FileInfoDto = client.send(req).await?;
-    dto.download_info.and_then(Resolved::from_file_info).ok_or_else(|| Error::api("нет ссылки на файл"))
+    dto.download_info
+        .and_then(Resolved::from_file_info)
+        .ok_or_else(|| Error::api(tr!("нет ссылки на файл", "no file link", "fayl havolasi yöq")))
 }
 
 /// Pick a legacy download-info entry.
@@ -183,7 +187,13 @@ pub async fn legacy(client: &Client, track_id: &str, q: Quality) -> Result<Resol
     let pick = pick_legacy(list, q).ok_or(Error::Unavailable)?;
     let info_url = pick.download_info_url.clone().ok_or(Error::Unavailable)?;
     let xml = client.get_text(&info_url).await?;
-    let x = DownloadXml::parse(&xml).ok_or_else(|| Error::api("неожиданный ответ download-info"))?;
+    let x = DownloadXml::parse(&xml).ok_or_else(|| {
+        Error::api(tr!(
+            "неожиданный ответ download-info",
+            "unexpected download-info response",
+            "download-info kutilmagan javobi"
+        ))
+    })?;
     Ok(Resolved {
         urls: vec![legacy_url(&x)],
         key: None,
@@ -303,7 +313,11 @@ async fn pump(
                 Err(e) => {
                     retries += 1;
                     if retries > MAX_RETRIES || writer.is_abandoned() {
-                        writer.fail(format!("загрузка не удалась: {e}"));
+                        writer.fail(trf!(
+                            "загрузка не удалась: {e}",
+                            "download failed: {e}",
+                            "yuklab bölmadi: {e}"
+                        ));
                         return;
                     }
                     idx += 1;
@@ -353,7 +367,7 @@ async fn pump(
         }
         retries += 1;
         if retries > MAX_RETRIES || writer.is_abandoned() {
-            writer.fail("соединение прервано");
+            writer.fail(tr!("соединение прервано", "connection lost", "aloqa uzildi"));
             return;
         }
         tokio::time::sleep(Duration::from_millis(500 * u64::from(retries))).await;

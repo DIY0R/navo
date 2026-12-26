@@ -20,6 +20,7 @@ use crate::app::{App, Hit, Pane, Setting};
 use crate::text;
 use crate::theme::Palette;
 use navo_core::config::UiTheme;
+use navo_core::tr;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
@@ -65,7 +66,13 @@ fn rows() -> Vec<Row> {
 
 pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
     let p = app.theme.pal;
-    super::view_title(app, buf, main, "настройки", "сохраняются сразу");
+    super::view_title(
+        app,
+        buf,
+        main,
+        tr!("настройки", "settings", "sozlamalar"),
+        tr!("сохраняются сразу", "saved at once", "darhol saqlanadi"),
+    );
     let r = Rect::new(main.x + 3, main.y + 1, main.width.saturating_sub(6), main.height.saturating_sub(1));
     if r.width < 30 || r.height < 4 {
         return;
@@ -181,18 +188,25 @@ pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
                     }
                     let x = swatch(buf, x0 + 2, gy, &pal);
                     let name_st = if is_cur { bold(p.text) } else { fg(p.muted) };
-                    let x = put(buf, x + 2, gy, pal.name, 12, name_st);
+                    let x = put(buf, x + 2, gy, pal.title(), 12, name_st);
                     let id_x = (x0 + 2 + SWATCH_W + 2 + 12).max(x + 2);
                     put(buf, id_x, gy, kind.id(), (x0 + col_w).saturating_sub(id_x + 1), fg(p.faint));
                     app.hits.push((Rect::new(x0, gy, col_w.saturating_sub(1), 1), Hit::Pack(*i)));
                 }
             };
         if two_cols {
-            gallery(app, buf, r.x, y, "тёмные темы", &dark);
-            gallery(app, buf, r.x + col_w, y, "светлые темы", &light);
+            gallery(app, buf, r.x, y, tr!("тёмные темы", "dark themes", "qoronği mavzular"), &dark);
+            gallery(app, buf, r.x + col_w, y, tr!("светлые темы", "light themes", "oçiq mavzular"), &light);
         } else {
-            gallery(app, buf, r.x, y, "тёмные темы", &dark);
-            gallery(app, buf, r.x, y + 2 + dark.len() as u16, "светлые темы", &light);
+            gallery(app, buf, r.x, y, tr!("тёмные темы", "dark themes", "qoronği mavzular"), &dark);
+            gallery(
+                app,
+                buf,
+                r.x,
+                y + 2 + dark.len() as u16,
+                tr!("светлые темы", "light themes", "oçiq mavzular"),
+                &light,
+            );
         }
         y += gallery_rows;
     }
@@ -201,8 +215,11 @@ pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
     if y + 1 < r.bottom() {
         let hy = r.bottom() - 1;
         let mut cx = r.x;
-        for (k, l) in [("← →", "изменить"), ("enter", "дальше"), ("esc", "закрыть")]
-        {
+        for (k, l) in [
+            ("← →", tr!("изменить", "change", "özgartiriş")),
+            ("enter", tr!("дальше", "next", "keyingi")),
+            ("esc", tr!("закрыть", "close", "yopiş")),
+        ] {
             if cx + widgets::keycap_width(k, l) > r.right() {
                 break;
             }

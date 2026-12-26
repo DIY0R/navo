@@ -3,6 +3,7 @@
 //! console window (Start menu / Explorer on systems where conhost is the default).
 
 use anyhow::Context;
+use navo_core::tr;
 use std::path::PathBuf;
 
 /// Stable GUID of the navo profile.
@@ -24,9 +25,17 @@ pub fn profile_installed() -> bool {
 /// "Cascadia Code NF" is not installed by default, and naming a missing font
 /// makes Windows Terminal show a warning every time the profile opens.
 pub fn install_profile() -> anyhow::Result<PathBuf> {
-    let exe = std::env::current_exe().context("не удалось определить путь к navo.exe")?;
+    let exe = std::env::current_exe().context(tr!(
+        "не удалось определить путь к navo.exe",
+        "could not find the path to navo.exe",
+        "navo.exe yölini aniqlab bölmadi"
+    ))?;
     let icon = exe.with_file_name("navo.ico");
-    let dir = fragment_dir().context("переменная LOCALAPPDATA не задана")?;
+    let dir = fragment_dir().context(tr!(
+        "переменная LOCALAPPDATA не задана",
+        "LOCALAPPDATA is not set",
+        "LOCALAPPDATA özgaruvçisi berilmagan"
+    ))?;
     std::fs::create_dir_all(&dir)?;
     let mut profile = serde_json::json!({
         "name": "navo",

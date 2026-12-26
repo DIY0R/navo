@@ -20,6 +20,7 @@ pub mod theme;
 mod ui;
 
 use navo_core::config::Config;
+use navo_core::tr;
 use navo_core::{PlatformHooks, PlayerControl, Provider, ProviderKind};
 use std::sync::Arc;
 
@@ -65,7 +66,7 @@ pub fn demo_context() -> AppContext {
         platform: Arc::new(navo_core::platform::NoPlatform),
         config,
         http,
-        audio_device: Some("демо-плеер".into()),
+        audio_device: Some(tr!("демо-плеер", "demo player", "demo pleyer").into()),
         update_check: None,
     }
 }

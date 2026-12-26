@@ -3,6 +3,7 @@
 
 use crate::store::{self, SecretStore};
 use navo_core::{Error, Result};
+use navo_core::{tr, trf};
 use serde::Deserialize;
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -161,7 +162,7 @@ impl Auth {
             self.clear_locked(slot);
             return Err(Error::NotLoggedIn);
         };
-        let client_id = self.client_id().ok_or_else(|| Error::NeedsSetup(crate::NEEDS_CLIENT_ID.into()))?;
+        let client_id = self.client_id().ok_or_else(|| Error::NeedsSetup(crate::needs_client_id().into()))?;
         let form = [("grant_type", "refresh_token"), ("refresh_token", &refresh), ("client_id", &client_id)];
         match self.token_request(&form).await {
             Ok(mut t) => {
@@ -184,7 +185,7 @@ impl Auth {
 
     /// Exchange the authorization code from the redirect.
     pub async fn exchange_code(&self, code: &str, verifier: &str, redirect_uri: &str) -> Result<Tokens> {
-        let client_id = self.client_id().ok_or_else(|| Error::NeedsSetup(crate::NEEDS_CLIENT_ID.into()))?;
+        let client_id = self.client_id().ok_or_else(|| Error::NeedsSetup(crate::needs_client_id().into()))?;
         let form = [
             ("grant_type", "authorization_code"),
             ("code", code),
@@ -193,7 +194,11 @@ impl Auth {
             ("code_verifier", verifier),
         ];
         let t = self.token_request(&form).await.map_err(|e| match e {
-            TokenFailure::InvalidGrant => Error::api("код входа устарел, попробуйте ещё раз"),
+            TokenFailure::InvalidGrant => Error::api(tr!(
+                "код входа устарел, попробуйте ещё раз",
+                "the sign-in code expired, try again",
+                "kiriş kodi eskirdi, qayta urinib köring"
+            )),
             TokenFailure::Other(e) => e,
         })?;
         self.persist(&t)?;
@@ -213,8 +218,13 @@ impl Auth {
         let status = resp.status();
         let body = resp.text().await.map_err(|e| TokenFailure::Other(Error::network(e)))?;
         if status.is_success() {
-            let r: TokenResponse = serde_json::from_str(&body)
-                .map_err(|e| TokenFailure::Other(Error::api(format!("ответ токена: {e}"))))?;
+            let r: TokenResponse = serde_json::from_str(&body).map_err(|e| {
+                TokenFailure::Other(Error::api(trf!(
+                    "ответ токена: {e}",
+                    "token response: {e}",
+                    "token javobi: {e}"
+                )))
+            })?;
             return Ok(Tokens {
                 access_token: r.access_token,
                 refresh_token: r.refresh_token.filter(|s| !s.is_empty()),
@@ -227,7 +237,12 @@ impl Auth {
         match serde_json::from_str::<TokenError>(&body) {
             Ok(e) if e.error == "invalid_grant" => Err(TokenFailure::InvalidGrant),
             Ok(e) if e.error == "invalid_client" => Err(TokenFailure::Other(Error::NeedsSetup(
-                "Spotify не принял Client ID — проверьте его в настройках".into(),
+                tr!(
+                    "Spotify не принял Client ID — проверьте его в настройках",
+                    "Spotify rejected the Client ID — check it in the settings",
+                    "Spotify Client IDni qabul qilmadi — uni sozlamalarda tekşiring"
+                )
+                .into(),
             ))),
             Ok(e) => Err(TokenFailure::Other(Error::api(format!(
                 "Spotify: {}",

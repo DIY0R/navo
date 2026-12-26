@@ -3,6 +3,7 @@
 use anyhow::Context;
 use navo_core::config::Config;
 use navo_core::{AuthState, PlayerControl, Provider};
+use navo_core::{tr, trf};
 use std::time::{Duration, Instant};
 
 /// Hidden `navo play-test`: search Yandex Music, open the first playable track
@@ -111,18 +112,34 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
         o.paint((107, 113, 128), &format!("{} · {}", std::env::consts::OS, std::env::consts::ARCH))
     );
 
-    o.head("Терминал");
+    o.head(tr!("Терминал", "Terminal", "Terminal"));
     if cfg!(target_os = "macos") {
         terminal_macos(&mut o);
     } else if std::env::var_os("WT_SESSION").is_some() {
-        o.ok("Windows Terminal: обложки в полном качестве");
+        o.ok(tr!(
+            "Windows Terminal: обложки в полном качестве",
+            "Windows Terminal: covers in full quality",
+            "Windows Terminal: muqovalar töliq sifatda"
+        ));
     } else if cfg!(windows) {
         // Windows Terminal as the default terminal sets no WT_SESSION: ask it
         match navo_tui::probe_image_protocol() {
-            Some(proto) => o.ok(format!("Терминал понимает {proto}: обложки в полном качестве")),
+            Some(proto) => o.ok(trf!(
+                "Терминал понимает {proto}: обложки в полном качестве",
+                "The terminal speaks {proto}: covers in full quality",
+                "Terminal {proto} ni tuşunadi: muqovalar töliq sifatda"
+            )),
             None => {
-                o.warn("Терминал не понимает Sixel: обложки будут нарисованы блоками");
-                o.note("Поставьте Windows Terminal 1.22+ или запустите navo из его профиля «navo»");
+                o.warn(tr!(
+                    "Терминал не понимает Sixel: обложки будут нарисованы блоками",
+                    "The terminal does not speak Sixel: covers will be drawn with blocks",
+                    "Terminal Sixelni tuşunmaydi: muqovalar bloklar bilan çiziladi"
+                ));
+                o.note(tr!(
+                    "Поставьте Windows Terminal 1.22+ или запустите navo из его профиля «navo»",
+                    "Install Windows Terminal 1.22+ or start navo from its “navo” profile",
+                    "Windows Terminal 1.22+ ni örnating yoki navoni uning «navo» profilidan işga tuşiring"
+                ));
             }
         }
     } else {
@@ -130,61 +147,91 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
     }
     if cfg!(windows) {
         if crate::wt::profile_installed() {
-            o.ok("Профиль «navo» в Windows Terminal установлен");
+            o.ok(tr!(
+                "Профиль «navo» в Windows Terminal установлен",
+                "The “navo” profile is installed in Windows Terminal",
+                "Windows Terminalda «navo» profili örnatilgan"
+            ));
         } else {
-            o.note("Профиль для Windows Terminal: navo terminal-profile install");
+            o.note(tr!(
+                "Профиль для Windows Terminal: navo terminal-profile install",
+                "A Windows Terminal profile: navo terminal-profile install",
+                "Windows Terminal uçun profil: navo terminal-profile install"
+            ));
         }
     }
 
-    o.head("Версия");
+    o.head(tr!("Версия", "Version", "Versiya"));
     let http = reqwest::Client::builder()
         .user_agent(navo_core::USER_AGENT)
         .timeout(std::time::Duration::from_secs(10))
         .build()?;
     match crate::update::latest(&http).await {
         Ok(r) if r.version > crate::update::Version::current() => {
-            o.warn(format!("Вышла navo {}: обновить командой navo update", r.version));
+            o.warn(trf!(
+                "Вышла navo {}: обновить командой navo update",
+                "navo {} is out: update with navo update",
+                "navo {} çiqdi: navo update buyruği bilan yangilang",
+                r.version
+            ));
         }
-        Ok(_) => o.ok(format!("navo {} — последняя версия", navo_core::VERSION)),
-        Err(e) => o.note(format!("Не удалось проверить обновления: {e}")),
+        Ok(_) => o.ok(trf!(
+            "navo {} — последняя версия",
+            "navo {} is the latest version",
+            "navo {} — eng sönggi versiya",
+            navo_core::VERSION
+        )),
+        Err(e) => o.note(trf!(
+            "Не удалось проверить обновления: {e}",
+            "Could not check for updates: {e}",
+            "Yangilanişlarni tekşirib bölmadi: {e}"
+        )),
     }
 
-    o.head("Файлы");
-    o.ok(format!("Настройки  {}", navo_core::paths::config_file().display()));
-    o.ok(format!("Журнал     {}", navo_core::paths::log_file().display()));
+    o.head(tr!("Файлы", "Files", "Fayllar"));
+    o.ok(trf!("Настройки  {}", "Settings  {}", "Sozlamalar  {}", navo_core::paths::config_file().display()));
+    o.ok(trf!("Журнал     {}", "Log       {}", "Jurnal      {}", navo_core::paths::log_file().display()));
 
-    o.head("Звук");
+    o.head(tr!("Звук", "Sound", "Tovuş"));
     match navo_audio::Engine::new(tokio::runtime::Handle::current(), crate::engine_options(config)) {
         Ok(engine) => match engine.output_device_name() {
-            Some(name) => o.ok(format!("Вывод: {name}")),
-            None => o.warn("Устройство вывода не найдено: navo будет играть беззвучно"),
+            Some(name) => o.ok(trf!("Вывод: {name}", "Output: {name}", "Çiqiş: {name}")),
+            None => o.warn(tr!(
+                "Устройство вывода не найдено: navo будет играть беззвучно",
+                "No output device: navo will play silently",
+                "Çiqiş qurilmasi topilmadi: navo ovozsiz ijro etadi"
+            )),
         },
-        Err(e) => o.bad(format!("Звук не запустился: {e}")),
+        Err(e) => {
+            o.bad(trf!("Звук не запустился: {e}", "Sound did not start: {e}", "Tovuş işga tuşmadi: {e}"))
+        }
     }
     if cfg!(target_os = "macos") {
         integrations_macos(&mut o, config);
     }
 
-    o.head("Сеть");
+    o.head(tr!("Сеть", "Network", "Tarmoq"));
     let http = reqwest::Client::builder()
         .user_agent(navo_core::USER_AGENT)
         .timeout(Duration::from_secs(8))
         .build()?;
     for (name, url) in [
-        ("Яндекс Музыка", "https://api.music.yandex.net/"),
+        (tr!("Яндекс Музыка", "Yandex Music", "Yandex Music"), "https://api.music.yandex.net/"),
         ("Spotify", "https://api.spotify.com/v1/"),
         ("LRCLIB", "https://lrclib.net/"),
     ] {
         match http.get(url).send().await {
-            Ok(_) => o.ok(format!("{name} доступен")),
-            Err(e) => o.bad(format!("{name} недоступен: {e}")),
+            Ok(_) => o.ok(trf!("{name} доступен", "{name} is reachable", "{name} mavjud")),
+            Err(e) => {
+                o.bad(trf!("{name} недоступен: {e}", "{name} is unreachable: {e}", "{name} mavjud emas: {e}"))
+            }
         }
     }
 
-    o.head("Аккаунты");
+    o.head(tr!("Аккаунты", "Accounts", "Akkauntlar"));
     match navo_yandex::YandexProvider::new(config) {
-        Ok(p) => describe(&mut o, "Яндекс Музыка", p.auth_state().await),
-        Err(e) => o.bad(format!("Яндекс Музыка: {e}")),
+        Ok(p) => describe(&mut o, tr!("Яндекс Музыка", "Yandex Music", "Yandex Music"), p.auth_state().await),
+        Err(e) => o.bad(trf!("Яндекс Музыка: {e}", "Yandex Music: {e}", "Yandex Music: {e}")),
     }
     match navo_spotify::SpotifyProvider::new(config) {
         Ok(p) => {
@@ -193,22 +240,36 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
             if config.spotify.engine == navo_core::config::SpotifyEngine::Soloist {
                 match p.soloist_status() {
                     S::Missing { download_page } => {
-                        o.warn("Spotify Soloist не найден");
+                        o.warn(tr!(
+                            "Spotify Soloist не найден",
+                            "Spotify Soloist not found",
+                            "Spotify Soloist topilmadi"
+                        ));
                         match navo_spotify::soloist::process::platform_note() {
                             Some(note) => o.note(note),
-                            None => o.note(format!("Скачайте его: {download_page}")),
+                            None => o.note(trf!(
+                                "Скачайте его: {download_page}",
+                                "Download it: {download_page}",
+                                "Uni yuklab oling: {download_page}"
+                            )),
                         }
                     }
-                    S::NeedsKey { .. } => {
-                        o.warn("Spotify Soloist найден, но нет ключа — войдите в Spotify в navo")
-                    }
+                    S::NeedsKey { .. } => o.warn(tr!(
+                        "Spotify Soloist найден, но нет ключа — войдите в Spotify в navo",
+                        "Spotify Soloist found, but no key — sign in to Spotify in navo",
+                        "Spotify Soloist topildi, lekin kalit yöq — navoda Spotifyga kiring"
+                    )),
                     S::Found { path } | S::Ready { path, .. } | S::NotPaired { path, .. } => {
                         o.ok(format!("Spotify Soloist: {}", path.display()))
                     }
                     S::Failed { message, .. } => o.bad(format!("Spotify Soloist: {message}")),
                 }
             } else {
-                o.ok("Spotify: режим пульта для приложения Spotify");
+                o.ok(tr!(
+                    "Spotify: режим пульта для приложения Spotify",
+                    "Spotify: remote mode for the Spotify app",
+                    "Spotify: Spotify ilovasi uçun pult rejimi"
+                ));
             }
         }
         Err(e) => o.bad(format!("Spotify: {e}")),
@@ -216,9 +277,9 @@ pub async fn run(config: &Config) -> anyhow::Result<()> {
 
     println!();
     if o.problems == 0 {
-        println!("  {}\n", o.paint((110, 131, 255), "Всё в порядке."));
+        println!("  {}\n", o.paint((110, 131, 255), tr!("Всё в порядке.", "All good.", "Hammasi joyida.")));
     } else {
-        println!("  Замечаний: {}\n", o.problems);
+        println!("{}", trf!("  Замечаний: {}\n", "  Issues: {}\n", "  Muammolar: {}\n", o.problems));
     }
     Ok(())
 }
@@ -229,50 +290,108 @@ fn terminal_macos(o: &mut Out) {
     let caps = o.caps;
     let name = caps.program.name();
     match caps.images {
-        ImageHint::Kitty => o.ok(format!("{name}: обложки через kitty graphics")),
-        ImageHint::Iterm2 => o.ok(format!("{name}: обложки через iTerm2 inline images")),
-        ImageHint::Sixel => o.ok(format!("{name}: обложки через Sixel")),
+        ImageHint::Kitty => o.ok(trf!(
+            "{name}: обложки через kitty graphics",
+            "{name}: covers through kitty graphics",
+            "{name}: muqovalar kitty graphics orqali"
+        )),
+        ImageHint::Iterm2 => o.ok(trf!(
+            "{name}: обложки через iTerm2 inline images",
+            "{name}: covers through iTerm2 inline images",
+            "{name}: muqovalar iTerm2 inline images orqali"
+        )),
+        ImageHint::Sixel => o.ok(trf!(
+            "{name}: обложки через Sixel",
+            "{name}: covers through Sixel",
+            "{name}: muqovalar Sixel orqali"
+        )),
         ImageHint::None if caps.program == TermProgram::AppleTerminal => {
-            o.warn("Terminal.app: картинок нет, обложки будут нарисованы блоками");
-            o.note("Полные обложки: iTerm2, Ghostty, kitty или WezTerm");
+            o.warn(tr!(
+                "Terminal.app: картинок нет, обложки будут нарисованы блоками",
+                "Terminal.app: no pictures, covers will be drawn with blocks",
+                "Terminal.app: rasmlar yöq, muqovalar bloklar bilan çiziladi"
+            ));
+            o.note(tr!(
+                "Полные обложки: iTerm2, Ghostty, kitty или WezTerm",
+                "Full covers: iTerm2, Ghostty, kitty or WezTerm",
+                "Töliq muqovalar: iTerm2, Ghostty, kitty yoki WezTerm"
+            ));
         }
-        ImageHint::None => o.warn(format!("{name}: картинок нет, обложки будут нарисованы блоками")),
+        ImageHint::None => o.warn(trf!(
+            "{name}: картинок нет, обложки будут нарисованы блоками",
+            "{name}: no pictures, covers will be drawn with blocks",
+            "{name}: rasmlar yöq, muqovalar bloklar bilan çiziladi"
+        )),
         ImageHint::Unknown => {
-            o.ok(format!(
+            o.ok(trf!(
                 "{name}: протокол картинок уточняется при запуске (TERM={})",
+                "{name}: the picture protocol is checked at start-up (TERM={})",
+                "{name}: rasm protokoli işga tuşganda aniqlanadi (TERM={})",
                 std::env::var("TERM").unwrap_or_else(|_| "—".into())
             ));
         }
     }
     if caps.truecolor {
-        o.ok("Цвет: 24 бита");
+        o.ok(tr!("Цвет: 24 бита", "Colour: 24 bits", "Rang: 24 bit"));
     } else {
-        o.warn("Цвет: 256 цветов — темы будут приближены к палитре xterm");
+        o.warn(tr!(
+            "Цвет: 256 цветов — темы будут приближены к палитре xterm",
+            "Colour: 256 colours — themes will be mapped to the xterm palette",
+            "Rang: 256 rang — mavzular xterm palitrasiga yaqinlaştiriladi"
+        ));
         if caps.program == TermProgram::AppleTerminal {
-            o.note("Terminal.app получил 24-битный цвет только в macOS 26; раньше — iTerm2 или Ghostty");
+            o.note(tr!(
+                "Terminal.app получил 24-битный цвет только в macOS 26; раньше — iTerm2 или Ghostty",
+                "Terminal.app got 24-bit colour only in macOS 26; before that, iTerm2 or Ghostty",
+                "Terminal.app 24 bitli rangni faqat macOS 26 da oldi; undan oldin — iTerm2 yoki Ghostty"
+            ));
         }
     }
     if caps.program == TermProgram::AppleTerminal {
-        o.note("Клавиши: Option как Meta не нужен, Cmd не используется; PgUp/PgDn — ctrl+d / ctrl+u");
+        o.note(tr!(
+            "Клавиши: Option как Meta не нужен, Cmd не используется; PgUp/PgDn — ctrl+d / ctrl+u",
+            "Keys: Option as Meta is not needed, Cmd is not used; PgUp/PgDn — ctrl+d / ctrl+u",
+            "Tugmalar: Option Meta sifatida kerak emas, Cmd işlatilmaydi; PgUp/PgDn — ctrl+d / ctrl+u"
+        ));
     }
 }
 
 /// macOS: media keys / Control Center and notifications, as configured.
 fn integrations_macos(o: &mut Out, config: &Config) {
-    o.head("Интеграции");
+    o.head(tr!("Интеграции", "Integrations", "Integratsiyalar"));
     if config.integrations.media_keys {
-        o.ok("Медиаклавиши и Пункт управления: включены (Now Playing, MPRemoteCommandCenter)");
+        o.ok(tr!(
+            "Медиаклавиши и Пункт управления: включены (Now Playing, MPRemoteCommandCenter)",
+            "Media keys and Control Center: on (Now Playing, MPRemoteCommandCenter)",
+            "Media tugmalar va Control Center: yoniq (Now Playing, MPRemoteCommandCenter)"
+        ));
         if std::env::var_os("SSH_TTY").is_some() || std::env::var_os("SSH_CONNECTION").is_some() {
-            o.note("В сеансе SSH медиаклавиши недоступны: нет оконного сервера");
+            o.note(tr!(
+                "В сеансе SSH медиаклавиши недоступны: нет оконного сервера",
+                "Media keys do not work over SSH: there is no window server",
+                "SSH seansida media tugmalar işlamaydi: oyna serveri yöq"
+            ));
         }
     } else {
-        o.note("Медиаклавиши выключены: integrations.media_keys = false");
+        o.note(tr!(
+            "Медиаклавиши выключены: integrations.media_keys = false",
+            "Media keys off: integrations.media_keys = false",
+            "Media tugmalar öçiq: integrations.media_keys = false"
+        ));
     }
     if config.integrations.notifications {
-        o.ok("Уведомления о треке: через osascript");
-        o.note("Разрешите уведомления для «Редактора скриптов» (Script Editor) в Системных настройках → Уведомления");
+        o.ok(tr!(
+            "Уведомления о треке: через osascript",
+            "Track notifications: through osascript",
+            "Trek bildirişlari: osascript orqali"
+        ));
+        o.note(tr!("Разрешите уведомления для «Редактора скриптов» (Script Editor) в Системных настройках → Уведомления", "Allow notifications for Script Editor in System Settings → Notifications", "System Settings → Notifications bölimida Script Editor uçun bildirişlarga ruxsat bering"));
     } else {
-        o.note("Уведомления выключены: integrations.notifications = false");
+        o.note(tr!(
+            "Уведомления выключены: integrations.notifications = false",
+            "Notifications off: integrations.notifications = false",
+            "Bildirişlar öçiq: integrations.notifications = false"
+        ));
     }
 }
 
@@ -282,7 +401,11 @@ fn describe(o: &mut Out, name: &str, state: AuthState) {
             let plan = p.subscription.map(|s| format!(" · {s}")).unwrap_or_default();
             o.ok(format!("{name}: {}{plan}", p.display_name));
         }
-        AuthState::LoggedOut => o.warn(format!("{name}: вход не выполнен — откройте navo и нажмите L")),
+        AuthState::LoggedOut => o.warn(trf!(
+            "{name}: вход не выполнен — откройте navo и нажмите L",
+            "{name}: not signed in — open navo and press L",
+            "{name}: kiriş qilinmagan — navoni oçing va L ni bosing"
+        )),
         AuthState::NeedsSetup { message } => o.warn(format!("{name}: {message}")),
     }
 }

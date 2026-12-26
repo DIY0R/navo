@@ -38,12 +38,16 @@ impl Default for Config {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+/// Interface language (`language = "ru"`). A first start without
+/// `config.toml` takes the system language, see [`Language::system`]; a file
+/// without the key keeps Russian, as before 0.4.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
     #[default]
-    Ru,
-    En,
+    Ru = 0,
+    En = 1,
+    Uz = 2,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -154,7 +158,10 @@ impl std::str::FromStr for UiTheme {
     type Err = String;
     fn from_str(s: &str) -> std::result::Result<Self, Self::Err> {
         let s = s.trim().to_ascii_lowercase();
-        UiTheme::ALL.into_iter().find(|t| t.id() == s).ok_or_else(|| format!("неизвестная тема: {s}"))
+        UiTheme::ALL
+            .into_iter()
+            .find(|t| t.id() == s)
+            .ok_or_else(|| crate::trf!("неизвестная тема: {s}", "unknown theme: {s}", "nomaʼlum mavzu: {s}"))
     }
 }
 
@@ -266,7 +273,9 @@ impl Config {
     pub fn load_from(path: &Path) -> Result<Self> {
         match std::fs::read_to_string(path) {
             Ok(s) => toml::from_str(&s).map_err(|e| Error::other(format!("{}: {e}", path.display()))),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                Ok(Self { language: Language::system(), ..Self::default() })
+            }
             Err(e) => Err(e.into()),
         }
     }

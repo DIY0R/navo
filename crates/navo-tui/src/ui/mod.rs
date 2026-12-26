@@ -30,6 +30,7 @@ use crate::glyphs::{self, Glyph, Size};
 use crate::text;
 use crate::theme::Rgb;
 use navo_core::{PlayState, RepeatMode, format_duration};
+use navo_core::{tr, trf};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
@@ -121,7 +122,7 @@ fn header(app: &mut App, buf: &mut Buffer, r: Rect) {
         x += 3;
     }
     // search hint in the middle
-    let s = format!("{} поиск", if text_icons { app.icons.search } else { "⌕" });
+    let s = trf!("{} поиск", "{} search", "{} qidiruv", if text_icons { app.icons.search } else { "⌕" });
     let sw = text::width(&s) as u16;
     let sx = r.x + (r.width.saturating_sub(sw)) / 2;
     if sx > x + 2 && app.view != View::Search {
@@ -331,7 +332,7 @@ fn tech_line(app: &App) -> String {
         Some(i) => {
             let mut parts = vec![i.codec.clone()];
             if let Some(b) = i.bitrate_kbps.filter(|_| !i.lossless) {
-                parts.push(format!("{b} кбит/с"));
+                parts.push(trf!("{b} кбит/с", "{b} kbps", "{b} kbit/s"));
             }
             if let Some(r) = i.sample_rate {
                 parts.push(text::khz(r));
@@ -394,8 +395,11 @@ fn player_bar(app: &mut App, buf: &mut Buffer, r: Rect) {
     };
 
     // title / artist
-    let tech =
-        if app.opening { format!("{} загрузка", widgets::spinner(app.t)) } else { tech_line(app) };
+    let tech = if app.opening {
+        trf!("{} загрузка", "{} loading", "{} yuklanmoqda", widgets::spinner(app.t))
+    } else {
+        tech_line(app)
+    };
     let tech_w = text::width(&tech) as u16;
     match app.now.clone() {
         Some(t) => {
@@ -440,10 +444,24 @@ fn player_bar(app: &mut App, buf: &mut Buffer, r: Rect) {
             }
         }
         None => {
-            put(buf, tx, title_y, "ничего не играет", 40, fg(p.muted));
+            put(
+                buf,
+                tx,
+                title_y,
+                tr!("ничего не играет", "nothing playing", "heç narsa ijro etilmayapti"),
+                40,
+                fg(p.muted),
+            );
             if tall {
-                let _ =
-                    widgets::keycap(buf, tx, artist_y, right, "enter", "сыграть выбранный трек", &app.theme);
+                let _ = widgets::keycap(
+                    buf,
+                    tx,
+                    artist_y,
+                    right,
+                    "enter",
+                    tr!("сыграть выбранный трек", "play the selected track", "tanlangan trekni ijro etiş"),
+                    &app.theme,
+                );
             }
         }
     }
@@ -526,7 +544,14 @@ fn player_bar(app: &mut App, buf: &mut Buffer, r: Rect) {
         let pct = format!("{:>3} %", (vol * 100.0).round() as u32);
         x = put(buf, x + VOL_W + 2, ctl_y, &pct, 5, fg(p.faint));
         if r.height >= 6 && !app.text_icons() {
-            put(buf, x - VOL_W - 7, ctl_y + 1, "громкость", 10, fg(p.line.mix(p.faint, 0.8)));
+            put(
+                buf,
+                x - VOL_W - 7,
+                ctl_y + 1,
+                tr!("громкость", "volume", "ovoz"),
+                10,
+                fg(p.line.mix(p.faint, 0.8)),
+            );
         }
     }
 
@@ -563,9 +588,20 @@ fn status_line(app: &mut App, buf: &mut Buffer, r: Rect) {
         return;
     }
     let hints: &[(&str, &str)] = if app.fullscreen {
-        &[("space", "пауза"), ("← →", "перемотка"), ("v", "визуализатор"), ("esc", "назад")]
+        &[
+            ("space", tr!("пауза", "pause", "pauza")),
+            ("← →", tr!("перемотка", "seek", "siljitiş")),
+            ("v", tr!("визуализатор", "visualizer", "vizualizator")),
+            ("esc", tr!("назад", "back", "orqaga")),
+        ]
     } else {
-        &[("space", "пауза"), ("n", "дальше"), ("/", "поиск"), ("f", "сейчас играет"), ("?", "клавиши")]
+        &[
+            ("space", tr!("пауза", "pause", "pauza")),
+            ("n", tr!("дальше", "next", "keyingi")),
+            ("/", tr!("поиск", "search", "qidiruv")),
+            ("f", tr!("сейчас играет", "now playing", "hozir ijroda")),
+            ("?", tr!("клавиши", "keys", "tugmalar")),
+        ]
     };
     let mut cx = x;
     for (k, l) in hints {
@@ -591,11 +627,11 @@ pub fn origin_label(app: &App) -> Option<String> {
     let len = app.queue.len();
     let pos = app.queue.current_index().map_or(0, |i| i + 1);
     let from = match app.queue.origin() {
-        O::Manual => "очередь".to_string(),
-        O::Liked => "из «любимого»".to_string(),
-        O::Playlist(t) | O::Album(t) | O::Artist(t) => format!("из «{t}»"),
-        O::Search(q) => format!("поиск «{q}»"),
-        O::Wave => return Some("моя волна".into()),
+        O::Manual => tr!("очередь", "queue", "navbat").to_string(),
+        O::Liked => tr!("из «любимого»", "from Liked", "«Sevimlilar»dan").to_string(),
+        O::Playlist(t) | O::Album(t) | O::Artist(t) => trf!("из «{t}»", "from “{t}”", "«{t}»dan"),
+        O::Search(q) => trf!("поиск «{q}»", "search “{q}”", "qidiruv «{q}»"),
+        O::Wave => return Some(tr!("моя волна", "my wave", "tölqinim").into()),
     };
     Some(format!(
         "{from} · {}/{}",
@@ -641,7 +677,13 @@ fn compact(app: &mut App, buf: &mut Buffer, area: Rect) {
                 fg(p.muted),
             );
         }
-        None => widgets::put_center(buf, inner, y, "ничего не играет", fg(p.muted)),
+        None => widgets::put_center(
+            buf,
+            inner,
+            y,
+            tr!("ничего не играет", "nothing playing", "heç narsa ijro etilmayapti"),
+            fg(p.muted),
+        ),
     }
     y += 2;
     if y < area.bottom() {
@@ -666,7 +708,17 @@ fn compact(app: &mut App, buf: &mut Buffer, area: Rect) {
     }
     if app.help {
         // no room for the overlay; show a one-line hint instead
-        widgets::put_center(buf, inner, area.bottom() - 1, "окно слишком маленькое для справки", fg(p.faint));
+        widgets::put_center(
+            buf,
+            inner,
+            area.bottom() - 1,
+            tr!(
+                "окно слишком маленькое для справки",
+                "the window is too small for help",
+                "yordam uçun oyna juda kiçik"
+            ),
+            fg(p.faint),
+        );
     }
 }
 

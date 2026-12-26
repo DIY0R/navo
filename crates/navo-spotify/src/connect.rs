@@ -4,6 +4,7 @@
 use crate::api::WebApi;
 use crate::dto::Device;
 use async_trait::async_trait;
+use navo_core::tr;
 use navo_core::{Error, ExternalEvent, ExternalPlayback, Result, StreamInfo};
 use serde_json::json;
 use std::sync::{Arc, Mutex, Weak};
@@ -82,7 +83,7 @@ impl ConnectPlayback {
         let devices = self.inner.api.devices().await?;
         let d = choose_device(&devices).and_then(|d| d.id.clone()).ok_or_else(|| {
             Error::NeedsSetup(
-                "откройте приложение Spotify на этом компьютере — navo управляет им через Spotify Connect"
+                tr!("откройте приложение Spotify на этом компьютере — navo управляет им через Spotify Connect", "open the Spotify app on this computer — navo controls it through Spotify Connect", "şu kompyuterda Spotify ilovasini oçing — navo uni Spotify Connect orqali boşqaradi")
                     .into(),
             )
         })?;
@@ -127,7 +128,14 @@ async fn poll_loop(weak: Weak<Inner>) {
                 s
             }
             Err(Error::NotLoggedIn) => {
-                let _ = inner.tx.send(ExternalEvent::Error("Spotify: нужно войти заново".into()));
+                let _ = inner.tx.send(ExternalEvent::Error(
+                    tr!(
+                        "Spotify: нужно войти заново",
+                        "Spotify: sign in again",
+                        "Spotify: qayta kiriş kerak"
+                    )
+                    .into(),
+                ));
                 return;
             }
             Err(e) => {
@@ -188,7 +196,14 @@ async fn poll_loop(weak: Weak<Inner>) {
                 }
                 _ if !st.started && in_grace => {}
                 _ if !st.started => {
-                    let _ = inner.tx.send(ExternalEvent::Error("Spotify не начал воспроизведение".into()));
+                    let _ = inner.tx.send(ExternalEvent::Error(
+                        tr!(
+                            "Spotify не начал воспроизведение",
+                            "Spotify did not start playback",
+                            "Spotify ijroni boşlamadi"
+                        )
+                        .into(),
+                    ));
                     return;
                 }
                 // another track (autoplay / user) or nothing at all

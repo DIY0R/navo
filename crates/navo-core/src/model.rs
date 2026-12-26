@@ -1,5 +1,6 @@
 //! Domain model shared by all providers and the UI.
 
+use crate::tr;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::str::FromStr;
@@ -30,7 +31,7 @@ impl ProviderKind {
     /// Full display name.
     pub fn name(self) -> &'static str {
         match self {
-            Self::Yandex => "Яндекс Музыка",
+            Self::Yandex => tr!("Яндекс Музыка", "Yandex Music", "Yandex Music"),
             Self::Spotify => "Spotify",
             Self::Demo => "Demo",
         }
@@ -38,7 +39,7 @@ impl ProviderKind {
     /// Short display name for tabs / badges.
     pub fn short(self) -> &'static str {
         match self {
-            Self::Yandex => "Яндекс",
+            Self::Yandex => tr!("Яндекс", "Yandex", "Yandex"),
             Self::Spotify => "Spotify",
             Self::Demo => "Demo",
         }

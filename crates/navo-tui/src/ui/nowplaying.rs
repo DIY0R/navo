@@ -7,6 +7,7 @@ use super::widgets::{self, bold, cell, fg, put, put_center, put_right, spans};
 use crate::app::{App, ArtKind, Hit, Load};
 use crate::glyphs::Glyph;
 use crate::text;
+use navo_core::tr;
 use navo_core::{PlayState, RepeatMode, format_duration};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -136,7 +137,7 @@ pub(crate) fn draw_content(app: &mut App, buf: &mut Buffer, area: Rect, m: u16) 
     let w = right.saturating_sub(x0);
     let top = area.y + 1;
     zones.push(("header", Rect::new(x0, top, w, 1)));
-    widgets::section(buf, x0, top, 30, "сейчас играет", &app.theme);
+    widgets::section(buf, x0, top, 30, tr!("сейчас играет", "now playing", "hozir ijroda"), &app.theme);
     let cx = put_right(buf, right, top, "[esc]", fg(p.faint));
     if let Some(c) = buf.cell_mut((cx + 1, top)) {
         c.set_fg(p.muted.color());
@@ -265,7 +266,14 @@ pub(crate) fn draw_content(app: &mut App, buf: &mut Buffer, area: Rect, m: u16) 
         None => {
             let ty = content_top + ch + u16::from(ch > 0);
             let tx = if has_right { cover_x + cw + 6 } else { x0 };
-            put(buf, tx, ty.min(content_bottom), "ничего не играет", 30, fg(p.muted));
+            put(
+                buf,
+                tx,
+                ty.min(content_bottom),
+                tr!("ничего не играет", "nothing playing", "heç narsa ijro etilmayapti"),
+                30,
+                fg(p.muted),
+            );
             zones.push(("title", Rect::new(tx, ty.min(content_bottom), 30, 1)));
         }
     }
@@ -376,9 +384,20 @@ fn up_next(app: &App, buf: &mut Buffer, r: Rect) {
     let p = app.theme.pal;
     let up: Vec<_> =
         app.queue.upcoming().into_iter().take(r.height.saturating_sub(2) as usize).cloned().collect();
-    widgets::section(buf, r.x, r.y, r.width, "дальше", &app.theme);
+    widgets::section(buf, r.x, r.y, r.width, tr!("дальше", "up next", "keyingi"), &app.theme);
     if up.is_empty() {
-        put(buf, r.x, r.y + 2, "очередь закончится на этом треке", r.width, fg(p.faint));
+        put(
+            buf,
+            r.x,
+            r.y + 2,
+            tr!(
+                "очередь закончится на этом треке",
+                "the queue ends with this track",
+                "navbat şu trek bilan tugaydi"
+            ),
+            r.width,
+            fg(p.faint),
+        );
         return;
     }
     for (i, t) in up.iter().enumerate() {

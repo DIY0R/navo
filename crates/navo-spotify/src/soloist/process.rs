@@ -1,6 +1,7 @@
 //! Finding, spawning and watching the `soloist` executable.
 
 use navo_core::{Error, Result};
+use navo_core::{tr, trf};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{Arc, Mutex};
@@ -37,12 +38,16 @@ pub fn download_asset() -> Option<&'static str> {
 /// Why Soloist cannot work here at all, if so (user-facing, Russian).
 pub fn platform_note() -> Option<&'static str> {
     match (std::env::consts::OS, std::env::consts::ARCH) {
-        ("macos", "x86_64") => Some(
+        ("macos", "x86_64") => Some(tr!(
             "Spotify не выпускает Soloist для Mac на Intel — остаётся режим пульта (engine = \"connect\")",
-        ),
-        ("windows", "aarch64") => Some(
+            "Spotify does not ship Soloist for Intel Macs — use the remote mode (engine = \"connect\")",
+            "Spotify Intel Mac uçun Soloist çiqarmaydi — pult rejimi qoladi (engine = \"connect\")"
+        )),
+        ("windows", "aarch64") => Some(tr!(
             "Spotify не выпускает Soloist для Windows на ARM — остаётся режим пульта (engine = \"connect\")",
-        ),
+            "Spotify does not ship Soloist for Windows on ARM — use the remote mode (engine = \"connect\")",
+            "Spotify ARMdagi Windows uçun Soloist çiqarmaydi — pult rejimi qoladi (engine = \"connect\")"
+        )),
         _ => None,
     }
 }
@@ -209,18 +214,37 @@ pub fn spawn(plan: &SpawnPlan<'_>) -> Result<Spawned> {
 
 fn spawn_error(exe: &Path, e: std::io::Error) -> Error {
     match e.kind() {
-        std::io::ErrorKind::NotFound => Error::NeedsSetup(format!("не найден {}", exe.display())),
-        std::io::ErrorKind::PermissionDenied => {
-            Error::NeedsSetup(format!("нет прав на запуск {}", exe.display()))
+        std::io::ErrorKind::NotFound => {
+            Error::NeedsSetup(trf!("не найден {}", "{} not found", "{} topilmadi", exe.display()))
         }
+        std::io::ErrorKind::PermissionDenied => Error::NeedsSetup(trf!(
+            "нет прав на запуск {}",
+            "no permission to run {}",
+            "{} ni işga tuşirişga ruxsat yöq",
+            exe.display()
+        )),
         // 193 = ERROR_BAD_EXE_FORMAT, 8 = ENOEXEC, 86 = EBADARCH (macOS "Bad CPU type")
         _ if matches!(e.raw_os_error(), Some(193) | Some(8) | Some(86)) => {
             Error::NeedsSetup(match download_asset() {
-                Some(asset) => format!("эта сборка Soloist не для вашей системы — скачайте {asset}"),
-                None => platform_note().unwrap_or("эта сборка Soloist не для вашей системы").to_string(),
+                Some(asset) => trf!(
+                    "эта сборка Soloist не для вашей системы — скачайте {asset}",
+                    "this Soloist build is not for your system — download {asset}",
+                    "bu Soloist yiğmasi tizimingiz uçun emas — {asset} ni yuklab oling"
+                ),
+                None => platform_note()
+                    .unwrap_or(tr!(
+                        "эта сборка Soloist не для вашей системы",
+                        "this Soloist build is not for your system",
+                        "bu Soloist yiğmasi tizimingiz uçun emas"
+                    ))
+                    .to_string(),
             })
         }
-        _ => Error::Playback(format!("не удалось запустить Soloist: {e}")),
+        _ => Error::Playback(trf!(
+            "не удалось запустить Soloist: {e}",
+            "could not start Soloist: {e}",
+            "Soloistni işga tuşirib bölmadi: {e}"
+        )),
     }
 }
 
@@ -255,7 +279,14 @@ pub async fn wait_for_port(
             return Err(exit_error(status.code(), &log.borrow()));
         }
         if tokio::time::Instant::now() >= deadline {
-            return Err(Error::Playback("Soloist не открыл WebSocket вовремя".into()));
+            return Err(Error::Playback(
+                tr!(
+                    "Soloist не открыл WebSocket вовремя",
+                    "Soloist did not open its WebSocket in time",
+                    "Soloist WebSocketni vaqtida oçmadi"
+                )
+                .into(),
+            ));
         }
         let _ = tokio::time::timeout(Duration::from_millis(250), log.changed()).await;
     }
@@ -267,25 +298,29 @@ pub fn read_port_file(data_dir: &Path) -> Option<u16> {
 
 pub fn exit_error(code: Option<i32>, log: &LogInfo) -> Error {
     if code == Some(EXIT_EXPIRED) || log.expired {
-        return Error::NeedsSetup(format!(
-            "сборка Soloist устарела (живёт 90 дней) — скачайте новую: {DOWNLOAD_PAGE}"
+        return Error::NeedsSetup(trf!(
+            "сборка Soloist устарела (живёт 90 дней) — скачайте новую: {DOWNLOAD_PAGE}",
+            "the Soloist build expired (it lives 90 days) — download a new one: {DOWNLOAD_PAGE}",
+            "Soloist yiğmasi eskirdi (90 kun yaşaydi) — yangisini yuklab oling: {DOWNLOAD_PAGE}"
         ));
     }
     if log.login_failed {
         return Error::NeedsSetup(
-            "Soloist не принял API-ключ — создайте новый на developer.spotify.com/dashboard и введите его в настройках".into(),
+            tr!("Soloist не принял API-ключ — создайте новый на developer.spotify.com/dashboard и введите его в настройках", "Soloist rejected the API key — create a new one at developer.spotify.com/dashboard and enter it in the settings", "Soloist API kalitini qabul qilmadi — developer.spotify.com/dashboard da yangisini yarating va sozlamalarga kiriting").into(),
         );
     }
     Error::Playback(match code {
-        Some(c) => format!("Soloist завершился с кодом {c}"),
+        Some(c) => trf!("Soloist завершился с кодом {c}", "Soloist exited with code {c}", "Soloist {c} kodi bilan yakunlandi"),
         // killed by a signal: on macOS that is what Gatekeeper does to a
         // quarantined binary it does not trust
         None if cfg!(target_os = "macos") => {
-            "Soloist был остановлен системой — разрешите его запуск в Системных настройках → \
-             Конфиденциальность и безопасность, или снимите карантин: xattr -d com.apple.quarantine <путь к soloist>"
+            tr!("Soloist был остановлен системой — разрешите его запуск в Системных настройках → \
+             Конфиденциальность и безопасность, или снимите карантин: xattr -d com.apple.quarantine <путь к soloist>", "macOS stopped Soloist — allow it in System Settings → \
+             Privacy & Security, or remove the quarantine: xattr -d com.apple.quarantine <path to soloist>", "Soloistni macOS töxtatdi — System Settings → Privacy & Security bölimida \
+             ruxsat bering yoki karantinni olib taşlang: xattr -d com.apple.quarantine <soloist yöli>")
                 .into()
         }
-        None => "Soloist завершился".into(),
+        None => tr!("Soloist завершился", "Soloist exited", "Soloist yakunlandi").into(),
     })
 }
 

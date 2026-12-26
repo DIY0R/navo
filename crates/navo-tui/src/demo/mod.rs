@@ -53,9 +53,9 @@ impl DemoProvider {
 
 pub fn profile() -> UserProfile {
     UserProfile {
-        display_name: "Алекс".into(),
+        display_name: navo_core::tr!("Алекс", "Alex", "Aleks").into(),
         login: Some("alex.demo".into()),
-        subscription: Some("Демо-подписка".into()),
+        subscription: Some(navo_core::tr!("Демо-подписка", "Demo plan", "Demo obuna").into()),
         avatar_url: None,
     }
 }

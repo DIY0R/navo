@@ -10,6 +10,7 @@
 //! into (that would kill a running navo).
 
 use anyhow::{Context, bail};
+use navo_core::{tr, trf};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::io::{IsTerminal, Write};
@@ -66,7 +67,9 @@ pub struct Release {
 
 impl Release {
     fn asset(&self, name: &str) -> anyhow::Result<&Asset> {
-        self.assets.iter().find(|a| a.name == name).with_context(|| format!("в релизе нет файла {name}"))
+        self.assets.iter().find(|a| a.name == name).with_context(|| {
+            trf!("в релизе нет файла {name}", "the release has no file {name}", "relizda {name} fayli yöq")
+        })
     }
 }
 
@@ -85,13 +88,23 @@ pub async fn latest(http: &reqwest::Client) -> anyhow::Result<Release> {
         .header("Accept", "application/vnd.github+json")
         .send()
         .await
-        .context("GitHub не отвечает")?;
+        .context(tr!("GitHub не отвечает", "GitHub does not answer", "GitHub javob bermayapti"))?;
     if !r.status().is_success() {
-        bail!("GitHub ответил {}", r.status());
+        bail!(trf!("GitHub ответил {}", "GitHub answered {}", "GitHub javobi: {}", r.status()));
     }
-    let dto: ReleaseDto = serde_json::from_str(&r.text().await?).context("неожиданный ответ GitHub")?;
-    let version = Version::parse(&dto.tag_name)
-        .with_context(|| format!("непонятная версия релиза: {}", dto.tag_name))?;
+    let dto: ReleaseDto = serde_json::from_str(&r.text().await?).context(tr!(
+        "неожиданный ответ GitHub",
+        "unexpected GitHub response",
+        "GitHubning kutilmagan javobi"
+    ))?;
+    let version = Version::parse(&dto.tag_name).with_context(|| {
+        trf!(
+            "непонятная версия релиза: {}",
+            "unclear release version: {}",
+            "reliz versiyasi tuşunarsiz: {}",
+            dto.tag_name
+        )
+    })?;
     Ok(Release { version, url: dto.html_url, assets: dto.assets })
 }
 
@@ -108,7 +121,11 @@ fn archive_name_for(v: Version, os: &str, arch: &str) -> anyhow::Result<String> 
         ("linux", "x86_64") => "x86_64-unknown-linux-gnu",
         ("macos", "aarch64") => "aarch64-apple-darwin",
         ("macos", "x86_64") => "x86_64-apple-darwin",
-        _ => bail!("готовых сборок для {os} на {arch} нет, соберите navo из исходников"),
+        _ => bail!(trf!(
+            "готовых сборок для {os} на {arch} нет, соберите navo из исходников",
+            "no ready builds for {os} on {arch}, build navo from source",
+            "{arch} dagi {os} uçun tayyor yiğmalar yöq, navoni manba kodidan yiğing"
+        )),
     };
     let ext = if os == "windows" { "zip" } else { "tar.gz" };
     Ok(format!("navo-{v}-{target}.{ext}"))
@@ -132,7 +149,11 @@ fn sha256_hex(data: &[u8]) -> String {
 #[cfg(windows)]
 fn extract_binary(archive: &[u8]) -> anyhow::Result<Vec<u8>> {
     use std::io::Read;
-    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(archive)).context("архив повреждён")?;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(archive)).context(tr!(
+        "архив повреждён",
+        "the archive is damaged",
+        "arxiv buzilgan"
+    ))?;
     for i in 0..zip.len() {
         let mut f = zip.by_index(i)?;
         let name = f.name()?.replace('\\', "/");
@@ -142,7 +163,7 @@ fn extract_binary(archive: &[u8]) -> anyhow::Result<Vec<u8>> {
             return Ok(out);
         }
     }
-    bail!("в архиве нет navo.exe")
+    bail!(tr!("в архиве нет navo.exe", "navo.exe is not in the archive", "arxivda navo.exe yöq"))
 }
 
 /// The `navo` binary inside a release archive.
@@ -150,7 +171,8 @@ fn extract_binary(archive: &[u8]) -> anyhow::Result<Vec<u8>> {
 fn extract_binary(archive: &[u8]) -> anyhow::Result<Vec<u8>> {
     use std::io::Read;
     let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(archive));
-    for entry in tar.entries().context("архив повреждён")? {
+    for entry in tar.entries().context(tr!("архив повреждён", "the archive is damaged", "arxiv buzilgan"))?
+    {
         let mut e = entry?;
         if e.header().entry_type().is_file() && e.path()?.file_name() == Some("navo".as_ref()) {
             let mut out = Vec::new();
@@ -158,19 +180,23 @@ fn extract_binary(archive: &[u8]) -> anyhow::Result<Vec<u8>> {
             return Ok(out);
         }
     }
-    bail!("в архиве нет navo")
+    bail!(tr!("в архиве нет navo", "navo is not in the archive", "arxivda navo yöq"))
 }
 
 async fn download(http: &reqwest::Client, asset: &Asset) -> anyhow::Result<Vec<u8>> {
-    let mut r = http
-        .get(&asset.browser_download_url)
-        .send()
-        .await
-        .and_then(|r| r.error_for_status())
-        .with_context(|| format!("не удалось скачать {}", asset.name))?;
+    let mut r =
+        http.get(&asset.browser_download_url).send().await.and_then(|r| r.error_for_status()).with_context(
+            || trf!("не удалось скачать {}", "could not download {}", "{} ni yuklab bölmadi", asset.name),
+        )?;
     let total = r.content_length().unwrap_or(asset.size).max(1);
     let mut out = Vec::with_capacity(total as usize);
-    let label = format!("Скачиваю {} ({:.1} МБ)", asset.name, total as f64 / 1_048_576.0);
+    let label = trf!(
+        "Скачиваю {} ({:.1} МБ)",
+        "Downloading {} ({:.1} MB)",
+        "{} yuklanmoqda ({:.1} MB)",
+        asset.name,
+        total as f64 / 1_048_576.0
+    );
     // a live percentage on a terminal; a log gets one line
     let live = std::io::stdout().is_terminal();
     if !live {
@@ -178,7 +204,9 @@ async fn download(http: &reqwest::Client, asset: &Asset) -> anyhow::Result<Vec<u
     }
     let mut shown = None;
     let mut stdout = std::io::stdout();
-    while let Some(chunk) = r.chunk().await.context("загрузка прервалась")? {
+    while let Some(chunk) =
+        r.chunk().await.context(tr!("загрузка прервалась", "the download broke off", "yuklaş uzildi"))?
+    {
         out.extend_from_slice(&chunk);
         let pct = (out.len() as u64 * 100 / total).min(100);
         if live && shown != Some(pct) {
@@ -197,11 +225,20 @@ const OLD_PREFIX: &str = "navo.old";
 
 /// The binary to replace: the running one, unless it is a development build.
 fn target_exe() -> anyhow::Result<PathBuf> {
-    let exe = std::env::current_exe().context("не удалось найти, где лежит navo")?;
+    let exe = std::env::current_exe().context(tr!(
+        "не удалось найти, где лежит navo",
+        "could not find where navo is",
+        "navo qayerdaligini topib bölmadi"
+    ))?;
     // follow a symlink such as ~/.local/bin/navo (Windows paths stay as they are)
     let exe = if cfg!(windows) { exe } else { std::fs::canonicalize(&exe).unwrap_or(exe) };
     if is_dev_build(&exe) {
-        bail!("это сборка из исходников ({}), её обновляют через git и cargo", exe.display());
+        bail!(trf!(
+            "это сборка из исходников ({}), её обновляют через git и cargo",
+            "this is a build from source ({}), update it with git and cargo",
+            "bu manba koddan yiğilgan ({}), uni git va cargo orqali yangilang",
+            exe.display()
+        ));
     }
     Ok(exe)
 }
@@ -215,13 +252,19 @@ fn is_dev_build(exe: &Path) -> bool {
 
 /// Put `bin` in place of `exe` after checking that it runs and reports `want`.
 fn install(exe: &Path, bin: &[u8], want: Version) -> anyhow::Result<()> {
-    let dir = exe.parent().context("непонятная папка navo")?;
+    let dir = exe.parent().context(tr!(
+        "непонятная папка navo",
+        "unclear navo folder",
+        "navo papkasi tuşunarsiz"
+    ))?;
     let new = dir.join(if cfg!(windows) { "navo.new.exe" } else { ".navo.new" });
     if let Err(e) = std::fs::write(&new, bin) {
-        bail!(
+        bail!(trf!(
             "нет прав на запись в {} ({e}). Обновите navo установщиком или командой из README",
+            "no permission to write to {} ({e}). Update navo with the installer or the command from the README",
+            "{} ga yoziş huquqi yöq ({e}). navoni örnatuvçi yoki README dagi buyruq bilan yangilang",
             dir.display()
-        );
+        ));
     }
     #[cfg(unix)]
     {
@@ -234,7 +277,11 @@ fn install(exe: &Path, bin: &[u8], want: Version) -> anyhow::Result<()> {
         .is_ok_and(|o| o.status.success() && String::from_utf8_lossy(&o.stdout).contains(&want.to_string()));
     if !ok {
         let _ = std::fs::remove_file(&new);
-        bail!("скачанная версия не запустилась, старая оставлена как была");
+        bail!(tr!(
+            "скачанная версия не запустилась, старая оставлена как была",
+            "the downloaded version did not start, the old one is left as it was",
+            "yuklangan versiya işga tuşmadi, eskisi özgarişsiz qoldirildi"
+        ));
     }
     swap(exe, &new)
 }
@@ -246,10 +293,18 @@ fn swap(exe: &Path, new: &Path) -> anyhow::Result<()> {
     if old.exists() && std::fs::remove_file(&old).is_err() {
         old = exe.with_file_name(format!("{OLD_PREFIX}-{}.exe", std::process::id()));
     }
-    std::fs::rename(exe, &old).context("не удалось убрать старый navo.exe")?;
+    std::fs::rename(exe, &old).context(tr!(
+        "не удалось убрать старый navo.exe",
+        "could not move the old navo.exe away",
+        "eski navo.exe ni olib taşlab bölmadi"
+    ))?;
     if let Err(e) = std::fs::rename(new, exe) {
         let _ = std::fs::rename(&old, exe);
-        return Err(e).context("не удалось поставить новый navo.exe, старый возвращён");
+        return Err(e).context(tr!(
+            "не удалось поставить новый navo.exe, старый возвращён",
+            "could not put the new navo.exe in place, the old one is back",
+            "yangi navo.exe ni qöyib bölmadi, eskisi qaytarildi"
+        ));
     }
     Ok(())
 }
@@ -257,7 +312,11 @@ fn swap(exe: &Path, new: &Path) -> anyhow::Result<()> {
 /// `rename` only: never write into the old file (see the module docs).
 #[cfg(not(windows))]
 fn swap(exe: &Path, new: &Path) -> anyhow::Result<()> {
-    std::fs::rename(new, exe).context("не удалось заменить navo")
+    std::fs::rename(new, exe).context(tr!(
+        "не удалось заменить navo",
+        "could not replace navo",
+        "navoni almaştirib bölmadi"
+    ))
 }
 
 /// Delete `navo.old*.exe` left by an update (best effort: one may still run).
@@ -306,17 +365,30 @@ fn update_uninstall_entry(exe: &Path, v: Version) {
 pub async fn run(check_only: bool, force: bool) -> anyhow::Result<()> {
     cleanup();
     let cur = Version::current();
-    println!("\n  navo {cur} · проверяю обновления…");
+    println!(
+        "{}",
+        trf!(
+            "\n  navo {cur} · проверяю обновления…",
+            "\n  navo {cur} · checking for updates…",
+            "\n  navo {cur} · yangilanişlar tekşirilmoqda…"
+        )
+    );
     let http = client(Duration::from_secs(600))?;
     let rel = latest(&http).await?;
     save_cache(rel.version);
     if rel.version <= cur && !force {
-        println!("  У вас последняя версия.");
+        println!(
+            "{}",
+            tr!("  У вас последняя версия.", "  You have the latest version.", "  Sizda eng sönggi versiya.")
+        );
         return Ok(());
     }
-    println!("  Вышла navo {}: {}", rel.version, rel.url);
+    println!(
+        "{}",
+        trf!("  Вышла navo {}: {}", "  navo {} is out: {}", "  navo {} çiqdi: {}", rel.version, rel.url)
+    );
     if check_only {
-        println!("  Обновить: navo update");
+        println!("{}", tr!("  Обновить: navo update", "  Update: navo update", "  Yangilaş: navo update"));
         return Ok(());
     }
     let name = archive_name(rel.version)?;
@@ -327,20 +399,48 @@ pub async fn run(check_only: bool, force: bool) -> anyhow::Result<()> {
         .send()
         .await
         .and_then(|r| r.error_for_status())
-        .context("не удалось скачать SHA256SUMS.txt")?
+        .context(tr!(
+            "не удалось скачать SHA256SUMS.txt",
+            "could not download SHA256SUMS.txt",
+            "SHA256SUMS.txt ni yuklab bölmadi"
+        ))?
         .text()
         .await?;
-    let want = listed_sha256(&sums, &name).with_context(|| format!("в SHA256SUMS.txt нет {name}"))?;
+    let want = listed_sha256(&sums, &name).with_context(|| {
+        trf!("в SHA256SUMS.txt нет {name}", "SHA256SUMS.txt has no {name}", "SHA256SUMS.txt da {name} yöq")
+    })?;
     let data = download(&http, asset).await?;
     if sha256_hex(&data) != want {
-        bail!("контрольная сумма не совпала, обновление остановлено");
+        bail!(tr!(
+            "контрольная сумма не совпала, обновление остановлено",
+            "the checksum does not match, update stopped",
+            "nazorat summasi mos kelmadi, yangilaş töxtatildi"
+        ));
     }
-    println!("  Контрольная сумма совпала.");
+    println!(
+        "{}",
+        tr!("  Контрольная сумма совпала.", "  The checksum matches.", "  Nazorat summasi mos keldi.")
+    );
     install(&exe, &extract_binary(&data)?, rel.version)?;
     #[cfg(windows)]
     update_uninstall_entry(&exe, rel.version);
-    println!("  Готово: navo обновлён до {}.", rel.version);
-    println!("  Если navo сейчас открыт, перезапустите его.\n");
+    println!(
+        "{}",
+        trf!(
+            "  Готово: navo обновлён до {}.",
+            "  Done: navo updated to {}.",
+            "  Tayyor: navo {} gaça yangilandi.",
+            rel.version
+        )
+    );
+    println!(
+        "{}",
+        tr!(
+            "  Если navo сейчас открыт, перезапустите его.\n",
+            "  If navo is open now, restart it.\n",
+            "  Agar navo hozir oçiq bölsa, uni qayta işga tuşiring.\n"
+        )
+    );
     Ok(())
 }
 

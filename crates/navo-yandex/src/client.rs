@@ -3,6 +3,7 @@
 
 use crate::api::TokenDto;
 use navo_core::{Error, Result, secrets};
+use navo_core::{tr, trf};
 use reqwest::{Method, StatusCode};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -109,9 +110,13 @@ fn wlock<T>(l: &RwLock<T>) -> std::sync::RwLockWriteGuard<'_, T> {
 
 pub fn net_err(e: reqwest::Error) -> Error {
     if e.is_timeout() {
-        Error::network("превышено время ожидания")
+        Error::network(tr!("превышено время ожидания", "timed out", "kutiş vaqti tugadi"))
     } else if e.is_connect() {
-        Error::network("нет соединения с сервером")
+        Error::network(tr!(
+            "нет соединения с сервером",
+            "no connection to the server",
+            "server bilan aloqa yöq"
+        ))
     } else {
         Error::network(e.without_url())
     }
@@ -134,7 +139,9 @@ pub fn map_status(status: StatusCode, body: &Value) -> Error {
     let msg = error_message(body).unwrap_or_else(|| format!("HTTP {}", status.as_u16()));
     match status.as_u16() {
         401 => Error::NotLoggedIn,
-        403 => Error::Api(format!("доступ запрещён ({msg})")),
+        403 => {
+            Error::Api(trf!("доступ запрещён ({msg})", "access denied ({msg})", "kiriş taqiqlangan ({msg})"))
+        }
         404 => Error::NotFound,
         429 => Error::RateLimited,
         _ => Error::Api(msg),
@@ -153,13 +160,13 @@ impl Client {
             .connect_timeout(Duration::from_secs(10))
             .timeout(Duration::from_secs(20))
             .build()
-            .map_err(|e| Error::other(format!("HTTP клиент: {e}")))?;
+            .map_err(|e| Error::other(trf!("HTTP клиент: {e}", "HTTP client: {e}", "HTTP mijoz: {e}")))?;
         let stream_http = reqwest::Client::builder()
             .user_agent(navo_core::USER_AGENT)
             .connect_timeout(Duration::from_secs(10))
             .read_timeout(Duration::from_secs(30))
             .build()
-            .map_err(|e| Error::other(format!("HTTP клиент: {e}")))?;
+            .map_err(|e| Error::other(trf!("HTTP клиент: {e}", "HTTP client: {e}", "HTTP mijoz: {e}")))?;
         Ok(Self {
             http,
             stream_http,
@@ -306,7 +313,11 @@ impl Client {
         let v = self.send_value(req).await?;
         serde_json::from_value(v).map_err(|e| {
             tracing::warn!("yandex: unexpected response shape: {e}");
-            Error::api("неожиданный ответ сервера")
+            Error::api(tr!(
+                "неожиданный ответ сервера",
+                "unexpected server response",
+                "serverning kutilmagan javobi"
+            ))
         })
     }
 

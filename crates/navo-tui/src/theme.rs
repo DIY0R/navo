@@ -9,6 +9,7 @@
 //! and transport, glitch, data rain and the boot sequence).
 
 use navo_core::config::UiTheme;
+use navo_core::tr;
 use ratatui::style::Color;
 
 /// sRGB colour, 8 bits per channel.
@@ -86,8 +87,6 @@ pub const ACCENT_FADE_SECS: f64 = 0.4;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Palette {
     pub kind: UiTheme,
-    /// Display name (Russian, as the settings screen shows it).
-    pub name: &'static str,
     /// Light pack: solid light background, dark ink, never transparent.
     pub light: bool,
     /// HUD grammar: ramps, primary ink, glitch, rain, boot.
@@ -126,11 +125,24 @@ pub struct Palette {
 }
 
 impl Palette {
+    /// Display name in the interface language, as the settings screen shows it.
+    pub fn title(&self) -> &'static str {
+        match self.kind {
+            UiTheme::Neon => tr!("Неон", "Neon", "Neon"),
+            UiTheme::Calm => tr!("Спокойная", "Calm", "Sokin"),
+            UiTheme::Phosphor => tr!("Фосфор", "Phosphor", "Fosfor"),
+            UiTheme::Amber => tr!("Янтарь", "Amber", "Qahrabo"),
+            UiTheme::Synthwave => tr!("Синтвейв", "Synthwave", "Sintveyv"),
+            UiTheme::Paper => tr!("Бумага", "Paper", "Qoğoz"),
+            UiTheme::Day => tr!("День", "Day", "Kun"),
+            UiTheme::Pastel => tr!("Пастель", "Pastel", "Pastel"),
+        }
+    }
+
     /// Dark HUD: disciplined neon on near-black.
     pub const fn neon() -> Self {
         Self {
             kind: UiTheme::Neon,
-            name: "Неон",
             ink: Rgb::hex(0x00E5FF),
             hue_lock: 0.0,
             light: false,
@@ -154,7 +166,6 @@ impl Palette {
     pub const fn calm() -> Self {
         Self {
             kind: UiTheme::Calm,
-            name: "Спокойная",
             ink: FG,
             hue_lock: 0.0,
             light: false,
@@ -178,7 +189,6 @@ impl Palette {
     pub const fn phosphor() -> Self {
         Self {
             kind: UiTheme::Phosphor,
-            name: "Фосфор",
             ink: Rgb::hex(0x3DFF6F),
             hue_lock: 0.8,
             light: false,
@@ -202,7 +212,6 @@ impl Palette {
     pub const fn amber() -> Self {
         Self {
             kind: UiTheme::Amber,
-            name: "Янтарь",
             ink: Rgb::hex(0xFFB000),
             hue_lock: 0.8,
             light: false,
@@ -226,7 +235,6 @@ impl Palette {
     pub const fn synthwave() -> Self {
         Self {
             kind: UiTheme::Synthwave,
-            name: "Синтвейв",
             ink: Rgb::hex(0xFF5CAD),
             hue_lock: 0.0,
             light: false,
@@ -250,7 +258,6 @@ impl Palette {
     pub const fn paper() -> Self {
         Self {
             kind: UiTheme::Paper,
-            name: "Бумага",
             ink: Rgb::hex(0xA6341B),
             hue_lock: 0.0,
             light: true,
@@ -274,7 +281,6 @@ impl Palette {
     pub const fn day() -> Self {
         Self {
             kind: UiTheme::Day,
-            name: "День",
             ink: Rgb::hex(0x1E54E6),
             hue_lock: 0.0,
             light: true,
@@ -298,7 +304,6 @@ impl Palette {
     pub const fn pastel() -> Self {
         Self {
             kind: UiTheme::Pastel,
-            name: "Пастель",
             ink: Rgb::hex(0xB0467A),
             hue_lock: 0.0,
             light: true,
@@ -763,7 +768,7 @@ mod tests {
         for pal in Palette::all() {
             let bg = xterm256(pal.bg_solid);
             let text = xterm256(pal.text);
-            assert_ne!(bg, text, "{}", pal.name);
+            assert_ne!(bg, text, "{}", pal.title());
         }
     }
 
@@ -869,7 +874,7 @@ mod tests {
             }
             assert_eq!(p.light, p.kind.is_light(), "{}", p.kind.id());
             assert_eq!(p.light, luminance(p.bg_solid) > 0.5, "{}: light packs have a light bg", p.kind.id());
-            assert!(!p.name.is_empty());
+            assert!(!p.title().is_empty());
             // cover accents of every hue and lightness end up readable
             for i in 0..24 {
                 let h = i as f32 / 24.0 * std::f32::consts::TAU;

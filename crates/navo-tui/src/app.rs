@@ -7,12 +7,13 @@ use crate::art::{self, CoverStore};
 use crate::icons::Icons;
 use crate::term::TermCaps;
 use crate::theme::{self, Palette, Rgb, Theme};
-use navo_core::config::{ArtMode, Config, Density, IconSet, UiTheme, VisualizerStyle};
+use navo_core::config::{ArtMode, Config, Density, IconSet, Language, UiTheme, VisualizerStyle};
 use navo_core::{
     AuthState, Capabilities, LoginFlow, LoginPoll, Lyrics, MediaKey, NowPlaying, PlatformHooks, PlayReport,
     PlayState, PlaybackSource, PlayerControl, PlayerEvent, PlayerSnapshot, Playlist, Provider, ProviderKind,
     Queue, QueueOrigin, SearchResults, SetupField, Track, UserProfile, WaveFeedback,
 };
+use navo_core::{tr, trf};
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
@@ -100,6 +101,7 @@ pub enum View {
 /// A row of the settings screen, in navigation order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Setting {
+    Language,
     Theme,
     DynamicTheme,
     Transparent,
@@ -112,7 +114,8 @@ pub enum Setting {
 }
 
 impl Setting {
-    pub const ALL: [Setting; 9] = [
+    pub const ALL: [Setting; 10] = [
+        Setting::Language,
         Setting::Theme,
         Setting::DynamicTheme,
         Setting::Transparent,
@@ -126,32 +129,37 @@ impl Setting {
     /// Row label.
     pub fn label(self) -> &'static str {
         match self {
-            Setting::Theme => "тема",
-            Setting::DynamicTheme => "акцент из обложки",
-            Setting::Transparent => "прозрачный фон",
-            Setting::Animations => "анимации",
-            Setting::Boot => "заставка при запуске",
-            Setting::Density => "плотность",
-            Setting::Visualizer => "визуализатор",
-            Setting::Art => "обложки",
-            Setting::Icons => "иконки",
+            Setting::Language => tr!("язык интерфейса", "interface language", "interfeys tili"),
+            Setting::Theme => tr!("тема", "theme", "mavzu"),
+            Setting::DynamicTheme => tr!("акцент из обложки", "accent from cover", "muqovadan urğu"),
+            Setting::Transparent => tr!("прозрачный фон", "transparent background", "şaffof fon"),
+            Setting::Animations => tr!("анимации", "animations", "animatsiyalar"),
+            Setting::Boot => tr!("заставка при запуске", "boot screen", "işga tuşiş ekrani"),
+            Setting::Density => tr!("плотность", "density", "zichlik"),
+            Setting::Visualizer => tr!("визуализатор", "visualizer", "vizualizator"),
+            Setting::Art => tr!("обложки", "covers", "muqovalar"),
+            Setting::Icons => tr!("иконки", "icons", "ikonkalar"),
         }
     }
     /// The `// section` the row belongs to (rows are listed in this order).
     pub fn group(self) -> &'static str {
         match self {
+            // in all three languages, so the row is easy to find in any of them
+            Setting::Language => "язык · language · til",
             Setting::Theme
             | Setting::DynamicTheme
             | Setting::Transparent
             | Setting::Animations
-            | Setting::Boot => "оформление",
-            Setting::Density | Setting::Visualizer | Setting::Art | Setting::Icons => "списки и плеер",
+            | Setting::Boot => tr!("оформление", "appearance", "köriniş"),
+            Setting::Density | Setting::Visualizer | Setting::Art | Setting::Icons => {
+                tr!("списки и плеер", "lists and player", "röyxatlar va pleyer")
+            }
         }
     }
 }
 
 fn on_off(v: bool) -> &'static str {
-    if v { "вкл" } else { "выкл" }
+    if v { tr!("вкл", "on", "yoniq") } else { tr!("выкл", "off", "öçiq") }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -863,7 +871,11 @@ impl App {
         self.request_lyrics(&track);
         self.now = Some(track.clone());
         let Some(i) = self.prov_index(track.provider) else {
-            self.error("провайдер трека недоступен");
+            self.error(tr!(
+                "провайдер трека недоступен",
+                "the track's service is unavailable",
+                "trek servisi mavjud emas"
+            ));
             return;
         };
         let p = self.providers[i].p.clone();
@@ -942,7 +954,7 @@ impl App {
         if self.queue.next().is_some() {
             self.open_current(true);
         } else {
-            self.info("Очередь закончилась");
+            self.info(tr!("Очередь закончилась", "Queue finished", "Navbat tugadi"));
         }
     }
 
@@ -997,7 +1009,11 @@ impl App {
         let Some(track) = track else { return };
         let Some(i) = self.prov_index(track.provider) else { return };
         if !self.providers[i].caps.likes {
-            self.info("Лайки не поддерживаются");
+            self.info(tr!(
+                "Лайки не поддерживаются",
+                "Likes are not supported",
+                "Yoqtirişlar qöllab-quvvatlanmaydi"
+            ));
             return;
         }
         let new = !track.liked.unwrap_or(false);
@@ -1015,9 +1031,9 @@ impl App {
             AppEvent::Liked(i, track, new, r)
         });
         self.info(if new {
-            "Добавлено в «Любимое»"
+            tr!("Добавлено в «Любимое»", "Added to Liked", "«Sevimlilar»ga qöşildi")
         } else {
-            "Убрано из «Любимого»"
+            tr!("Убрано из «Любимого»", "Removed from Liked", "«Sevimlilar»dan olib taşlandi")
         });
     }
 
@@ -1268,7 +1284,7 @@ impl App {
         match item {
             SideItem::Wave => self.view = View::Wave,
             SideItem::Liked => {
-                self.providers[i].titles.insert(ListKey::Liked, "Любимое".into());
+                self.providers[i].titles.insert(ListKey::Liked, tr!("Любимое", "Liked", "Sevimlilar").into());
                 self.prune_liked(i);
                 self.request_list(i, ListKey::Liked, false);
                 self.refresh_liked(i);
@@ -1347,37 +1363,52 @@ impl App {
         let ui = &self.config.ui;
         let pal = self.theme.pal;
         match s {
-            Setting::Theme => (pal.name.to_string(), None),
+            Setting::Language => (self.config.language.native_name().into(), None),
+            Setting::Theme => (pal.title().to_string(), None),
             Setting::DynamicTheme => (on_off(ui.dynamic_theme).into(), None),
-            Setting::Transparent if pal.light => ("—".into(), Some("на светлой теме фон всегда сплошной")),
+            Setting::Transparent if pal.light => (
+                "—".into(),
+                Some(tr!(
+                    "на светлой теме фон всегда сплошной",
+                    "light themes always paint a solid background",
+                    "oçiq mavzularda fon doim yaxlit"
+                )),
+            ),
             Setting::Transparent => (on_off(ui.transparent).into(), None),
             Setting::Animations => (on_off(ui.animations).into(), None),
-            Setting::Boot if !pal.is_neon() => ("—".into(), Some("только в тёмных HUD-темах")),
+            Setting::Boot if !pal.is_neon() => (
+                "—".into(),
+                Some(tr!(
+                    "только в тёмных HUD-темах",
+                    "dark HUD themes only",
+                    "faqat qoronği HUD mavzularida"
+                )),
+            ),
             Setting::Boot => (on_off(ui.boot).into(), None),
             Setting::Density => (
                 match self.density {
-                    Density::Comfortable => "с обложками",
-                    Density::Compact => "компактный",
+                    Density::Comfortable => tr!("с обложками", "with covers", "muqovali"),
+                    Density::Compact => tr!("компактный", "compact", "ixçam"),
                 }
                 .into(),
                 None,
             ),
             Setting::Visualizer => (
                 match self.viz {
-                    VisualizerStyle::Bars => "столбцы",
-                    VisualizerStyle::Mirror => "зеркало",
-                    VisualizerStyle::Wave => "волна",
-                    VisualizerStyle::Off => "выключен",
+                    VisualizerStyle::Bars => tr!("столбцы", "bars", "ustunlar"),
+                    VisualizerStyle::Mirror => tr!("зеркало", "mirror", "közgu"),
+                    VisualizerStyle::Wave => tr!("волна", "wave", "tölqin"),
+                    VisualizerStyle::Off => tr!("выключен", "off", "öçiq"),
                 }
                 .into(),
                 None,
             ),
             Setting::Art => {
                 let (v, want_sixel) = match ui.art {
-                    ArtMode::Auto => ("авто", true),
+                    ArtMode::Auto => (tr!("авто", "auto", "avto"), true),
                     ArtMode::Sixel => ("sixel", true),
-                    ArtMode::Blocks => ("блоки", false),
-                    ArtMode::Off => ("выключены", false),
+                    ArtMode::Blocks => (tr!("блоки", "blocks", "bloklar"), false),
+                    ArtMode::Off => (tr!("выключены", "off", "öçiq"), false),
                 };
                 let note = (want_sixel && self.art == ArtKind::Blocks && self.tx.is_some())
                     .then_some(image_restart_note());
@@ -1413,6 +1444,11 @@ impl App {
         }
         let ui = &self.config.ui;
         match s {
+            Setting::Language => {
+                let n = Language::ALL.len() as i32;
+                let i = Language::ALL.iter().position(|l| *l == self.config.language).unwrap_or(0) as i32;
+                self.set_language(Language::ALL[((i + dir).rem_euclid(n)) as usize]);
+            }
             Setting::Theme => {
                 let n = UiTheme::ALL.len() as i32;
                 let i = UiTheme::ALL.iter().position(|t| *t == ui.theme).unwrap_or(0) as i32;
@@ -1424,9 +1460,9 @@ impl App {
             Setting::Boot => {
                 self.config.ui.boot = !ui.boot;
                 self.info(if self.config.ui.boot {
-                    "Заставка при запуске включена"
+                    tr!("Заставка при запуске включена", "Boot screen on", "Işga tuşiş ekrani yoqildi")
                 } else {
-                    "Заставка при запуске выключена"
+                    tr!("Заставка при запуске выключена", "Boot screen off", "Işga tuşiş ekrani öçirildi")
                 });
             }
             Setting::Density => self.toggle_density(),
@@ -1444,13 +1480,22 @@ impl App {
                 self.icons = Icons::for_set(set);
                 self.force_redraw = true;
                 self.info(match set {
-                    IconSet::Unicode => "Иконки: Unicode",
-                    IconSet::Nerd => "Иконки: Nerd Font",
-                    IconSet::Ascii => "Иконки: ASCII",
+                    IconSet::Unicode => tr!("Иконки: Unicode", "Icons: Unicode", "Ikonkalar: Unicode"),
+                    IconSet::Nerd => tr!("Иконки: Nerd Font", "Icons: Nerd Font", "Ikonkalar: Nerd Font"),
+                    IconSet::Ascii => tr!("Иконки: ASCII", "Icons: ASCII", "Ikonkalar: ASCII"),
                 });
             }
         }
         self.save_prefs();
+    }
+
+    /// Switch the interface language: the next frame is drawn in it. Lists
+    /// that came from a service keep their titles until they are loaded again.
+    pub fn set_language(&mut self, lang: Language) {
+        self.config.language = lang;
+        navo_core::i18n::set(lang);
+        self.force_redraw = true;
+        self.info(tr!("Язык: русский", "Language: English", "Til: özbekça"));
     }
 
     /// Switch the colour pack: the whole UI takes the new palette at once,
@@ -1465,7 +1510,7 @@ impl App {
             self.apply_cover_accent(&u);
         }
         self.force_redraw = true;
-        self.info(format!("Тема: {}", pal.name));
+        self.info(trf!("Тема: {}", "Theme: {}", "Mavzu: {}", pal.title()));
     }
 
     pub fn set_dynamic_theme(&mut self, on: bool) {
@@ -1474,23 +1519,31 @@ impl App {
             Some(u) if on => self.apply_cover_accent(&u),
             _ => self.reset_accent(),
         }
-        self.info(if on { "Акцент из обложки" } else { "Акцент темы" });
+        self.info(if on {
+            tr!("Акцент из обложки", "Accent from the cover", "Urğu muqovadan")
+        } else {
+            tr!("Акцент темы", "Theme accent", "Mavzu urğusi")
+        });
     }
 
     pub fn set_transparent(&mut self, on: bool) {
         self.config.ui.transparent = on;
         self.theme.transparent = on && !self.theme.pal.light;
         self.force_redraw = true;
-        self.info(if on { "Фон терминала виден" } else { "Сплошной фон" });
+        self.info(if on {
+            tr!("Фон терминала виден", "Terminal background shows through", "Terminal foni körinadi")
+        } else {
+            tr!("Сплошной фон", "Solid background", "Yaxlit fon")
+        });
     }
 
     pub fn set_animations(&mut self, on: bool) {
         self.config.ui.animations = on;
         self.theme.animations = on;
         self.info(if on {
-            "Анимации включены"
+            tr!("Анимации включены", "Animations on", "Animatsiyalar yoqildi")
         } else {
-            "Анимации выключены"
+            tr!("Анимации выключены", "Animations off", "Animatsiyalar öçirildi")
         });
     }
 
@@ -1501,8 +1554,8 @@ impl App {
         };
         self.config.ui.density = self.density;
         self.info(match self.density {
-            Density::Comfortable => "Список: с обложками",
-            Density::Compact => "Список: компактный",
+            Density::Comfortable => tr!("Список: с обложками", "List: with covers", "Röyxat: muqovali"),
+            Density::Compact => tr!("Список: компактный", "List: compact", "Röyxat: ixçam"),
         });
     }
 
@@ -1513,10 +1566,14 @@ impl App {
         self.viz = STYLES[((i + dir).rem_euclid(4)) as usize];
         self.config.ui.visualizer = self.viz;
         self.info(match self.viz {
-            VisualizerStyle::Bars => "Визуализатор: столбцы",
-            VisualizerStyle::Mirror => "Визуализатор: зеркало",
-            VisualizerStyle::Wave => "Визуализатор: волна",
-            VisualizerStyle::Off => "Визуализатор выключен",
+            VisualizerStyle::Bars => {
+                tr!("Визуализатор: столбцы", "Visualizer: bars", "Vizualizator: ustunlar")
+            }
+            VisualizerStyle::Mirror => {
+                tr!("Визуализатор: зеркало", "Visualizer: mirror", "Vizualizator: közgu")
+            }
+            VisualizerStyle::Wave => tr!("Визуализатор: волна", "Visualizer: wave", "Vizualizator: tölqin"),
+            VisualizerStyle::Off => tr!("Визуализатор выключен", "Visualizer off", "Vizualizator öçirildi"),
         });
     }
 
@@ -1537,10 +1594,10 @@ impl App {
         };
         self.force_redraw = true;
         self.info(match mode {
-            ArtMode::Auto => "Обложки: авто",
-            ArtMode::Sixel => "Обложки: Sixel",
-            ArtMode::Blocks => "Обложки: блоки",
-            ArtMode::Off => "Обложки скрыты",
+            ArtMode::Auto => tr!("Обложки: авто", "Covers: auto", "Muqovalar: avto"),
+            ArtMode::Sixel => tr!("Обложки: Sixel", "Covers: Sixel", "Muqovalar: Sixel"),
+            ArtMode::Blocks => tr!("Обложки: блоки", "Covers: blocks", "Muqovalar: bloklar"),
+            ArtMode::Off => tr!("Обложки скрыты", "Covers hidden", "Muqovalar yaşirildi"),
         });
     }
 
@@ -1589,7 +1646,11 @@ impl App {
         self.info(format!(
             "{} · {}",
             self.providers[to].kind.name(),
-            if logged { "готово" } else { "нужно войти" }
+            if logged {
+                tr!("готово", "ready", "tayyor")
+            } else {
+                tr!("нужно войти", "sign-in needed", "kiriş kerak")
+            }
         ));
     }
 
@@ -1809,10 +1870,17 @@ impl App {
                     self.providers[i].login = LoginUi::None;
                     let name = profile.display_name.clone();
                     self.providers[i].auth = Some(AuthState::LoggedIn(profile));
-                    self.info(format!("Вы вошли как {name}"));
+                    self.info(trf!(
+                        "Вы вошли как {name}",
+                        "Signed in as {name}",
+                        "{name} sifatida kirdingiz"
+                    ));
                     self.after_login(i);
                 }
-                Ok(LoginPoll::Expired) => self.providers[i].login = LoginUi::Failed("Код устарел".into()),
+                Ok(LoginPoll::Expired) => {
+                    self.providers[i].login =
+                        LoginUi::Failed(tr!("Код устарел", "The code expired", "Kod eskirdi").into())
+                }
                 Ok(LoginPoll::Denied(why)) => self.providers[i].login = LoginUi::Failed(why),
                 Err(e) => self.providers[i].login = LoginUi::Failed(e),
             },
@@ -1821,7 +1889,7 @@ impl App {
                     self.providers[i].login = LoginUi::None;
                     self.providers[i].auth = None;
                     self.check_auth(i);
-                    self.info("Сохранено");
+                    self.info(tr!("Сохранено", "Saved", "Saqlandi"));
                 }
                 Err(e) => self.error(e),
             },
@@ -1836,7 +1904,7 @@ impl App {
                     if i == self.active {
                         self.view = View::Login;
                     }
-                    self.info("Вы вышли из аккаунта");
+                    self.info(tr!("Вы вышли из аккаунта", "Signed out", "Akkauntdan çiqdingiz"));
                 }
                 Err(e) => self.error(e),
             },
@@ -1851,7 +1919,11 @@ impl App {
             }
             AppEvent::UpdateAvailable(v) => {
                 self.status = Some(Status {
-                    text: format!("Вышла navo {v}. Обновить: navo update"),
+                    text: trf!(
+                        "Вышла navo {v}. Обновить: navo update",
+                        "navo {v} is out. Update: navo update",
+                        "navo {v} çiqdi. Yangilaş: navo update"
+                    ),
                     error: false,
                     until: self.t + 12.0,
                 });
@@ -1888,7 +1960,11 @@ impl App {
             }
             AppEvent::ConfigSaved(r) => {
                 if let Err(e) = r {
-                    self.error(format!("не удалось сохранить настройки: {e}"));
+                    self.error(trf!(
+                        "не удалось сохранить настройки: {e}",
+                        "could not save the settings: {e}",
+                        "sozlamalarni saqlab bölmadi: {e}"
+                    ));
                 }
             }
         }
@@ -2041,17 +2117,17 @@ impl App {
             KeyCode::Char('s') => {
                 let on = self.queue.toggle_shuffle();
                 self.info(if on {
-                    "Перемешивание включено"
+                    tr!("Перемешивание включено", "Shuffle on", "Aralaştiriş yoqildi")
                 } else {
-                    "Перемешивание выключено"
+                    tr!("Перемешивание выключено", "Shuffle off", "Aralaştiriş öçirildi")
                 });
             }
             KeyCode::Char('r') => {
                 let m = self.queue.cycle_repeat();
                 self.info(match m {
-                    navo_core::RepeatMode::Off => "Повтор выключен",
-                    navo_core::RepeatMode::All => "Повтор очереди",
-                    navo_core::RepeatMode::One => "Повтор трека",
+                    navo_core::RepeatMode::Off => tr!("Повтор выключен", "Repeat off", "Takrorlaş öçirildi"),
+                    navo_core::RepeatMode::All => tr!("Повтор очереди", "Repeat queue", "Navbatni takrorlaş"),
+                    navo_core::RepeatMode::One => tr!("Повтор трека", "Repeat track", "Trekni takrorlaş"),
                 });
             }
             KeyCode::Char('v') => {
@@ -2139,7 +2215,11 @@ impl App {
                             .zip(values.iter())
                             .any(|(f, v)| !f.optional && v.trim().is_empty() && f.current.is_none());
                         if missing {
-                            self.error("Заполните обязательные поля");
+                            self.error(tr!(
+                                "Заполните обязательные поля",
+                                "Fill in the required fields",
+                                "Majburiy maydonlarni töldiring"
+                            ));
                             return true;
                         }
                         let vals: Vec<(String, String)> = fields
@@ -2468,9 +2548,17 @@ pub fn auto_images() -> bool {
 /// Settings note when images are wanted but no picker was made at start-up.
 fn image_restart_note() -> &'static str {
     if cfg!(target_os = "macos") {
-        "графика после перезапуска в iTerm2, kitty, Ghostty или WezTerm"
+        tr!(
+            "графика после перезапуска в iTerm2, kitty, Ghostty или WezTerm",
+            "pictures after a restart in iTerm2, kitty, Ghostty or WezTerm",
+            "rasmlar qayta işga tuşirgandan keyin: iTerm2, kitty, Ghostty yoki WezTerm"
+        )
     } else {
-        "sixel после перезапуска в Windows Terminal"
+        tr!(
+            "sixel после перезапуска в Windows Terminal",
+            "sixel after a restart in Windows Terminal",
+            "sixel Windows Terminalda qayta işga tuşirgandan keyin"
+        )
     }
 }
 
@@ -2481,11 +2569,11 @@ impl App {
         let proto = match self.picker.as_ref().map(|p| p.protocol_type()) {
             Some(ProtocolType::Kitty) => "kitty",
             Some(ProtocolType::Iterm2) => "iterm2",
-            Some(ProtocolType::Halfblocks) => "блоки",
+            Some(ProtocolType::Halfblocks) => tr!("блоки", "blocks", "bloklar"),
             Some(ProtocolType::Sixel) | None => "sixel",
         };
         let program = if self.term.program == crate::term::TermProgram::Other {
-            if cfg!(windows) { "Windows Terminal" } else { "терминал" }
+            if cfg!(windows) { "Windows Terminal" } else { tr!("терминал", "terminal", "terminal") }
         } else {
             self.term.program.name()
         };

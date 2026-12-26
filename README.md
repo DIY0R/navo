@@ -50,7 +50,7 @@
 - **Part of Windows** — media keys, the volume flyout with title and cover, toasts, Discord status.
 - **One small binary**, written in Rust: about 0.5 % CPU when nothing is moving (0.1 used about 5 %). Tokens live in Windows Credential Manager.
 
-The interface is in Russian for now.
+The interface speaks Russian, English and Uzbek: pick one in the settings (`o`).
 
 ## Install
 
@@ -211,7 +211,7 @@ File: `%APPDATA%\navo\config.toml`. It may not exist — then defaults apply; wr
 <summary>All settings with their defaults</summary>
 
 ```toml
-language = "ru"            # "ru" or "en" (English isn't translated yet)
+language = "ru"            # "ru", "en" or "uz"; the first start takes the system language
 # default_provider = "yandex"   # "yandex" or "spotify"; default: the last one used
 quality = "high"           # "low", "high" or "lossless"
 volume = 0.7               # 0.0 to 1.0

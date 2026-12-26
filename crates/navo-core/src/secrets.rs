@@ -49,7 +49,9 @@ fn use_keyring() -> bool {
 
 #[cfg(windows)]
 fn entry(key: &str) -> Result<keyring::Entry> {
-    keyring::Entry::new(SERVICE, key).map_err(|e| Error::other(format!("хранилище паролей: {e}")))
+    keyring::Entry::new(SERVICE, key).map_err(|e| {
+        Error::other(crate::trf!("хранилище паролей: {e}", "credential store: {e}", "parollar ombori: {e}"))
+    })
 }
 
 #[cfg(windows)]
@@ -57,20 +59,30 @@ fn keyring_get(key: &str) -> Result<Option<String>> {
     match entry(key)?.get_password() {
         Ok(v) => Ok(Some(v)),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(Error::other(format!("хранилище паролей: {e}"))),
+        Err(e) => Err(Error::other(crate::trf!(
+            "хранилище паролей: {e}",
+            "credential store: {e}",
+            "parollar ombori: {e}"
+        ))),
     }
 }
 
 #[cfg(windows)]
 fn keyring_set(key: &str, value: &str) -> Result<()> {
-    entry(key)?.set_password(value).map_err(|e| Error::other(format!("хранилище паролей: {e}")))
+    entry(key)?.set_password(value).map_err(|e| {
+        Error::other(crate::trf!("хранилище паролей: {e}", "credential store: {e}", "parollar ombori: {e}"))
+    })
 }
 
 #[cfg(windows)]
 fn keyring_delete(key: &str) -> Result<()> {
     match entry(key)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(Error::other(format!("хранилище паролей: {e}"))),
+        Err(e) => Err(Error::other(crate::trf!(
+            "хранилище паролей: {e}",
+            "credential store: {e}",
+            "parollar ombori: {e}"
+        ))),
     }
 }
 

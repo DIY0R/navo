@@ -6,6 +6,7 @@
 //! Dropping the reader tells the writer to stop downloading.
 
 use crate::player::MediaReader;
+use crate::tr;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -100,7 +101,9 @@ impl Drop for BufferWriter {
         let mut st = self.shared.lock();
         if !st.done {
             st.done = true;
-            st.error.get_or_insert_with(|| "загрузка прервана".to_string());
+            st.error.get_or_insert_with(|| {
+                tr!("загрузка прервана", "download interrupted", "yuklaş uzildi").to_string()
+            });
             drop(st);
             self.shared.cond.notify_all();
         }
@@ -172,7 +175,10 @@ impl Read for BufferReader {
                 last_len = st.data.len();
                 last_progress = Instant::now();
             } else if last_progress.elapsed() >= STALL_TIMEOUT {
-                return Err(io::Error::new(io::ErrorKind::TimedOut, "загрузка зависла"));
+                return Err(io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    tr!("загрузка зависла", "download stalled", "yuklaş qotib qoldi"),
+                ));
             }
             st = self
                 .shared

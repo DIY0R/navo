@@ -3,6 +3,7 @@
 use crate::api::{DeviceCodeDto, TokenDto};
 use crate::client::{CLIENT_ID, CLIENT_SECRET, Client, OAUTH_BASE, Tokens, net_err};
 use navo_core::{Error, Result};
+use navo_core::{tr, trf};
 use std::time::{Duration, Instant};
 
 pub const DEVICE_NAME: &str = "navo";
@@ -46,10 +47,14 @@ pub async fn request_device_code(client: &Client) -> Result<DeviceCode> {
     if status.as_u16() == 429 {
         return Err(Error::RateLimited);
     }
-    let dto: DeviceCodeDto = resp.json().await.map_err(|_| Error::api(format!("вход: HTTP {status}")))?;
+    let dto: DeviceCodeDto = resp.json().await.map_err(|_| {
+        Error::api(trf!("вход: HTTP {status}", "sign-in: HTTP {status}", "kiriş: HTTP {status}"))
+    })?;
     let (Some(device_code), Some(user_code)) = (dto.device_code, dto.user_code) else {
-        return Err(Error::api(format!(
+        return Err(Error::api(trf!(
             "вход: {}",
+            "sign-in: {}",
+            "kiriş: {}",
             dto.error_description.or(dto.error).unwrap_or_else(|| format!("HTTP {status}"))
         )));
     };
@@ -86,7 +91,9 @@ pub fn classify(status: u16, dto: TokenDto) -> PollResult {
         Some("slow_down") => PollResult::SlowDown,
         Some("expired_token") => PollResult::Expired,
         Some("invalid_grant") if desc.to_lowercase().contains("expired") => PollResult::Expired,
-        Some("access_denied") => PollResult::Denied("доступ отклонён".to_string()),
+        Some("access_denied") => {
+            PollResult::Denied(tr!("доступ отклонён", "access denied", "ruxsat rad etildi").to_string())
+        }
         Some(other) => PollResult::Denied(if desc.is_empty() { other.to_string() } else { desc }),
         None => PollResult::Denied(format!("HTTP {status}")),
     }

@@ -3,6 +3,7 @@
 use crate::app::{App, ListKey, ListState, Load, LoginUi, Pane, View};
 use crate::demo::{self, data};
 use navo_core::config::{Config, Density, UiTheme};
+use navo_core::trf;
 use navo_core::{
     AuthState, PlayState, PlaybackSource, PlayerControl, PlayerEvent, PlayerSnapshot, Provider, ProviderKind,
     QueueOrigin, StreamInfo, Track,
@@ -65,7 +66,7 @@ impl FromStr for Scene {
         Scene::ALL
             .into_iter()
             .find(|sc| sc.id() == s.trim().to_ascii_lowercase().replace('_', "-"))
-            .ok_or_else(|| format!("неизвестная сцена: {s}"))
+            .ok_or_else(|| trf!("неизвестная сцена: {s}", "unknown scene: {s}", "nomaʼlum sahna: {s}"))
     }
 }
 
@@ -479,10 +480,25 @@ mod tests {
         let packs = app.hits.iter().filter(|(_, h)| matches!(h, Hit::Pack(_))).count();
         assert_eq!(packs, T::ALL.len(), "every pack in the gallery is clickable");
         let text: String = buf.content.iter().map(|c| c.symbol()).collect();
-        for s in ["настройки", "тема", "Неон", "neon", "paper", "Бумага", "прозрачный фон"]
-        {
+        for s in [
+            "настройки",
+            "язык · language · til",
+            "язык интерфейса",
+            "Русский",
+            "тема",
+            "Неон",
+            "neon",
+            "paper",
+            "Бумага",
+            "прозрачный фон",
+        ] {
             assert!(text.contains(s), "missing {s:?}");
         }
+
+        // the language row comes first (switching it is tested in tests/lang.rs:
+        // the language is process-wide)
+        assert_eq!(app.current_setting(), Setting::Language);
+        app.lists.insert(app.list_key(), ListState::at(1));
 
         // the theme row: → walks the packs and recolours the UI at once
         assert_eq!(app.current_setting(), Setting::Theme);
@@ -496,7 +512,7 @@ mod tests {
         let buf = frame(&mut app, area);
         assert!(buf.content.iter().all(|c| c.bg != ratatui::style::Color::Reset));
         // the transparent row is inert on a light pack, the boot row too
-        app.lists.insert(app.list_key(), ListState::at(2));
+        app.lists.insert(app.list_key(), ListState::at(3));
         assert_eq!(app.current_setting(), Setting::Transparent);
         assert!(!app.setting_enabled(Setting::Transparent) && !app.setting_enabled(Setting::Boot));
         key(&mut app, KeyCode::Right);
@@ -523,21 +539,21 @@ mod tests {
         assert!(!app.config.ui.transparent && !app.theme.transparent);
 
         // other rows: Enter steps forward, the runtime state follows
-        app.lists.insert(app.list_key(), ListState::at(5));
+        app.lists.insert(app.list_key(), ListState::at(6));
         assert_eq!(app.current_setting(), Setting::Density);
         key(&mut app, KeyCode::Enter);
         assert_eq!((app.density, app.config.ui.density), (D::Compact, D::Compact));
-        app.lists.insert(app.list_key(), ListState::at(6));
+        app.lists.insert(app.list_key(), ListState::at(7));
         key(&mut app, KeyCode::Right);
         assert_eq!((app.viz, app.config.ui.visualizer), (V::Mirror, V::Mirror));
-        app.lists.insert(app.list_key(), ListState::at(7));
+        app.lists.insert(app.list_key(), ListState::at(8));
         key(&mut app, KeyCode::Right);
         assert_eq!(app.config.ui.art, ArtMode::Sixel);
         assert_eq!(app.art, ArtKind::Blocks, "no picker: blocks until a restart");
         key(&mut app, KeyCode::Right);
         key(&mut app, KeyCode::Right);
         assert_eq!((app.config.ui.art, app.art), (ArtMode::Off, ArtKind::Off));
-        app.lists.insert(app.list_key(), ListState::at(3));
+        app.lists.insert(app.list_key(), ListState::at(4));
         key(&mut app, KeyCode::Right);
         assert!(!app.config.ui.animations && !app.theme.animations);
 

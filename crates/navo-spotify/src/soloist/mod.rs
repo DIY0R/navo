@@ -12,6 +12,7 @@ use crate::store::{self, SecretStore};
 use async_trait::async_trait;
 use link::{ActiveTrack, Link, Live, SharedLive, lock, spawn_link, wait_until};
 use navo_core::{Error, ExternalEvent, ExternalPlayback, Result, StreamInfo};
+use navo_core::{tr, trf};
 use process::{LogInfo, SpawnPlan};
 use protocol::Command;
 use std::path::PathBuf;
@@ -140,8 +141,10 @@ impl SoloistManager {
     }
 
     fn pair_message(&self) -> String {
-        format!(
+        trf!(
             "откройте Spotify на телефоне или ПК в той же сети и выберите устройство «{}» (нужно один раз)",
+            "open Spotify on a phone or PC on the same network and pick the device “{}” (needed once)",
+            "şu tarmoqdagi telefon yoki kompyuterda Spotifyni oçing va «{}» qurilmasini tanlang (bir marta kerak)",
             self.settings().device_name
         )
     }
@@ -172,7 +175,9 @@ impl SoloistManager {
             Some(true) => Ok(()),
             Some(false) => Err(Error::NeedsSetup(self.pair_message())),
             None if l.connected => Err(Error::NeedsSetup(self.pair_message())),
-            None => Err(Error::Playback("нет связи с Soloist".into())),
+            None => Err(Error::Playback(
+                tr!("нет связи с Soloist", "no connection to Soloist", "Soloist bilan aloqa yöq").into(),
+            )),
         }
     }
 
@@ -183,8 +188,10 @@ impl SoloistManager {
             if let Some(note) = process::platform_note() {
                 return Err(Error::NeedsSetup(note.into()));
             }
-            return Err(Error::NeedsSetup(format!(
+            return Err(Error::NeedsSetup(trf!(
                 "скачайте Spotify Soloist ({}) и положите {} в {} или укажите путь в настройках",
+                "download Spotify Soloist ({}) and put {} into {}, or set its path in the settings",
+                "Spotify Soloistni yuklab oling ({}) va {} ni {} ga qöying yoki sozlamalarda yölini körsating",
                 process::DOWNLOAD_PAGE,
                 process::exe_name(),
                 s.default_dir.display()
@@ -192,7 +199,12 @@ impl SoloistManager {
         }
         let Some(key) = self.key() else {
             return Err(Error::NeedsSetup(
-                "введите API-ключ Soloist (developer.spotify.com/dashboard, аккаунт с Premium)".into(),
+                tr!(
+                    "введите API-ключ Soloist (developer.spotify.com/dashboard, аккаунт с Premium)",
+                    "enter the Soloist API key (developer.spotify.com/dashboard, a Premium account)",
+                    "Soloist API kalitini kiriting (developer.spotify.com/dashboard, Premium akkaunt)"
+                )
+                .into(),
             ));
         };
         let plan = SpawnPlan {
@@ -251,7 +263,9 @@ impl SoloistManager {
         let run = self.run.lock().await;
         match run.as_ref() {
             Some(r) if r.link.send(cmd) => Ok(()),
-            _ => Err(Error::Playback("Soloist не запущен".into())),
+            _ => Err(Error::Playback(
+                tr!("Soloist не запущен", "Soloist is not running", "Soloist işga tuşmagan").into(),
+            )),
         }
     }
 

@@ -1,32 +1,76 @@
+use crate::tr;
+use std::fmt;
+
 /// Error type shared by providers, the engine and the UI.
 ///
-/// Messages are user facing (Russian), keep them short.
-#[derive(Debug, thiserror::Error)]
+/// Messages are user facing, in the interface language ([`crate::i18n`]);
+/// keep them short.
+#[derive(Debug)]
 pub enum Error {
-    #[error("нужно войти в аккаунт")]
     NotLoggedIn,
-    #[error("нужна настройка: {0}")]
     NeedsSetup(String),
-    #[error("нужна подписка: {0}")]
     SubscriptionRequired(String),
-    #[error("не поддерживается")]
     Unsupported,
-    #[error("не найдено")]
     NotFound,
-    #[error("трек недоступен")]
     Unavailable,
-    #[error("сеть: {0}")]
     Network(String),
-    #[error("сервис ответил ошибкой: {0}")]
     Api(String),
-    #[error("слишком много запросов, попробуйте позже")]
     RateLimited,
-    #[error("ошибка воспроизведения: {0}")]
     Playback(String),
-    #[error(transparent)]
-    Io(#[from] std::io::Error),
-    #[error("{0}")]
+    Io(std::io::Error),
     Other(String),
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (head, detail): (&str, Option<&dyn fmt::Display>) = match self {
+            Self::NotLoggedIn => {
+                (tr!("нужно войти в аккаунт", "sign-in needed", "akkauntga kiriş kerak"), None)
+            }
+            Self::NeedsSetup(m) => (tr!("нужна настройка", "setup needed", "sozlaş kerak"), Some(m)),
+            Self::SubscriptionRequired(m) => {
+                (tr!("нужна подписка", "subscription needed", "obuna kerak"), Some(m))
+            }
+            Self::Unsupported => (tr!("не поддерживается", "not supported", "qöllab-quvvatlanmaydi"), None),
+            Self::NotFound => (tr!("не найдено", "not found", "topilmadi"), None),
+            Self::Unavailable => (tr!("трек недоступен", "track unavailable", "trek mavjud emas"), None),
+            Self::Network(m) => (tr!("сеть", "network", "tarmoq"), Some(m)),
+            Self::Api(m) => (
+                tr!("сервис ответил ошибкой", "the service returned an error", "servis xato qaytardi"),
+                Some(m),
+            ),
+            Self::RateLimited => (
+                tr!(
+                    "слишком много запросов, попробуйте позже",
+                    "too many requests, try again later",
+                    "sörövlar juda köp, keyinroq urinib köring"
+                ),
+                None,
+            ),
+            Self::Playback(m) => (tr!("ошибка воспроизведения", "playback error", "ijro xatosi"), Some(m)),
+            Self::Io(e) => return e.fmt(f),
+            Self::Other(m) => return f.write_str(m),
+        };
+        match detail {
+            Some(d) => write!(f, "{head}: {d}"),
+            None => f.write_str(head),
+        }
+    }
+}
+
+impl std::error::Error for Error {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Io(e) => e.source(),
+            _ => None,
+        }
+    }
+}
+
+impl From<std::io::Error> for Error {
+    fn from(e: std::io::Error) -> Self {
+        Self::Io(e)
+    }
 }
 
 impl Error {

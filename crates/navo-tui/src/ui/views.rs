@@ -10,6 +10,7 @@ use crate::app::{App, Hit, ListKey, ListState, Load, Pane, SearchRow};
 use crate::text;
 use crate::theme::Rgb;
 use navo_core::{Track, format_duration};
+use navo_core::{tr, trf};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
@@ -91,14 +92,14 @@ fn table_header(
     let p = app.theme.pal;
     let st = fg(p.faint);
     let y = area.y;
-    put(buf, area.x + c.title.0, y, "название", c.title.1, st);
+    put(buf, area.x + c.title.0, y, tr!("название", "title", "nomi"), c.title.1, st);
     if !comfortable {
-        put(buf, area.x + c.artist.0, y, "исполнитель", c.artist.1, st);
+        put(buf, area.x + c.artist.0, y, tr!("исполнитель", "artist", "ijroçi"), c.artist.1, st);
     }
     if show_album {
-        put(buf, area.x + c.album.0, y, "альбом", c.album.1, st);
+        put(buf, area.x + c.album.0, y, tr!("альбом", "album", "albom"), c.album.1, st);
     }
-    put_right(buf, area.x + c.dur, y, "время", st);
+    put_right(buf, area.x + c.dur, y, tr!("время", "time", "vaqt"), st);
     y + 1
 }
 
@@ -117,14 +118,18 @@ fn markers(app: &App, buf: &mut Buffer, x: u16, y: u16, max: u16, t: &Track) -> 
             fg(p.secondary.mix(p.muted, 0.4)),
         ) + 1;
     }
-    if in_liked && t.liked == Some(false) && cx + 7 <= x + max {
-        cx = put(buf, cx, y, "убрано", 6, fg(p.faint)) + 1;
+    let removed = tr!("убрано", "removed", "olindi");
+    let rw = text::width(removed) as u16;
+    if in_liked && t.liked == Some(false) && cx + rw < x + max {
+        cx = put(buf, cx, y, removed, rw, fg(p.faint)) + 1;
     }
     if t.explicit && cx + 2 <= x + max {
         cx = put(buf, cx, y, "E", 1, fg(p.faint)) + 2;
     }
-    if !t.available && cx + 10 <= x + max {
-        cx = put(buf, cx, y, "недоступен", 10, fg(p.faint)) + 1;
+    let unavailable = tr!("недоступен", "unavailable", "mavjud emas");
+    let uw = text::width(unavailable) as u16;
+    if !t.available && cx + uw <= x + max {
+        cx = put(buf, cx, y, unavailable, uw, fg(p.faint)) + 1;
     }
     cx
 }
@@ -274,12 +279,12 @@ fn skeleton(app: &App, buf: &mut Buffer, area: Rect, rows: u16) {
 pub fn tracks(app: &mut App, buf: &mut Buffer, main: Rect) {
     let r = inner(main);
     let crate::app::View::Tracks(key) = app.view.clone() else { return };
-    let title = app
-        .prov()
-        .titles
-        .get(&key)
-        .cloned()
-        .unwrap_or_else(|| if key == ListKey::Liked { "любимое".into() } else { "—".into() });
+    // «Любимое» in the current language, whatever was stored when it opened
+    let title = if key == ListKey::Liked {
+        tr!("любимое", "liked", "sevimlilar").to_string()
+    } else {
+        app.prov().titles.get(&key).cloned().unwrap_or_else(|| "—".into())
+    };
     let state = app.prov().lists.get(&key).cloned().unwrap_or(Load::Loading);
     let sub = match &state {
         Load::Ready(t) => text::count_tracks(t.len()),
@@ -289,11 +294,21 @@ pub fn tracks(app: &mut App, buf: &mut Buffer, main: Rect) {
     super::view_title(app, buf, main, &title, &sub);
     let body = Rect::new(r.x, r.y, r.width, r.height);
     match state {
-        Load::Ready(t) if t.is_empty() => empty_state(app, buf, body, "здесь пока пусто", None),
+        Load::Ready(t) if t.is_empty() => empty_state(
+            app,
+            buf,
+            body,
+            tr!("здесь пока пусто", "nothing here yet", "bu yerda hozirça böş"),
+            None,
+        ),
         Load::Ready(t) => track_table(app, buf, body, &t, true),
-        Load::Failed(e) => {
-            empty_state(app, buf, body, &format!("не удалось загрузить: {e}"), Some(("enter", "повторить")))
-        }
+        Load::Failed(e) => empty_state(
+            app,
+            buf,
+            body,
+            &trf!("не удалось загрузить: {e}", "could not load: {e}", "yuklab bölmadi: {e}"),
+            Some(("enter", tr!("повторить", "retry", "qaytalaş"))),
+        ),
         _ => {
             skeleton(app, buf, Rect::new(body.x, body.y + 1, body.width, body.height.saturating_sub(1)), 14);
         }
@@ -309,17 +324,33 @@ pub fn playlists(app: &mut App, buf: &mut Buffer, main: Rect) {
     let sub = match &state {
         Load::Ready(p) => {
             let n = p.len() as u64;
-            format!("{} {}", text::thousands(n), text::plural(n, "плейлист", "плейлиста", "плейлистов"))
+            text::count(n, ["плейлист", "плейлиста", "плейлистов"], ["playlist", "playlists"], "pleylist")
         }
         Load::Failed(_) => String::new(),
         _ => widgets::spinner(app.t).to_string(),
     };
-    super::view_title(app, buf, main, "плейлисты", &sub);
+    super::view_title(app, buf, main, tr!("плейлисты", "playlists", "pleylistlar"), &sub);
     let body = r;
     let pls = match state {
-        Load::Ready(p) if p.is_empty() => return empty_state(app, buf, body, "плейлистов пока нет", None),
+        Load::Ready(p) if p.is_empty() => {
+            return empty_state(
+                app,
+                buf,
+                body,
+                tr!("плейлистов пока нет", "no playlists yet", "hozirça pleylistlar yöq"),
+                None,
+            );
+        }
         Load::Ready(p) => p,
-        Load::Failed(e) => return empty_state(app, buf, body, &format!("не удалось загрузить: {e}"), None),
+        Load::Failed(e) => {
+            return empty_state(
+                app,
+                buf,
+                body,
+                &trf!("не удалось загрузить: {e}", "could not load: {e}", "yuklab bölmadi: {e}"),
+                None,
+            );
+        }
         _ => return skeleton(app, buf, body, 6),
     };
     // three rows per playlist: cover swatch + title / description, one row of air
@@ -359,9 +390,18 @@ pub fn playlists(app: &mut App, buf: &mut Buffer, main: Rect) {
 pub fn queue(app: &mut App, buf: &mut Buffer, main: Rect) {
     let r = inner(main);
     let sub = super::origin_label(app).unwrap_or_default();
-    super::view_title(app, buf, main, "очередь", &sub);
+    super::view_title(app, buf, main, tr!("очередь", "queue", "navbat"), &sub);
     if app.queue.is_empty() {
-        return empty_state(app, buf, r, "очередь пуста", Some(("enter", "сыграть трек из списка")));
+        return empty_state(
+            app,
+            buf,
+            r,
+            tr!("очередь пуста", "the queue is empty", "navbat böş"),
+            Some((
+                "enter",
+                tr!("сыграть трек из списка", "play a track from a list", "röyxatdan trek ijro etiş"),
+            )),
+        );
     }
     let tracks = app.queue.tracks().to_vec();
     track_table(app, buf, r, &tracks, true);
@@ -372,8 +412,19 @@ pub fn queue(app: &mut App, buf: &mut Buffer, main: Rect) {
 pub fn wave(app: &mut App, buf: &mut Buffer, main: Rect) {
     let p = app.theme.pal;
     let r = inner(main);
-    super::view_title(app, buf, main, "моя волна", "");
-    put(buf, r.x, r.y, "бесконечный поток музыки под ваше настроение", r.width, fg(p.muted));
+    super::view_title(app, buf, main, tr!("моя волна", "my wave", "tölqinim"), "");
+    put(
+        buf,
+        r.x,
+        r.y,
+        tr!(
+            "бесконечный поток музыки под ваше настроение",
+            "an endless stream of music for your mood",
+            "kayfiyatingizga mos çeksiz musiqa oqimi"
+        ),
+        r.width,
+        fg(p.muted),
+    );
     let wave_h = 7u16.min(r.height.saturating_sub(8));
     let wy = r.y + 2;
     if wave_h >= 3 {
@@ -384,14 +435,14 @@ pub fn wave(app: &mut App, buf: &mut Buffer, main: Rect) {
     let active =
         app.queue.is_wave() && app.queue.tracks().first().is_some_and(|t| t.provider == app.prov().kind);
     if !active {
-        let w = widgets::keycap_width("enter", "включить волну");
+        let w = widgets::keycap_width("enter", tr!("включить волну", "start the wave", "tölqinni yoqiş"));
         widgets::keycap(
             buf,
             body.x + body.width.saturating_sub(w) / 2,
             body.y + 1,
             body.right(),
             "enter",
-            "включить волну",
+            tr!("включить волну", "start the wave", "tölqinni yoqiş"),
             &app.theme,
         );
         return;
@@ -458,7 +509,7 @@ fn draw_wave(app: &App, buf: &mut Buffer, area: Rect) {
 pub fn lyrics(app: &mut App, buf: &mut Buffer, main: Rect) {
     let r = inner(main);
     let sub = app.now.as_ref().map(|t| format!("{} — {}", t.title, t.artist_line())).unwrap_or_default();
-    super::view_title(app, buf, main, "текст", &sub);
+    super::view_title(app, buf, main, tr!("текст", "lyrics", "matn"), &sub);
     let body = Rect::new(r.x + 2, r.y + 1, r.width.saturating_sub(2), r.height.saturating_sub(1));
     lyrics_body(app, buf, body, false);
 }
@@ -468,7 +519,13 @@ pub fn lyrics(app: &mut App, buf: &mut Buffer, main: Rect) {
 pub fn lyrics_body(app: &App, buf: &mut Buffer, body: Rect, centered: bool) {
     let p = app.theme.pal;
     if app.now.is_none() {
-        return empty_state(app, buf, body, "ничего не играет", Some(("enter", "сыграть трек")));
+        return empty_state(
+            app,
+            buf,
+            body,
+            tr!("ничего не играет", "nothing playing", "heç narsa ijro etilmayapti"),
+            Some(("enter", tr!("сыграть трек", "play a track", "trek ijro etiş"))),
+        );
     }
     let lyr = match app.current_lyrics() {
         Some(Load::Ready(Some(l))) if !l.lines.is_empty() => l.clone(),
@@ -476,8 +533,24 @@ pub fn lyrics_body(app: &App, buf: &mut Buffer, body: Rect, centered: bool) {
             put_center(buf, body, body.y + body.height / 2, widgets::spinner(app.t), fg(p.faint));
             return;
         }
-        Some(Load::Failed(e)) => return empty_state(app, buf, body, &format!("текст недоступен: {e}"), None),
-        _ => return empty_state(app, buf, body, "для этого трека нет текста", None),
+        Some(Load::Failed(e)) => {
+            return empty_state(
+                app,
+                buf,
+                body,
+                &trf!("текст недоступен: {e}", "lyrics unavailable: {e}", "matn mavjud emas: {e}"),
+                None,
+            );
+        }
+        _ => {
+            return empty_state(
+                app,
+                buf,
+                body,
+                tr!("для этого трека нет текста", "no lyrics for this track", "bu trek uçun matn yöq"),
+                None,
+            );
+        }
     };
     let anchor = body.y + body.height * 2 / 5;
     let cur = lyr.line_at(app.pos);
@@ -518,7 +591,7 @@ pub fn lyrics_body(app: &App, buf: &mut Buffer, body: Rect, centered: bool) {
         }
     }
     if let Some(src) = credit {
-        let s = format!("// текст: {src}");
+        let s = trf!("// текст: {src}", "// lyrics: {src}", "// matn: {src}");
         if centered {
             put_center(buf, body, body.bottom().saturating_sub(1), &s, fg(p.line.mix(p.faint, 0.6)));
         } else {
@@ -536,14 +609,27 @@ pub fn search(app: &mut App, buf: &mut Buffer, main: Rect) {
         let s = &app.prov().search;
         (s.query.clone(), s.editing, s.results.clone(), s.shown.clone())
     };
-    super::view_title(app, buf, main, "поиск", if shown.is_empty() { "" } else { "результаты" });
+    super::view_title(
+        app,
+        buf,
+        main,
+        tr!("поиск", "search", "qidiruv"),
+        if shown.is_empty() { "" } else { tr!("результаты", "results", "natijalar") },
+    );
     // input line
     let ic = if app.text_icons() { app.icons.search } else { "⌕" };
     let x = put(buf, r.x, r.y, ic, 2, fg(if editing { app.theme.accent } else { p.faint })) + 1;
     let after = if query.is_empty() && !editing {
-        put(buf, x, r.y, "поиск", r.width, fg(p.faint))
+        put(buf, x, r.y, tr!("поиск", "search", "qidiruv"), r.width, fg(p.faint))
     } else if query.is_empty() {
-        put(buf, x + 1, r.y, "трек, альбом или исполнитель", r.width, fg(p.faint));
+        put(
+            buf,
+            x + 1,
+            r.y,
+            tr!("трек, альбом или исполнитель", "track, album or artist", "trek, albom yoki ijroçi"),
+            r.width,
+            fg(p.faint),
+        );
         x
     } else {
         put(buf, x, r.y, &query, r.width.saturating_sub(4), bold(p.text))
@@ -561,14 +647,38 @@ pub fn search(app: &mut App, buf: &mut Buffer, main: Rect) {
     let body = Rect::new(r.x, line_y + 2, r.width, r.bottom().saturating_sub(line_y + 2));
     let res = match results {
         Load::Idle => {
-            return empty_state(app, buf, body, "найдите любимую музыку", Some(("enter", "искать")));
+            return empty_state(
+                app,
+                buf,
+                body,
+                tr!("найдите любимую музыку", "find the music you love", "sevimli musiqangizni toping"),
+                Some(("enter", tr!("искать", "search", "qidiriş"))),
+            );
         }
         Load::Loading => return skeleton(app, buf, body, 8),
-        Load::Failed(e) => return empty_state(app, buf, body, &format!("поиск не удался: {e}"), None),
+        Load::Failed(e) => {
+            return empty_state(
+                app,
+                buf,
+                body,
+                &trf!("поиск не удался: {e}", "search failed: {e}", "qidiruv bajarilmadi: {e}"),
+                None,
+            );
+        }
         Load::Ready(r) => r,
     };
     if res.is_empty() {
-        return empty_state(app, buf, body, &format!("ничего не нашлось по запросу «{shown}»"), None);
+        return empty_state(
+            app,
+            buf,
+            body,
+            &trf!(
+                "ничего не нашлось по запросу «{shown}»",
+                "nothing found for “{shown}”",
+                "«{shown}» böyiça heç narsa topilmadi"
+            ),
+            None,
+        );
     }
     let rows = app.search_rows();
     let comfortable = app.comfortable() && body.height >= 10;
@@ -580,10 +690,10 @@ pub fn search(app: &mut App, buf: &mut Buffer, main: Rect) {
     let mut last_group = None;
     for (i, row) in rows.iter().enumerate() {
         let group = match row {
-            SearchRow::Track(_) => "треки",
-            SearchRow::Album(_) => "альбомы",
-            SearchRow::Artist(_) => "исполнители",
-            SearchRow::Playlist(_) => "плейлисты",
+            SearchRow::Track(_) => tr!("треки", "tracks", "treklar"),
+            SearchRow::Album(_) => tr!("альбомы", "albums", "albomlar"),
+            SearchRow::Artist(_) => tr!("исполнители", "artists", "ijroçilar"),
+            SearchRow::Playlist(_) => tr!("плейлисты", "playlists", "pleylistlar"),
         };
         if last_group != Some(group) {
             if last_group.is_some() {

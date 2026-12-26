@@ -3,6 +3,7 @@
 use crate::AppContext;
 use crate::app::{App, AppEvent, ArtKind};
 use crate::term::TermCaps;
+use navo_core::trf;
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::event::{
@@ -100,7 +101,15 @@ fn install_panic_hook() {
         if ui_thread {
             let loc = info.location().map(|l| l.to_string()).unwrap_or_default();
             // the terminal is restored at this point, so stderr is safe to use
-            eprintln!("navo: аварийное завершение ({loc}), подробности в {}", path.display());
+            eprintln!(
+                "{}",
+                trf!(
+                    "navo: аварийное завершение ({loc}), подробности в {}",
+                    "navo: crashed ({loc}), details in {}",
+                    "navo: favqulodda yakunlandi ({loc}), tafsilotlar: {}",
+                    path.display()
+                )
+            );
         }
     }));
 }
@@ -164,6 +173,7 @@ pub fn probe_image_protocol() -> Option<&'static str> {
 pub async fn run(ctx: AppContext) -> anyhow::Result<()> {
     let (tx, mut rx) = mpsc::unbounded_channel::<AppEvent>();
     let AppContext { providers, player, platform, config, http, audio_device, update_check } = ctx;
+    navo_core::i18n::set(config.language);
     player.set_volume(config.volume);
     let forced_sixel = config.ui.art == navo_core::config::ArtMode::Sixel;
     let mut app = App::new(providers, player.clone(), platform.clone(), config, Some(http), Some(tx.clone()));

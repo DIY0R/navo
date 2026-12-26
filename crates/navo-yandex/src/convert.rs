@@ -1,6 +1,7 @@
 //! DTO → navo model conversion.
 
 use crate::api::*;
+use navo_core::tr;
 use navo_core::{Album, AlbumRef, Artist, ArtistRef, Playlist, ProviderKind, Track};
 
 const COVER_SIZE: &str = "400x400";
@@ -47,7 +48,7 @@ pub fn track(t: TrackDto, album_hint: Option<&AlbumDto>) -> Option<Track> {
     Some(Track {
         provider: ProviderKind::Yandex,
         id,
-        title: non_empty(t.title).unwrap_or_else(|| "Без названия".to_string()),
+        title: non_empty(t.title).unwrap_or_else(|| tr!("Без названия", "Untitled", "Nomsiz").to_string()),
         version: non_empty(t.version),
         artists: t.artists.iter().filter_map(artist_ref).collect(),
         album,
@@ -73,7 +74,7 @@ pub fn album(a: AlbumDto) -> Option<Album> {
         title: match (non_empty(a.title.clone()), non_empty(a.version.clone())) {
             (Some(t), Some(v)) => format!("{t} ({v})"),
             (Some(t), None) => t,
-            (None, _) => "Без названия".to_string(),
+            (None, _) => tr!("Без названия", "Untitled", "Nomsiz").to_string(),
         },
         artists: a.artists.iter().filter_map(artist_ref).collect(),
         year: a.year.and_then(|y| u32::try_from(y).ok()),
@@ -98,7 +99,8 @@ pub fn playlist(p: PlaylistDto) -> Option<Playlist> {
     Some(Playlist {
         provider: ProviderKind::Yandex,
         id: format!("{owner_uid}:{kind}"),
-        title: non_empty(p.title.clone()).unwrap_or_else(|| "Плейлист".to_string()),
+        title: non_empty(p.title.clone())
+            .unwrap_or_else(|| tr!("Плейлист", "Playlist", "Pleylist").to_string()),
         owner: p.owner.as_ref().and_then(|o| non_empty(o.name.clone()).or(non_empty(o.login.clone()))),
         description: non_empty(p.description.clone()),
         cover_url: cover_url(cover_of(p.cover.as_ref()).or(p.og_image.as_deref())),

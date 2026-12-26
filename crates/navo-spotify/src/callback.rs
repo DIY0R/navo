@@ -1,6 +1,7 @@
 //! One-shot loopback HTTP listener for the OAuth redirect
 //! (`http://127.0.0.1:{port}/callback`).
 
+use navo_core::trf;
 use navo_core::{Error, Result};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -30,16 +31,21 @@ impl Drop for CallbackServer {
     }
 }
 
-const PAGE_OK: &str = "<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\"><title>navo</title>\
-<style>body{font-family:system-ui,sans-serif;background:#121212;color:#e8e8e8;display:flex;\
-align-items:center;justify-content:center;height:100vh;margin:0}div{text-align:center}\
-h1{font-weight:500;color:#1ed760}</style></head><body><div><h1>Готово — можно вернуться в терминал</h1>\
-<p>Эту вкладку можно закрыть.</p></div></body></html>";
-
-const PAGE_DENIED: &str = "<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\"><title>navo</title>\
-<style>body{font-family:system-ui,sans-serif;background:#121212;color:#e8e8e8;display:flex;\
-align-items:center;justify-content:center;height:100vh;margin:0}</style></head><body>\
-<div><h1>Вход отменён</h1><p>Вернитесь в терминал и попробуйте ещё раз.</p></div></body></html>";
+/// The page the browser shows after the redirect, in the interface language.
+fn page(ok: bool) -> String {
+    let (lang, title, text) = match (ok, navo_core::i18n::get().code()) {
+        (true, l @ "en") => (l, "Done, you can go back to the terminal", "You can close this tab."),
+        (true, l @ "uz") => (l, "Tayyor, terminalga qaytişingiz mumkin", "Bu tabni yopsangiz böladi."),
+        (true, l) => (l, "Готово — можно вернуться в терминал", "Эту вкладку можно закрыть."),
+        (false, l @ "en") => (l, "Sign-in cancelled", "Go back to the terminal and try again."),
+        (false, l @ "uz") => (l, "Kiriş bekor qilindi", "Terminalga qayting va qayta urinib köring."),
+        (false, l) => (l, "Вход отменён", "Вернитесь в терминал и попробуйте ещё раз."),
+    };
+    let color = if ok { "#1ed760" } else { "#e8e8e8" };
+    format!(
+        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><title>navo</title><style>body{{font-family:system-ui,sans-serif;background:#121212;color:#e8e8e8;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}}div{{text-align:center}}h1{{font-weight:500;color:{color}}}</style></head><body><div><h1>{title}</h1><p>{text}</p></div></body></html>"
+    )
+}
 
 impl CallbackServer {
     /// Bind `127.0.0.1:port` (0 = any free port) and wait for one redirect
@@ -47,8 +53,7 @@ impl CallbackServer {
     pub async fn start(port: u16, state: String) -> Result<Self> {
         let listener = TcpListener::bind(("127.0.0.1", port)).await.map_err(|e| {
             if e.kind() == std::io::ErrorKind::AddrInUse {
-                Error::other(format!(
-                    "порт {port} занят — закройте другую копию navo или смените spotify.redirect_port"
+                Error::other(trf!("порт {port} занят — закройте другую копию navo или смените spotify.redirect_port", "port {port} is busy — close the other copy of navo or change spotify.redirect_port", "{port} port band — navoning boşqa nusxasini yoping yoki spotify.redirect_port ni özgartiring"
                 ))
             } else {
                 Error::Io(e)
@@ -71,8 +76,8 @@ async fn serve(listener: TcpListener, state: String, tx: oneshot::Sender<Callbac
         };
         match parse_callback(&target, &state) {
             Some(result) => {
-                let page = if matches!(result, CallbackResult::Code(_)) { PAGE_OK } else { PAGE_DENIED };
-                respond(&mut sock, "200 OK", page).await;
+                let body = page(matches!(result, CallbackResult::Code(_)));
+                respond(&mut sock, "200 OK", &body).await;
                 let _ = tx.send(result);
                 return;
             }

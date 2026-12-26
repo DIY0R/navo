@@ -5,6 +5,7 @@
 use super::protocol::{Anchor, Command, Entity, Event, Status, now_ms, parse_event};
 use futures_util::{SinkExt, StreamExt};
 use navo_core::ExternalEvent;
+use navo_core::tr;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 use tokio::sync::{Notify, broadcast, mpsc};
@@ -316,7 +317,9 @@ async fn run(port: u16, live: SharedLive, mut cmd_rx: mpsc::UnboundedReceiver<Co
     l.connected = false;
     l.closed = true;
     if let Some(t) = l.active.as_ref().filter(|t| !t.ended) {
-        let _ = t.tx.send(ExternalEvent::Error("Soloist недоступен".into()));
+        let _ = t.tx.send(ExternalEvent::Error(
+            tr!("Soloist недоступен", "Soloist unavailable", "Soloist mavjud emas").into(),
+        ));
     }
     drop(l);
     live.1.notify_waiters();

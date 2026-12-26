@@ -4,6 +4,7 @@
 use crate::auth::Auth;
 use crate::dto::*;
 use navo_core::{Error, Result, Track};
+use navo_core::{tr, trf};
 use reqwest::{Method, StatusCode};
 use serde::de::DeserializeOwned;
 use std::sync::Arc;
@@ -230,7 +231,13 @@ fn enc(id: &str) -> String {
 }
 
 fn parse<T: DeserializeOwned>(body: &str) -> Result<T> {
-    serde_json::from_str(body).map_err(|e| Error::api(format!("неожиданный ответ Spotify: {e}")))
+    serde_json::from_str(body).map_err(|e| {
+        Error::api(trf!(
+            "неожиданный ответ Spotify: {e}",
+            "unexpected Spotify response: {e}",
+            "Spotifyning kutilmagan javobi: {e}"
+        ))
+    })
 }
 
 pub fn map_error(status: StatusCode, body: &str) -> Error {
@@ -248,7 +255,12 @@ pub fn map_error(status: StatusCode, body: &str) -> Error {
         }
         StatusCode::FORBIDDEN if message.to_lowercase().contains("user may not be registered") => {
             Error::NeedsSetup(
-                "добавьте свой аккаунт в User Management приложения на developer.spotify.com".into(),
+                tr!(
+                    "добавьте свой аккаунт в User Management приложения на developer.spotify.com",
+                    "add your account to the app's User Management on developer.spotify.com",
+                    "akkauntingizni developer.spotify.com dagi ilovaning User Management bölimiga qöşing"
+                )
+                .into(),
             )
         }
         s => {

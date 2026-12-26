@@ -7,6 +7,7 @@
 //! start-up, the hint decides whether that query is worth sending at all.
 
 use crate::theme::{self, Rgb};
+use navo_core::tr;
 use ratatui::buffer::Buffer;
 use ratatui::style::Color;
 
@@ -38,7 +39,7 @@ impl TermProgram {
             Self::Alacritty => "Alacritty",
             Self::Vscode => "VS Code",
             Self::Tmux => "tmux",
-            Self::Other => "терминал",
+            Self::Other => tr!("терминал", "terminal", "terminal"),
         }
     }
 }

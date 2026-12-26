@@ -21,6 +21,7 @@ mod wave;
 use async_trait::async_trait;
 use client::{Client, KEY_DEVICE, KEY_EXPIRES, KEY_REFRESH, KEY_TOKEN, Req, Tokens};
 use navo_core::config::{Config, Language};
+use navo_core::tr;
 use navo_core::{
     AuthState, Capabilities, Error, LoginFlow, LoginPoll, Lyrics, PlayReport, PlaybackSource, Playlist,
     Provider, ProviderKind, Quality, Result, SearchResults, SetupField, Track, UserProfile, WaveFeedback,
@@ -104,6 +105,7 @@ impl YandexProvider {
         let lang = match config.language {
             Language::Ru => "ru",
             Language::En => "en",
+            Language::Uz => "uz",
         };
         Ok(Arc::new(Self {
             client: Client::new(lang, persist, tokens, device_id)?,
@@ -118,8 +120,13 @@ impl YandexProvider {
     async fn fetch_account(&self, explicit_token: Option<&str>) -> Result<Account> {
         let req = Req::get("/account/status");
         let v = self.client.send_with_token(req, explicit_token).await?;
-        let dto: api::AccountStatusDto =
-            serde_json::from_value(v).map_err(|_| Error::api("неожиданный ответ account/status"))?;
+        let dto: api::AccountStatusDto = serde_json::from_value(v).map_err(|_| {
+            Error::api(tr!(
+                "неожиданный ответ account/status",
+                "unexpected account/status response",
+                "account/status kutilmagan javobi"
+            ))
+        })?;
         let acc = dto.account.unwrap_or_default();
         let uid = acc.uid.clone().ok_or(Error::NotLoggedIn)?;
         let display_name = [&acc.display_name, &acc.full_name, &acc.first_name, &acc.login]
@@ -127,14 +134,14 @@ impl YandexProvider {
             .flatten()
             .find(|s| !s.trim().is_empty())
             .cloned()
-            .unwrap_or_else(|| "Пользователь".to_string());
+            .unwrap_or_else(|| tr!("Пользователь", "User", "Foydalanuvçi").to_string());
         let has_plus = dto.plus.and_then(|p| p.has_plus).unwrap_or(false);
         Ok(Account {
             uid,
             profile: UserProfile {
                 display_name,
                 login: acc.login,
-                subscription: has_plus.then(|| "Яндекс Плюс".to_string()),
+                subscription: has_plus.then(|| tr!("Яндекс Плюс", "Yandex Plus", "Yandex Plus").to_string()),
                 avatar_url: None,
             },
         })
@@ -196,7 +203,7 @@ impl YandexProvider {
 
     fn fallback_profile() -> UserProfile {
         UserProfile {
-            display_name: "Яндекс Музыка".to_string(),
+            display_name: tr!("Яндекс Музыка", "Yandex Music", "Yandex Music").to_string(),
             login: None,
             subscription: None,
             avatar_url: None,
@@ -246,8 +253,14 @@ impl Provider for YandexProvider {
     fn setup_fields(&self) -> Vec<SetupField> {
         vec![SetupField {
             key: "token".to_string(),
-            label: "Или вставьте OAuth-токен".to_string(),
-            help: "Необязательно: токен Яндекс Музыки, если вход по коду не работает.".to_string(),
+            label: tr!("Или вставьте OAuth-токен", "Or paste an OAuth token", "Yoki OAuth tokenni qöying")
+                .to_string(),
+            help: tr!(
+                "Необязательно: токен Яндекс Музыки, если вход по коду не работает.",
+                "Optional: a Yandex Music token, if signing in with a code does not work.",
+                "Ixtiyoriy: kod bilan kiriş işlamasa, Yandex Music tokeni."
+            )
+            .to_string(),
             secret: true,
             optional: true,
             current: self.client.tokens().map(|t| {
@@ -269,7 +282,11 @@ impl Provider for YandexProvider {
         };
         let account = match self.fetch_account(Some(&token)).await {
             Ok(a) => a,
-            Err(Error::NotLoggedIn) => return Err(Error::Api("токен не подошёл".to_string())),
+            Err(Error::NotLoggedIn) => {
+                return Err(Error::Api(
+                    tr!("токен не подошёл", "the token did not work", "token mos kelmadi").to_string(),
+                ));
+            }
             Err(e) => return Err(e),
         };
         self.clear_session();

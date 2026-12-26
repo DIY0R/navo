@@ -6,6 +6,7 @@
 use crate::output::{OutputShared, Segment, SharedPort, segment_ring};
 use audioadapter_buffers::direct::InterleavedSlice;
 use navo_core::{MediaReader, StreamInfo, StreamSource};
+use navo_core::{tr, trf};
 use rtrb::Producer;
 use rubato::{Fft, FixedSync, Resampler};
 use std::io::{Read, Seek, SeekFrom};
@@ -140,12 +141,33 @@ fn probe(
     }
     let format = symphonia::default::get_probe()
         .probe(&hint, mss, FormatOptions::default(), MetadataOptions::default())
-        .map_err(|e| format!("не удалось распознать формат: {e}"))?;
-    let track = format.default_track(TrackType::Audio).ok_or("нет аудиодорожки")?;
-    let params = track.codec_params.as_ref().and_then(|p| p.audio()).ok_or("нет параметров кодека")?.clone();
+        .map_err(|e| {
+            trf!(
+                "не удалось распознать формат: {e}",
+                "unknown audio format: {e}",
+                "audio formatini aniqlab bölmadi: {e}"
+            )
+        })?;
+    let track = format.default_track(TrackType::Audio).ok_or(tr!(
+        "нет аудиодорожки",
+        "no audio track",
+        "audio yöl yöq"
+    ))?;
+    let params = track
+        .codec_params
+        .as_ref()
+        .and_then(|p| p.audio())
+        .ok_or(tr!("нет параметров кодека", "no codec parameters", "kodek parametrlari yöq"))?
+        .clone();
     let decoder = symphonia::default::get_codecs()
         .make_audio_decoder(&params, &AudioDecoderOptions::default())
-        .map_err(|e| format!("кодек не поддерживается: {e}"))?;
+        .map_err(|e| {
+            trf!(
+                "кодек не поддерживается: {e}",
+                "codec not supported: {e}",
+                "kodek qöllab-quvvatlanmaydi: {e}"
+            )
+        })?;
 
     let time_base = track.time_base;
     let duration = track
@@ -306,9 +328,10 @@ impl Decoder {
     /// Some readers (FLAC, MP4) can't seek once they returned end-of-stream:
     /// rewind the byte stream and probe again.
     fn reopen(&mut self) -> Result<(), String> {
-        let format = self.o.format.take().ok_or("поток закрыт")?;
+        let format = self.o.format.take().ok_or(tr!("поток закрыт", "stream closed", "oqim yopilgan"))?;
         let mut mss = format.into_inner();
-        mss.seek(SeekFrom::Start(0)).map_err(|e| format!("ошибка чтения: {e}"))?;
+        mss.seek(SeekFrom::Start(0))
+            .map_err(|e| trf!("ошибка чтения: {e}", "read error: {e}", "öqiş xatosi: {e}"))?;
         let info = self.o.info.clone();
         self.o = probe(mss, self.o.hint.clone(), info)?;
         self.src_spec = None;
@@ -467,7 +490,9 @@ impl Decoder {
                 self.mark_eof();
                 return Ok(());
             }
-            Err(SymError::IoError(e)) => return Err(format!("ошибка чтения: {e}")),
+            Err(SymError::IoError(e)) => {
+                return Err(trf!("ошибка чтения: {e}", "read error: {e}", "öqiş xatosi: {e}"));
+            }
             Err(SymError::ResetRequired) => {
                 return self.rebuild_decoder();
             }
@@ -525,16 +550,24 @@ impl Decoder {
         self.errors += 1;
         tracing::debug!("skipping bad packet: {e}");
         if self.errors >= MAX_CONSECUTIVE_ERRORS {
-            Err(format!("поток повреждён: {e}"))
+            Err(trf!("поток повреждён: {e}", "stream damaged: {e}", "oqim buzilgan: {e}"))
         } else {
             Ok(())
         }
     }
 
     fn rebuild_decoder(&mut self) -> Result<(), String> {
-        let format = self.o.format.as_ref().ok_or("поток закрыт")?;
-        let track = format.default_track(TrackType::Audio).ok_or("нет аудиодорожки")?;
-        let params = track.codec_params.as_ref().and_then(|p| p.audio()).ok_or("нет параметров кодека")?;
+        let format = self.o.format.as_ref().ok_or(tr!("поток закрыт", "stream closed", "oqim yopilgan"))?;
+        let track = format.default_track(TrackType::Audio).ok_or(tr!(
+            "нет аудиодорожки",
+            "no audio track",
+            "audio yöl yöq"
+        ))?;
+        let params = track.codec_params.as_ref().and_then(|p| p.audio()).ok_or(tr!(
+            "нет параметров кодека",
+            "no codec parameters",
+            "kodek parametrlari yöq"
+        ))?;
         self.o.track_id = track.id;
         self.o.time_base = track.time_base;
         self.o.decoder = symphonia::default::get_codecs()

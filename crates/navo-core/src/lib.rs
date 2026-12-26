@@ -7,10 +7,12 @@
 //! * [`stream`]   – [`progressive`] in-memory download buffer (Read + Seek)
 //! * [`queue`]    – play queue with shuffle / repeat
 //! * [`config`], [`paths`], [`secrets`] – settings and token storage
+//! * [`i18n`]     – interface language and the [`tr!`] / [`trf!`] macros
 //! * [`platform`] – OS integration hooks (media keys, Discord, toasts)
 
 pub mod config;
 pub mod error;
+pub mod i18n;
 pub mod model;
 pub mod paths;
 pub mod platform;

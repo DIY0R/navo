@@ -7,6 +7,7 @@ use crate::app::{App, ArtKind};
 use crate::glyphs::{self, Size};
 use crate::text;
 use navo_core::AuthState;
+use navo_core::tr;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
@@ -26,25 +27,32 @@ fn lines(app: &App) -> Vec<Line> {
     });
     v.push(Line {
         key: "audio",
-        value: app.audio_device.clone().unwrap_or_else(|| "устройство не найдено".into()),
+        value: app
+            .audio_device
+            .clone()
+            .unwrap_or_else(|| tr!("устройство не найдено", "no device found", "qurilma topilmadi").into()),
         ok: Some(app.audio_device.is_some()),
     });
     for p in &app.providers {
         let (value, ok) = match &p.auth {
-            None => ("проверяем вход".to_string(), None),
+            None => (tr!("проверяем вход", "checking sign-in", "kiriş tekşirilmoqda").to_string(), None),
             Some(AuthState::LoggedIn(u)) => {
                 let plan = u.subscription.as_deref().filter(|s| !s.is_empty()).map(|s| format!(" · {s}"));
                 (format!("{}{}", u.display_name, plan.unwrap_or_default()), Some(true))
             }
-            Some(AuthState::LoggedOut) => ("вход не выполнен".to_string(), Some(false)),
-            Some(AuthState::NeedsSetup { .. }) => ("нужна настройка".to_string(), Some(false)),
+            Some(AuthState::LoggedOut) => {
+                (tr!("вход не выполнен", "not signed in", "kiriş qilinmagan").to_string(), Some(false))
+            }
+            Some(AuthState::NeedsSetup { .. }) => {
+                (tr!("нужна настройка", "setup needed", "sozlaş kerak").to_string(), Some(false))
+            }
         };
         v.push(Line { key: p.kind.id(), value, ok });
     }
     let (value, ok) = match app.art {
         ArtKind::Sixel => (app.image_label(), Some(true)),
-        ArtKind::Blocks => ("блоки".to_string(), Some(true)),
-        ArtKind::Off => ("выключены".to_string(), None),
+        ArtKind::Blocks => (tr!("блоки", "blocks", "bloklar").to_string(), Some(true)),
+        ArtKind::Off => (tr!("выключены", "off", "öçiq").to_string(), None),
     };
     v.push(Line { key: "art", value, ok });
     v
@@ -143,7 +151,7 @@ pub fn draw(app: &mut App, buf: &mut Buffer, area: Rect, p: f64) {
     }
     // hint
     if p > 0.6 {
-        let hint = "любая клавиша — пропустить";
+        let hint = tr!("любая клавиша — пропустить", "any key — skip", "istalgan tugma — ötkazib yuboriş");
         let hw = text::width(hint) as u16;
         put(
             buf,

@@ -30,6 +30,7 @@ use navo_core::{
     AuthState, Capabilities, Error, LoginFlow, LoginPoll, Lyrics, PlaybackSource, Playlist, Provider,
     ProviderKind, Quality, Result, SearchResults, SetupField, Track, UserProfile,
 };
+use navo_core::{tr, trf};
 use soloist::{SoloistManager, SoloistSettings};
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -39,8 +40,14 @@ use store::SecretStore;
 
 pub use soloist::SoloistStatus;
 
-pub(crate) const NEEDS_CLIENT_ID: &str =
-    "создайте приложение на developer.spotify.com/dashboard и введите его Client ID";
+/// What a Spotify sign-in without a Client ID asks for.
+pub(crate) fn needs_client_id() -> &'static str {
+    tr!(
+        "создайте приложение на developer.spotify.com/dashboard и введите его Client ID",
+        "create an app at developer.spotify.com/dashboard and enter its Client ID",
+        "developer.spotify.com/dashboard da ilova yarating va uning Client ID sini kiriting"
+    )
+}
 const ACCOUNTS_BASE: &str = "https://accounts.spotify.com";
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 /// Albums scanned for "artist tracks" (top-tracks was removed in 2026).
@@ -83,7 +90,7 @@ fn http_client() -> Result<reqwest::Client> {
         .user_agent(navo_core::USER_AGENT)
         .connect_timeout(Duration::from_secs(10))
         .build()
-        .map_err(|e| Error::other(format!("HTTP-клиент: {e}")))
+        .map_err(|e| Error::other(trf!("HTTP-клиент: {e}", "HTTP client: {e}", "HTTP mijoz: {e}")))
 }
 
 impl SpotifyProvider {
@@ -197,7 +204,7 @@ impl SpotifyProvider {
     }
 
     fn require_client_id(&self) -> Result<String> {
-        self.auth.client_id().ok_or_else(|| Error::NeedsSetup(NEEDS_CLIENT_ID.into()))
+        self.auth.client_id().ok_or_else(|| Error::NeedsSetup(needs_client_id().into()))
     }
 
     fn mask(secret: &str) -> String {
@@ -228,7 +235,7 @@ impl Provider for SpotifyProvider {
 
     async fn auth_state(&self) -> AuthState {
         if self.auth.client_id().is_none() {
-            return AuthState::NeedsSetup { message: NEEDS_CLIENT_ID.into() };
+            return AuthState::NeedsSetup { message: needs_client_id().into() };
         }
         if !self.auth.has_tokens().await {
             return AuthState::LoggedOut;
@@ -261,9 +268,10 @@ impl Provider for SpotifyProvider {
             SetupField {
                 key: "client_id".into(),
                 label: "Client ID".into(),
-                help: format!(
-                    "Создайте приложение на https://developer.spotify.com/dashboard (API: Web API, \
-                     Redirect URI: http://127.0.0.1:{}/callback) и вставьте его Client ID",
+                help: trf!("Создайте приложение на https://developer.spotify.com/dashboard (API: Web API, \
+                     Redirect URI: http://127.0.0.1:{}/callback) и вставьте его Client ID", "Create an app at https://developer.spotify.com/dashboard (API: Web API, \
+                     Redirect URI: http://127.0.0.1:{}/callback) and paste its Client ID", "https://developer.spotify.com/dashboard da ilova yarating (API: Web API, \
+                     Redirect URI: http://127.0.0.1:{}/callback) va uning Client ID sini qöying",
                     self.redirect_port
                 ),
                 secret: false,
@@ -272,9 +280,11 @@ impl Provider for SpotifyProvider {
             },
             SetupField {
                 key: "soloist_key".into(),
-                label: "API-ключ Soloist".into(),
-                help: "Ключ для Spotify Soloist из https://developer.spotify.com/dashboard (нужен Premium). \
-                       Не нужен в режиме Connect."
+                label: tr!("API-ключ Soloist", "Soloist API key", "Soloist API kaliti").into(),
+                help: tr!("Ключ для Spotify Soloist из https://developer.spotify.com/dashboard (нужен Premium). \
+                       Не нужен в режиме Connect.", "The key for Spotify Soloist from https://developer.spotify.com/dashboard (needs Premium). \
+                       Not needed in Connect mode.", "https://developer.spotify.com/dashboard dan Spotify Soloist kaliti (Premium kerak). \
+                       Connect rejimida kerak emas.")
                     .into(),
                 secret: true,
                 optional: self.engine == SpotifyEngine::Connect,
@@ -282,12 +292,11 @@ impl Provider for SpotifyProvider {
             },
             SetupField {
                 key: "soloist_path".into(),
-                label: format!("Путь к {}", soloist::process::exe_name()),
+                label: trf!("Путь к {}", "Path to {}", "{} yöli", soloist::process::exe_name()),
                 help: match soloist::process::platform_note() {
                     Some(note) => note.to_string(),
-                    None => format!(
-                        "Скачайте Soloist ({}): {}. Пусто — искать {}",
-                        soloist::process::download_asset().unwrap_or("архив для вашей системы"),
+                    None => trf!("Скачайте Soloist ({}): {}. Пусто — искать {}", "Download Soloist ({}): {}. Empty: look for {}", "Soloistni yuklab oling ({}): {}. Böş bölsa, {} qidiriladi",
+                        soloist::process::download_asset().unwrap_or(tr!("архив для вашей системы", "the archive for your system", "tizimingiz uçun arxiv")),
                         soloist::process::DOWNLOAD_PAGE,
                         exe.display()
                     ),
@@ -308,12 +317,22 @@ impl Provider for SpotifyProvider {
                 "client_id" => {
                     if value.is_empty() {
                         if self.auth.client_id().is_none() {
-                            return Err(Error::NeedsSetup("Client ID обязателен".into()));
+                            return Err(Error::NeedsSetup(
+                                tr!("Client ID обязателен", "a Client ID is required", "Client ID majburiy")
+                                    .into(),
+                            ));
                         }
                         continue;
                     }
                     if !valid_client_id(&value) {
-                        return Err(Error::NeedsSetup("Client ID — это 32 латинские буквы и цифры".into()));
+                        return Err(Error::NeedsSetup(
+                            tr!(
+                                "Client ID — это 32 латинские буквы и цифры",
+                                "a Client ID is 32 Latin letters and digits",
+                                "Client ID — 32 ta lotin harfi va raqam"
+                            )
+                            .into(),
+                        ));
                     }
                     if self.auth.client_id().as_deref() != Some(value.as_str()) {
                         // tokens belong to the previous app
@@ -353,8 +372,10 @@ impl Provider for SpotifyProvider {
         let state = pkce::random_token(16);
         let server = CallbackServer::start(self.redirect_port, state.clone()).await?;
         let url = self.auth.authorize_url(&client_id, &server.redirect_uri, &pkce.challenge, &state);
-        let hint = format!(
+        let hint = trf!(
             "Войдите в Spotify в браузере и разрешите доступ. В настройках приложения должен быть Redirect URI {}",
+            "Sign in to Spotify in the browser and allow access. The app's settings must list the Redirect URI {}",
+            "Brauzerda Spotifyga kiring va ruxsat bering. Ilova sozlamalarida Redirect URI {} bölişi kerak",
             server.redirect_uri
         );
         *login = Some(LoginSession { server, verifier: pkce.verifier, started: Instant::now() });
@@ -380,7 +401,7 @@ impl Provider for SpotifyProvider {
         drop(login);
         match result {
             CallbackResult::Denied(reason) => Ok(LoginPoll::Denied(match reason.as_str() {
-                "access_denied" => "доступ не разрешён".into(),
+                "access_denied" => tr!("доступ не разрешён", "access not allowed", "ruxsat berilmadi").into(),
                 other => other.to_string(),
             })),
             CallbackResult::Code(code) => {
@@ -453,7 +474,11 @@ impl Provider for SpotifyProvider {
 
     async fn playlist_tracks(&self, playlist: &Playlist) -> Result<Vec<Track>> {
         if !playlist.tracks_available {
-            return Err(Error::api("Spotify показывает треки только ваших собственных плейлистов"));
+            return Err(Error::api(tr!(
+                "Spotify показывает треки только ваших собственных плейлистов",
+                "Spotify shows the tracks of your own playlists only",
+                "Spotify faqat öz pleylistlaringizdagi treklarni körsatadi"
+            )));
         }
         self.api.playlist_items(&playlist.id).await
     }

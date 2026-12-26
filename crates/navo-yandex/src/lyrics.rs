@@ -5,7 +5,10 @@ use crate::client::{Client, Req, unix_now};
 use crate::stream::lyrics_sign;
 use navo_core::{Error, Lyrics, Result, Track};
 
-pub const SOURCE: &str = "Яндекс Музыка";
+/// Where the lyrics come from, as the lyrics view shows it.
+pub fn source() -> &'static str {
+    navo_core::tr!("Яндекс Музыка", "Yandex Music", "Yandex Music")
+}
 
 async fn fetch(client: &Client, track_id: &str, format: &str) -> Result<Option<String>> {
     let ts = unix_now();
@@ -29,11 +32,11 @@ pub async fn lyrics(client: &Client, track: &Track) -> Result<Option<Lyrics>> {
     }
     if track.has_synced_lyrics {
         match fetch(client, &track.id, "LRC").await {
-            Ok(Some(t)) => return Ok(Some(Lyrics::from_lrc(&t, Some(SOURCE)))),
+            Ok(Some(t)) => return Ok(Some(Lyrics::from_lrc(&t, Some(source())))),
             Ok(None) => {}
             Err(e @ (Error::NotLoggedIn | Error::RateLimited)) => return Err(e),
             Err(e) => tracing::debug!("yandex: LRC lyrics failed: {e}"),
         }
     }
-    Ok(fetch(client, &track.id, "TEXT").await?.map(|t| Lyrics::plain(&t, Some(SOURCE))))
+    Ok(fetch(client, &track.id, "TEXT").await?.map(|t| Lyrics::plain(&t, Some(source()))))
 }

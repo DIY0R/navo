@@ -50,7 +50,7 @@
 - **Windowsning bir qismi** — media tugmalar, trek nomi va muqovasi bilan ovoz paneli, bildirişlar, Discordda status.
 - **Bitta kiçik fayl**, Rustda yozilgan: heç narsa harakatlanmayotganda protsessorning 0,5 % atrofida (0.1 da 5 % atrofida edi). Tokenlar Windows Credential Managerda saqlanadi.
 
-Interfeys hozirça faqat rus tilida.
+Interfeys rus, ingliz va özbek tillarida: til sozlamalarda (`o`) tanlanadi.
 
 ## Örnatiş
 
@@ -211,7 +211,7 @@ Fayl: `%APPDATA%\navo\config.toml`. U bölmasligi mumkin — unda standart qiyma
 <summary>Barça parametrlar standart qiymatlari bilan</summary>
 
 ```toml
-language = "ru"            # "ru" yoki "en" (inglizça tarjima hali tayyor emas)
+language = "ru"            # "ru", "en" yoki "uz"; birinçi işga tuşişda — tizim tili
 # default_provider = "yandex"   # "yandex" yoki "spotify"; standart: oxirgisi
 quality = "high"           # "low", "high" yoki "lossless"
 volume = 0.7               # 0.0 dan 1.0 gaça

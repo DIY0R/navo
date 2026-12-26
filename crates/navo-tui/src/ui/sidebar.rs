@@ -31,6 +31,7 @@ use crate::glyphs::{self, Glyph, Size};
 use crate::text;
 use crate::theme::{Rgb, Theme};
 use navo_core::QueueOrigin;
+use navo_core::tr;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
@@ -95,17 +96,21 @@ fn cols(r: Rect) -> Cols {
 
 fn label(app: &App, item: SideItem) -> (String, Option<&'static str>, Option<Glyph>) {
     match item {
-        SideItem::Wave => ("моя волна".into(), Some("1"), Some(Glyph::Wave)),
-        SideItem::Liked => ("любимое".into(), Some("2"), Some(Glyph::Heart)),
-        SideItem::Playlists => ("плейлисты".into(), Some("3"), Some(Glyph::Playlist)),
+        SideItem::Wave => (tr!("моя волна", "my wave", "tölqinim").into(), Some("1"), Some(Glyph::Wave)),
+        SideItem::Liked => (tr!("любимое", "liked", "sevimlilar").into(), Some("2"), Some(Glyph::Heart)),
+        SideItem::Playlists => {
+            (tr!("плейлисты", "playlists", "pleylistlar").into(), Some("3"), Some(Glyph::Playlist))
+        }
         SideItem::Playlist(i) => (
             app.prov().playlists.ready().and_then(|v| v.get(i)).map(|p| p.title.clone()).unwrap_or_default(),
             None,
             None,
         ),
-        SideItem::Queue => ("очередь".into(), Some("4"), Some(Glyph::Queue)),
-        SideItem::Lyrics => ("текст".into(), Some("5"), Some(Glyph::Lyrics)),
-        SideItem::Settings => ("настройки".into(), Some("o"), Some(Glyph::Settings)),
+        SideItem::Queue => (tr!("очередь", "queue", "navbat").into(), Some("4"), Some(Glyph::Queue)),
+        SideItem::Lyrics => (tr!("текст", "lyrics", "matn").into(), Some("5"), Some(Glyph::Lyrics)),
+        SideItem::Settings => {
+            (tr!("настройки", "settings", "sozlamalar").into(), Some("o"), Some(Glyph::Settings))
+        }
     }
 }
 
@@ -331,7 +336,7 @@ fn device(app: &App) -> Option<String> {
 fn system(app: &App, buf: &mut Buffer, c: &Cols, y: u16) {
     let th = &app.theme;
     let p = th.pal;
-    header(buf, c, y, "система", th);
+    header(buf, c, y, tr!("система", "system", "tizim"), th);
     // a newer release: `↑0.2.3` at the end of the header rule
     if let Some(v) = &app.update_available {
         let note = format!(" ↑{v}");
@@ -355,7 +360,7 @@ fn system(app: &App, buf: &mut Buffer, c: &Cols, y: u16) {
                 _ => name,
             }
         }
-        None => "вход не выполнен".into(),
+        None => tr!("вход не выполнен", "not signed in", "kiriş qilinmagan").into(),
     };
     put(buf, c.label, y + 1, &account, max, val);
     // stream quality
@@ -378,7 +383,8 @@ fn system(app: &App, buf: &mut Buffer, c: &Cols, y: u16) {
     }
     // output device
     widgets::sprite(buf, c.icon, y + 3, glyphs::glyph(Glyph::Volume, Size::Small), p.faint);
-    let dev = device(app).unwrap_or_else(|| "устройство не найдено".into());
+    let dev = device(app)
+        .unwrap_or_else(|| tr!("устройство не найдено", "no device found", "qurilma topilmadi").into());
     put(buf, c.label, y + 3, &dev, max, val);
 }
 
@@ -437,11 +443,11 @@ pub fn draw(app: &mut App, buf: &mut Buffer, r: Rect) {
     let wide = c.status_end.is_some();
     let items = app.sidebar_items();
     let mut rows: Vec<Row> = Vec::with_capacity(items.len() + 3);
-    rows.push(Row::Header("библиотека"));
+    rows.push(Row::Header(tr!("библиотека", "library", "kutubxona")));
     for (i, it) in items.iter().enumerate() {
         if matches!(it, SideItem::Queue) {
             rows.push(Row::Gap);
-            rows.push(Row::Header("плеер"));
+            rows.push(Row::Header(tr!("плеер", "player", "pleyer")));
         }
         rows.push(Row::Item(i));
     }

@@ -9,6 +9,7 @@ use crate::glyphs::{self, Size};
 use crate::text;
 use crate::theme::{Rgb, Theme};
 use navo_core::{AuthState, LoginFlow, ProviderKind, format_duration};
+use navo_core::{tr, trf};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
@@ -42,7 +43,7 @@ pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
     let kind = app.providers[i].kind;
     let name = kind.name();
     let spin = widgets::spinner(app.t);
-    super::view_title(app, buf, main, "вход", name);
+    super::view_title(app, buf, main, tr!("вход", "sign in", "kiriş"), name);
     let r = Rect::new(main.x + 2, main.y + 1, main.width.saturating_sub(4), main.height.saturating_sub(2));
     let text_icons = app.text_icons();
     let brand = kind.brand_rgb();
@@ -66,20 +67,43 @@ pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
         }
         LoginUi::Flow { flow: LoginFlow::Browser { url, hint }, .. } => {
             let url_s = text::truncate(url, r.width.saturating_sub(4) as usize);
-            let hint_s =
-                hint.clone().unwrap_or_else(|| "войдите и разрешите доступ — navo продолжит сам".into());
+            let hint_s = hint.clone().unwrap_or_else(|| {
+                tr!(
+                    "войдите и разрешите доступ — navo продолжит сам",
+                    "sign in and allow access — navo carries on by itself",
+                    "kiring va ruxsat bering — navo özi davom etadi"
+                )
+                .into()
+            });
             let lines = vec![
                 head.clone(),
                 vec![],
-                vec![("откройте ссылку в браузере", fg(p.muted))],
+                vec![(
+                    tr!(
+                        "откройте ссылку в браузере",
+                        "open the link in your browser",
+                        "havolani brauzerda oçing"
+                    ),
+                    fg(p.muted),
+                )],
                 vec![],
                 vec![(url_s.as_ref(), fg(app.theme.accent))],
                 vec![],
                 vec![(hint_s.as_str(), fg(p.faint))],
                 vec![],
-                vec![(spin, fg(p.faint)), (" ждём подтверждения", fg(p.faint))],
+                vec![
+                    (spin, fg(p.faint)),
+                    (
+                        tr!(" ждём подтверждения", " waiting for confirmation", " tasdiq kutilmoqda"),
+                        fg(p.faint),
+                    ),
+                ],
                 vec![],
-                vec![("[", fg(p.faint)), ("esc", fg(p.muted)), ("] отмена", fg(p.faint))],
+                vec![
+                    ("[", fg(p.faint)),
+                    ("esc", fg(p.muted)),
+                    (tr!("] отмена", "] cancel", "] bekor qiliş"), fg(p.faint)),
+                ],
             ];
             let y0 = centered_lines(buf, r, &lines);
             if !text_icons {
@@ -87,7 +111,14 @@ pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
             }
         }
         LoginUi::Starting => {
-            centered_lines(buf, r, &[vec![(spin, fg(p.faint)), (" готовим вход", fg(p.faint))]]);
+            centered_lines(
+                buf,
+                r,
+                &[vec![
+                    (spin, fg(p.faint)),
+                    (tr!(" готовим вход", " preparing sign-in", " kiriş tayyorlanmoqda"), fg(p.faint)),
+                ]],
+            );
         }
         LoginUi::Setup { fields, values, focus, message } => {
             let (fields, values, focus, message) = (fields.clone(), values.clone(), *focus, message.clone());
@@ -98,9 +129,16 @@ pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
             let lines = vec![
                 head.clone(),
                 vec![],
-                vec![("не получилось войти: ", fg(p.muted)), (e.as_str(), fg(p.text))],
+                vec![
+                    (tr!("не получилось войти: ", "could not sign in: ", "kirib bölmadi: "), fg(p.muted)),
+                    (e.as_str(), fg(p.text)),
+                ],
                 vec![],
-                vec![("[", fg(p.faint)), ("enter", fg(p.muted)), ("] попробовать снова", fg(p.faint))],
+                vec![
+                    ("[", fg(p.faint)),
+                    ("enter", fg(p.muted)),
+                    (tr!("] попробовать снова", "] try again", "] qayta urinib köriş"), fg(p.faint)),
+                ],
             ];
             let y0 = centered_lines(buf, r, &lines);
             if !text_icons {
@@ -110,11 +148,31 @@ pub fn draw(app: &mut App, buf: &mut Buffer, main: Rect) {
         LoginUi::None => {
             let (line, action) = match &app.providers[i].auth {
                 None => {
-                    centered_lines(buf, r, &[vec![(spin, fg(p.faint)), (" проверяем вход", fg(p.faint))]]);
+                    centered_lines(
+                        buf,
+                        r,
+                        &[vec![
+                            (spin, fg(p.faint)),
+                            (
+                                tr!(" проверяем вход", " checking sign-in", " kiriş tekşirilmoqda"),
+                                fg(p.faint),
+                            ),
+                        ]],
+                    );
                     return;
                 }
-                Some(AuthState::NeedsSetup { message }) => (message.clone(), "] настроить"),
-                _ => ("войдите, чтобы слушать свою музыку".to_string(), "] войти"),
+                Some(AuthState::NeedsSetup { message }) => {
+                    (message.clone(), tr!("] настроить", "] set up", "] sozlaş"))
+                }
+                _ => (
+                    tr!(
+                        "войдите, чтобы слушать свою музыку",
+                        "sign in to listen to your music",
+                        "musiqangizni tinglaş uçun kiring"
+                    )
+                    .to_string(),
+                    tr!("] войти", "] sign in", "] kiriş"),
+                ),
             };
             let lines = vec![
                 head.clone(),
@@ -149,7 +207,11 @@ fn device_code(
     let mark = mark.map(|k| glyphs::brand_on(k, Size::Large, p.light));
     let mark_h = mark.map_or(0, |m| m.h() + 1);
     let (qw, qh) = qr.as_ref().map_or((0, 0), Qr::size);
-    let instr = ["откройте ", url, " на телефоне и введите код"];
+    let instr = [
+        tr!("откройте ", "open ", "telefonda "),
+        url,
+        tr!(" на телефоне и введите код", " on your phone and enter the code", " ni oçing va kodni kiriting"),
+    ];
     let instr_w = instr.iter().map(|s| text::width(s)).sum::<usize>() as u16;
     let code_w = bigfont::width(code);
     let block_w = instr_w.max(code_w).max(30);
@@ -171,7 +233,7 @@ fn device_code(
         widgets::sprite(buf, tx, y, m, p.text);
         y += mark_h;
     }
-    widgets::section(buf, tx, y, block_w, &format!("вход в {name}"), th);
+    widgets::section(buf, tx, y, block_w, &trf!("вход в {name}", "sign in to {name}", "kiriş: {name}"), th);
     spans(
         buf,
         tx,
@@ -182,15 +244,33 @@ fn device_code(
     // Exact case: Yandex codes are lowercase and ya.ru/device rejects capitals.
     bigfont::draw_exact(buf, tx, y + 4, code, p.ink.color());
     if code.chars().any(|c| c.is_ascii_lowercase()) {
-        spans(buf, tx, y + 8, tx + block_w, &[("вводите маленькими буквами, как на экране", fg(p.muted))]);
+        spans(
+            buf,
+            tx,
+            y + 8,
+            tx + block_w,
+            &[(
+                tr!(
+                    "вводите маленькими буквами, как на экране",
+                    "type it in lowercase, as on the screen",
+                    "kiçik harflar bilan, ekrandagidek kiriting"
+                ),
+                fg(p.muted),
+            )],
+        );
     }
     let countdown = if left > 0.0 {
-        format!(" ждём подтверждения · код действует {}", format_duration(Duration::from_secs_f64(left)))
+        trf!(
+            " ждём подтверждения · код действует {}",
+            " waiting for confirmation · {} left",
+            " tasdiq kutilmoqda · kod amal qiladi: {}",
+            format_duration(Duration::from_secs_f64(left))
+        )
     } else {
-        " код устарел".to_string()
+        tr!(" код устарел", " the code expired", " kod eskirdi").to_string()
     };
     spans(buf, tx, y + 9, tx + block_w, &[(spin, fg(p.faint)), (&countdown, fg(p.faint))]);
-    widgets::keycap(buf, tx, y + 11, tx + block_w, "esc", "отмена", th);
+    widgets::keycap(buf, tx, y + 11, tx + block_w, "esc", tr!("отмена", "cancel", "bekor qiliş"), th);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -209,7 +289,7 @@ fn setup_form(
     let x = r.x + (r.width - w) / 2;
     let need = 4 + fields.len() as u16 * 4 + 2;
     let mut y = r.y + r.height.saturating_sub(need) / 2;
-    widgets::section(buf, x, y, w, &format!("настройка: {name}"), &app.theme);
+    widgets::section(buf, x, y, w, &trf!("настройка: {name}", "setup: {name}", "sozlaş: {name}"), &app.theme);
     y += 1;
     if !message.is_empty() {
         put(buf, x, y, message, w, fg(p.muted));
@@ -217,8 +297,11 @@ fn setup_form(
     y += 2;
     for (fi, f) in fields.iter().enumerate() {
         let focused = fi == focus;
-        let label =
-            if f.optional { format!("{} · необязательно", f.label) } else { f.label.clone() };
+        let label = if f.optional {
+            trf!("{} · необязательно", "{} · optional", "{} · ixtiyoriy", f.label)
+        } else {
+            f.label.clone()
+        };
         put(buf, x, y, &label, w, fg(if focused { p.text } else { p.muted }));
         let v = values.get(fi).cloned().unwrap_or_default();
         let shown = if v.is_empty() {
@@ -238,8 +321,11 @@ fn setup_form(
         y += 5;
     }
     let mut cx = x;
-    for (k, l) in [("enter", "сохранить"), ("tab", "следующее поле"), ("esc", "отмена")]
-    {
+    for (k, l) in [
+        ("enter", tr!("сохранить", "save", "saqlaş")),
+        ("tab", tr!("следующее поле", "next field", "keyingi maydon")),
+        ("esc", tr!("отмена", "cancel", "bekor qiliş")),
+    ] {
         cx = widgets::keycap(buf, cx, y, x + w, k, l, &app.theme) + 3;
     }
 }

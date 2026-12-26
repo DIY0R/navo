@@ -6,6 +6,7 @@
 //! dropped, so names like `Mexico Cartel🇲🇽` never produce half glyphs or
 //! misaligned columns.
 
+use navo_core::tr;
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
@@ -115,14 +116,22 @@ pub fn thousands(n: u64) -> String {
 
 /// "248 треков"
 pub fn count_tracks(n: usize) -> String {
-    format!("{} {}", thousands(n as u64), plural(n as u64, "трек", "трека", "треков"))
+    count(n as u64, ["трек", "трека", "треков"], ["track", "tracks"], "trek")
 }
 
-/// Sample rate in kHz with a Russian decimal comma: 44100 → "44,1 кГц".
+/// `n` and its noun in the interface language: Russian has three plural
+/// forms, English two, Uzbek keeps the singular after a number.
+pub fn count(n: u64, ru: [&str; 3], en: [&str; 2], uz: &str) -> String {
+    let word = tr!(plural(n, ru[0], ru[1], ru[2]), if n == 1 { en[0] } else { en[1] }, uz);
+    format!("{} {word}", thousands(n))
+}
+
+/// Sample rate in kHz, with a decimal comma in Russian and Uzbek:
+/// 44100 → "44,1 кГц" / "44.1 kHz" / "44,1 kGs".
 pub fn khz(rate: u32) -> String {
     let k = rate as f64 / 1000.0;
     let s = if (k - k.round()).abs() < 0.05 { format!("{}", k.round() as u64) } else { format!("{k:.1}") };
-    format!("{} кГц", s.replace('.', ","))
+    tr!(format!("{} кГц", s.replace('.', ",")), format!("{s} kHz"), format!("{} kGs", s.replace('.', ",")))
 }
 
 /// Zero-padded index `[07]` – width grows with the list.

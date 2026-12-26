@@ -5,8 +5,9 @@ mod update;
 mod wt;
 
 use clap::{ArgAction, Parser, Subcommand};
-use navo_core::config::Config;
+use navo_core::config::{Config, Language};
 use navo_core::{PlayerControl, Provider, ProviderKind};
+use navo_core::{tr, trf};
 use navo_tui::{AppContext, Scene, SvgOptions};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -16,22 +17,27 @@ use std::time::Duration;
 #[command(
     name = "navo",
     version = navo_core::VERSION,
-    about = "Терминальный плеер для Яндекс Музыки и Spotify",
+    about = tr!(
+        "Терминальный плеер для Яндекс Музыки и Spotify",
+        "A terminal music player for Yandex Music and Spotify",
+        "Yandex Music va Spotify uçun terminal pleyeri"
+    ),
     disable_help_flag = true,
     disable_version_flag = true,
     disable_help_subcommand = true
 )]
 struct Cli {
-    /// Запустить демо: вымышленная музыка, без аккаунтов и сети
-    #[arg(long)]
+    #[arg(long, help = tr!(
+        "Запустить демо: вымышленная музыка, без аккаунтов и сети",
+        "Start the demo: made-up music, no accounts, no network",
+        "Demoni işga tuşiriş: öylab topilgan musiqa, akkaunt va tarmoqsiz"
+    ))]
     demo: bool,
 
-    /// Показать версию
-    #[arg(short = 'V', long, action = ArgAction::Version)]
+    #[arg(short = 'V', long, action = ArgAction::Version, help = tr!("Показать версию", "Show the version", "Versiyani körsatiş"))]
     version: Option<bool>,
 
-    /// Показать справку
-    #[arg(short = 'h', long, action = ArgAction::Help, global = true)]
+    #[arg(short = 'h', long, action = ArgAction::Help, global = true, help = tr!("Показать справку", "Show help", "Yordamni körsatiş"))]
     help: Option<bool>,
 
     #[command(subcommand)]
@@ -40,47 +46,78 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Проверить окружение: терминал, звук, сеть и аккаунты
+    #[command(about = tr!(
+        "Проверить окружение: терминал, звук, сеть и аккаунты",
+        "Check the setup: terminal, sound, network and accounts",
+        "Muhitni tekşiriş: terminal, tovuş, tarmoq va akkauntlar"
+    ))]
     Doctor,
-    /// Обновить navo до последней версии с GitHub
+    #[command(about = tr!(
+        "Обновить navo до последней версии с GitHub",
+        "Update navo to the latest version from GitHub",
+        "navoni GitHubdagi eng sönggi versiyagaça yangilaş"
+    ))]
     Update {
-        /// Только проверить, есть ли новая версия
-        #[arg(long)]
+        #[arg(long, help = tr!(
+            "Только проверить, есть ли новая версия",
+            "Only check whether there is a new version",
+            "Faqat yangi versiya bor-yöqligini tekşiriş"
+        ))]
         check: bool,
         /// Поставить последнюю версию, даже если она не новее
         #[arg(long, hide = true)]
         force: bool,
     },
-    /// Выйти из аккаунта сервиса: yandex или spotify
+    #[command(about = tr!(
+        "Выйти из аккаунта сервиса: yandex или spotify",
+        "Sign out of a service: yandex or spotify",
+        "Servis akkauntidan çiqiş: yandex yoki spotify"
+    ))]
     Logout {
         #[arg(value_parser = parse_provider)]
         provider: ProviderKind,
     },
-    /// Профиль navo в Windows Terminal
+    #[command(about = tr!("Профиль navo в Windows Terminal", "The navo profile in Windows Terminal", "Windows Terminaldagi navo profili"))]
     TerminalProfile {
         #[command(subcommand)]
         action: ProfileAction,
     },
-    /// Сохранить снимок экрана демо в SVG
+    #[command(about = tr!(
+        "Сохранить снимок экрана демо в SVG",
+        "Save a screenshot of the demo as SVG",
+        "Demo ekranining rasmini SVG qilib saqlaş"
+    ))]
     Screenshot {
-        /// Сцена: home, search, lyrics, now-playing, login, wave, queue, help, boot, settings
-        #[arg(long, value_parser = parse_scene)]
+        #[arg(long, value_parser = parse_scene, help = tr!(
+            "Сцена: home, search, lyrics, now-playing, login, wave, queue, help, boot, settings",
+            "Scene: home, search, lyrics, now-playing, login, wave, queue, help, boot, settings",
+            "Sahna: home, search, lyrics, now-playing, login, wave, queue, help, boot, settings"
+        ))]
         scene: Scene,
-        /// Ширина в символах
-        #[arg(long, default_value_t = 120)]
+        #[arg(long, default_value_t = 120, help = tr!("Ширина в символах", "Width in characters", "Kenglik, belgilarda"))]
         width: u16,
-        /// Высота в строках
-        #[arg(long, default_value_t = 36)]
+        #[arg(long, default_value_t = 36, help = tr!("Высота в строках", "Height in lines", "Balandlik, qatorlarda"))]
         height: u16,
-        /// Куда сохранить файл .svg
-        #[arg(long, short)]
+        #[arg(long, short, help = tr!("Куда сохранить файл .svg", "Where to save the .svg file", ".svg faylni qayerga saqlaş"))]
         out: PathBuf,
-        /// Тема: neon, calm, phosphor, amber, synthwave, paper, day или pastel
-        #[arg(long, default_value = "neon", value_parser = parse_theme)]
+        #[arg(long, default_value = "neon", value_parser = parse_theme, help = tr!(
+            "Тема: neon, calm, phosphor, amber, synthwave, paper, day или pastel",
+            "Theme: neon, calm, phosphor, amber, synthwave, paper, day or pastel",
+            "Mavzu: neon, calm, phosphor, amber, synthwave, paper, day yoki pastel"
+        ))]
         theme: navo_core::config::UiTheme,
-        /// Плотность списка: comfortable или compact
-        #[arg(long, default_value = "comfortable", value_parser = parse_density)]
+        #[arg(long, default_value = "comfortable", value_parser = parse_density, help = tr!(
+            "Плотность списка: comfortable или compact",
+            "List density: comfortable or compact",
+            "Röyxat zichligi: comfortable yoki compact"
+        ))]
         density: navo_core::config::Density,
+        #[arg(long, value_parser = parse_language, help = tr!(
+            "Язык интерфейса: ru, en или uz (по умолчанию из настроек)",
+            "Interface language: ru, en or uz (default: from the settings)",
+            "Interfeys tili: ru, en yoki uz (standart: sozlamalardan)"
+        ))]
+        lang: Option<Language>,
     },
     /// Проверить звук: найти трек в Яндекс Музыке и проиграть несколько секунд
     #[command(hide = true)]
@@ -99,9 +136,13 @@ enum Command {
 
 #[derive(Subcommand)]
 enum ProfileAction {
-    /// Добавить профиль «navo» в Windows Terminal
+    #[command(about = tr!(
+        "Добавить профиль «navo» в Windows Terminal",
+        "Add the “navo” profile to Windows Terminal",
+        "Windows Terminalga «navo» profilini qöşiş"
+    ))]
     Install,
-    /// Убрать профиль
+    #[command(about = tr!("Убрать профиль", "Remove the profile", "Profilni olib taşlaş"))]
     Remove,
 }
 
@@ -113,17 +154,28 @@ fn parse_theme(s: &str) -> Result<navo_core::config::UiTheme, String> {
     s.parse()
 }
 
+fn parse_language(s: &str) -> Result<Language, String> {
+    s.parse()
+}
+
 fn parse_density(s: &str) -> Result<navo_core::config::Density, String> {
     match s.trim().to_ascii_lowercase().as_str() {
         "comfortable" => Ok(navo_core::config::Density::Comfortable),
         "compact" => Ok(navo_core::config::Density::Compact),
-        other => Err(format!("неизвестная плотность: {other}")),
+        other => Err(trf!(
+            "неизвестная плотность: {other}",
+            "unknown density: {other}",
+            "nomaʼlum zichlik: {other}"
+        )),
     }
 }
 
 fn parse_provider(s: &str) -> Result<ProviderKind, String> {
     match s.parse()? {
-        ProviderKind::Demo => Err("демо не требует входа".into()),
+        ProviderKind::Demo => {
+            Err(tr!("демо не требует входа", "the demo needs no sign-in", "demo kirişni talab qilmaydi")
+                .into())
+        }
         p => Ok(p),
     }
 }
@@ -160,10 +212,12 @@ fn build_real_context(config: &Config) -> anyhow::Result<AppContext> {
         Err(e) => tracing::warn!(error = %e, "spotify provider unavailable"),
     }
     if providers.is_empty() {
-        anyhow::bail!(
+        anyhow::bail!(trf!(
             "ни один сервис не запустился, подробности в {}",
+            "no service started, details in {}",
+            "heç bir servis işga tuşmadi, tafsilotlar: {}",
             navo_core::paths::log_file().display()
-        );
+        ));
     }
 
     let rt = tokio::runtime::Handle::current();
@@ -194,13 +248,23 @@ fn load_config() -> Config {
     match Config::load() {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("navo: не удалось прочитать настройки ({e}), использую значения по умолчанию");
-            Config::default()
+            eprintln!(
+                "{}",
+                trf!(
+                    "navo: не удалось прочитать настройки ({e}), использую значения по умолчанию",
+                    "navo: could not read the settings ({e}), using the defaults",
+                    "navo: sozlamalarni öqib bölmadi ({e}), standart qiymatlar işlatiladi"
+                )
+            );
+            Config { language: navo_core::i18n::get(), ..Config::default() }
         }
     }
 }
 
 fn main() -> anyhow::Result<()> {
+    // the interface language, for --help and the subcommands too; a broken
+    // file is reported by load_config below
+    navo_core::i18n::set(Config::load().map_or_else(|_| Language::system(), |c| c.language));
     let cli = Cli::parse();
     // The TUI with media keys on: on macOS the main thread must run the
     // AppKit loop for the media keys (see navo-platform), so the config is
@@ -217,7 +281,10 @@ fn main() -> anyhow::Result<()> {
 
 async fn async_main(cli: Cli, config: Option<Config>) -> anyhow::Result<()> {
     match cli.command {
-        Some(Command::Screenshot { scene, width, height, out, theme, density }) => {
+        Some(Command::Screenshot { scene, width, height, out, theme, density, lang }) => {
+            if let Some(l) = lang {
+                navo_core::i18n::set(l);
+            }
             let w = width.clamp(20, 400);
             let h = height.clamp(8, 200);
             let opts = navo_tui::SnapshotOptions { theme, density, ..Default::default() };
@@ -250,15 +317,32 @@ async fn async_main(cli: Cli, config: Option<Config>) -> anyhow::Result<()> {
                 _ => navo_yandex::YandexProvider::new(&config)?,
             };
             p.logout().await?;
-            println!("navo: вышли из аккаунта «{}»", provider.name());
+            println!(
+                "{}",
+                trf!(
+                    "navo: вышли из аккаунта «{}»",
+                    "navo: signed out of {}",
+                    "navo: {} akkauntidan çiqildi",
+                    provider.name()
+                )
+            );
             return Ok(());
         }
         Some(Command::TerminalProfile { action }) => {
             if cfg!(target_os = "macos") {
                 println!(
-                    "navo: профиль нужен только для Windows Terminal. На macOS просто запускайте navo \
+                    "{}",
+                    tr!(
+                        "navo: профиль нужен только для Windows Terminal. На macOS просто запускайте navo \
                      из iTerm2, Ghostty, kitty или WezTerm — они показывают обложки; Terminal.app тоже \
-                     подойдёт, но без картинок."
+                     подойдёт, но без картинок.",
+                        "navo: the profile is for Windows Terminal only. On macOS just run navo \
+                     in iTerm2, Ghostty, kitty or WezTerm, which show covers; Terminal.app \
+                     works too, without pictures.",
+                        "navo: profil faqat Windows Terminal uçun kerak. macOSda navoni \
+                     iTerm2, Ghostty, kitty yoki WezTermda işga tuşiring — ular muqovalarni körsatadi; Terminal.app \
+                     ham yaraydi, lekin rasmlarsiz."
+                    )
                 );
                 return Ok(());
             }
@@ -288,7 +372,14 @@ async fn async_main(cli: Cli, config: Option<Config>) -> anyhow::Result<()> {
             Ok(ctx) => ctx,
             Err(e) => {
                 tracing::error!(error = %e, "real services unavailable, starting demo");
-                eprintln!("navo: {e} — запускаю демо");
+                eprintln!(
+                    "{}",
+                    trf!(
+                        "navo: {e} — запускаю демо",
+                        "navo: {e} — starting the demo",
+                        "navo: {e} — demo işga tuşirilmoqda"
+                    )
+                );
                 std::thread::sleep(Duration::from_millis(1500));
                 navo_tui::demo_context()
             }
